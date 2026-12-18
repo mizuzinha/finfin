@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#0b8f8a" id="metaTheme">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
-  <link rel="icon" type="image/png" href="oinc.jpeg">
-<link rel="apple-touch-icon" sizes="180x180" href="coin.jpeg">
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="./oinc.jpeg?v=2">
   <style>
     /* =========================================================================
        1. DESIGN TOKENS (LIGHT / DARK)
@@ -544,6 +544,178 @@
     @media (min-width: 1080px) {
       body.tab-prev .hs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+    /* =========================================================================
+       PASSADA VISUAL: FUNDO DO MAR, CARDS LIMPOS, MENU LATERAL E LOGOS
+       ========================================================================= */
+    :root {
+      --bg-img: url("./bg-dia.jpg");
+      --bg-wash: rgba(242, 252, 251, .42);
+      --card-glass: rgba(255, 255, 255, .86);
+      --card-ln: rgba(255, 255, 255, .75);
+      --nav-glass: rgba(255, 255, 255, .92);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-img: url("./bg-noite.jpg");
+        --bg-wash: rgba(9, 20, 24, .56);
+        --card-glass: rgba(18, 34, 38, .84);
+        --card-ln: rgba(79, 216, 208, .18);
+        --nav-glass: rgba(14, 28, 30, .93);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg-img: url("./bg-noite.jpg");
+      --bg-wash: rgba(9, 20, 24, .56);
+      --card-glass: rgba(18, 34, 38, .84);
+      --card-ln: rgba(79, 216, 208, .18);
+      --nav-glass: rgba(14, 28, 30, .93);
+    }
+
+    body { padding-bottom: 32px; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: var(--bg-img);
+      background-size: cover;
+      background-position: center;
+      pointer-events: none;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg-wash);
+      pointer-events: none;
+    }
+
+    /* Cards translúcidos estilo caderninho */
+    .card, .mc, .ib, .fl button, .search-box input {
+      background: var(--card-glass);
+      border-color: var(--card-ln);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .fl button.on { background: var(--ac); border-color: var(--ac); color: #fff; }
+    .hero { background: var(--hb); border-color: var(--card-ln); }
+    .hero.h2 { background: var(--hb2); }
+    .pend-card { background: linear-gradient(90deg, var(--warn-bg), var(--card-glass) 60%); }
+
+    /* Menu lateral à esquerda (gaveta no celular, fixo no iPad/PC) */
+    .tabs {
+      top: 0;
+      left: 0;
+      right: auto;
+      bottom: 0;
+      width: 248px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(18px + env(safe-area-inset-bottom, 0px));
+      background: var(--nav-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 0;
+      border-right: 1px solid var(--ln);
+      box-shadow: 4px 0 24px rgba(11, 143, 138, .14);
+      transform: translateX(-105%);
+      transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+      z-index: 30;
+    }
+    body.nav-open .tabs { transform: translateX(0); }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px 14px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--ln);
+    }
+    .nav-brand img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; flex: none; }
+    .nav-brand b { font-size: 16px; letter-spacing: -.2px; }
+
+    .tabs button[data-t] {
+      flex: none;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      border-radius: 12px;
+    }
+    .tabs button[data-t] span { font-size: 15px; }
+
+    .nav-add {
+      margin-top: auto;
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--ac);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 32, 36, .38);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+      z-index: 25;
+    }
+    body.nav-open .nav-backdrop { opacity: 1; pointer-events: auto; }
+
+    .fab { right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+    .toast { bottom: 24px; }
+
+    /* Logos dos bancos */
+    .bank-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      vertical-align: -4px;
+      margin-right: 6px;
+      flex: none;
+      overflow: hidden;
+    }
+    .fl button .bank-logo, .chips button .bank-logo {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      vertical-align: -3px;
+      margin-right: 5px;
+    }
+    .priv #app .bank-logo svg, .priv #app .ib svg { filter: none; }
+
+    /* Ajuste fino da barra superior em telas estreitas de celular */
+    @media (max-width: 520px) {
+      .topbar { gap: 5px; }
+      .tools { gap: 5px; }
+      .ib { width: 36px; height: 36px; font-size: 16px; border-radius: 10px; }
+      .mon b { font-size: 15px; line-height: 1.15; }
+    }
+
+    /* Menu lateral fixo no iPad paisagem e computador */
+    @media (min-width: 820px) {
+      body { padding-left: 248px; }
+      .tabs { transform: none !important; box-shadow: none; }
+      .nav-backdrop, .menu-btn { display: none !important; }
+      .fab { right: 24px; bottom: 24px; }
+    }
   </style>
 </head>
 <body>
@@ -551,12 +723,18 @@
 
   <button class="fab" id="fab" aria-label="Novo lançamento">+</button>
 
+  <div class="nav-backdrop" id="navBackdrop"></div>
   <nav class="tabs" aria-label="Navegação principal">
-    <button data-t="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Início</span></button>
-    <button data-t="list"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Extrato</span></button>
-    <button data-t="prev"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Previsão</span></button>
-    <button data-t="cards"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>Cartões</span></button>
-    <button data-t="inv"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Invest.</span></button>
+    <div class="nav-brand">
+      <img src="./oinc.jpeg" alt="Financeiro">
+      <b>Meu Financeiro</b>
+    </div>
+    <button data-t="home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Início</span></button>
+    <button data-t="list"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Extrato</span></button>
+    <button data-t="prev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Previsão</span></button>
+    <button data-t="cards"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>Cartões</span></button>
+    <button data-t="inv"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Investimentos</span></button>
+    <button type="button" class="nav-add" id="navAdd">+ Novo lançamento</button>
   </nav>
 
   <input type="file" id="impFile" accept=".json,application/json" style="display:none">
@@ -910,14 +1088,24 @@
         lsSet(THEME_KEY, pref);
       } else {
         document.documentElement.removeAttribute("data-theme");
+        lsDel(THEME_KEY);
       }
       const meta = document.getElementById("metaTheme");
       if (meta) meta.setAttribute("content", isDarkActive() ? "#0e1c1e" : "#0b8f8a");
     }
 
     function toggleTheme() {
-      applyTheme(isDarkActive() ? "light" : "dark");
+      const cur = lsGet(THEME_KEY);
+      const next = !cur ? "light" : (cur === "light" ? "dark" : "auto");
+      applyTheme(next === "auto" ? null : next);
       draw();
+      showToast(next === "auto" ? "Tema automático (segue o aparelho)" : (next === "dark" ? "Tema escuro" : "Tema claro"));
+    }
+
+    if (window.matchMedia) {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+        if (!lsGet(THEME_KEY)) { applyTheme(null); draw(); }
+      });
     }
 
     function initManifest() {
@@ -1157,7 +1345,12 @@
     const FREQ_LABEL = { mensal: "mês", trimestral: "tri", anual: "ano" };
     const CARD_DEF = { "Santander": { pay: 3, off: 1 }, "Itaú": { pay: 3, off: 1 }, "Nubank": { pay: 12, off: 0 } };
 
-    const cardDot = (name) => `<span class="cdot" style="background:${esc(CARD_COLORS[name] || "#8f95ab")}"></span>`;
+    const BANK_SVGS = {
+      "Nubank": `<span class="bank-logo" style="background:#820ad1" title="Nubank"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16V9.8c0-1.9 1.3-3.1 2.9-3.1 1.6 0 2.9 1.2 2.9 3.1V16"/><path d="M14.7 8v6.2c0 1.9 1.3 3.1 2.9 3.1 1.6 0 2.9-1.2 2.9-3.1V8"/></svg></span>`,
+      "Santander": `<span class="bank-logo" style="background:#ec0000" title="Santander"><svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M12.6 4.2c-.8 1.5-.3 3 .8 4.2 1.2 1.3 2.7 2.4 2.7 4.4 0 2.3-1.9 4.1-4.1 4.1-2.3 0-4.1-1.8-4.1-4.1 0-1.7 1.1-3 2.1-4.2-.6 1.3-.3 2.4.7 3.2.8.7 1.7 1.3 1.7 2.4 0 .9-.7 1.5-1.5 1.5-.9 0-1.5-.7-1.5-1.6 0-.5.2-1 .5-1.4-.9.7-1.5 1.8-1.5 3.1 0 2 1.6 3.5 3.6 3.5 2.1 0 3.7-1.6 3.7-3.7 0-2.5-1.9-3.7-3.2-5.1-1-1.1-1.3-2.2-.9-3.3z"/></svg></span>`,
+      "Itaú": `<span class="bank-logo" style="background:#ff6200" title="Itaú"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="2" y="2" width="20" height="20" rx="4" fill="#003399"/><text x="12" y="15.5" text-anchor="middle" fill="#ffdf00" font-size="9.5" font-weight="800" font-family="system-ui,sans-serif">Itaú</text></svg></span>`
+    };
+    const cardDot = (name) => BANK_SVGS[name] || `<span class="cdot" style="background:${esc(CARD_COLORS[name] || "#8f95ab")}"></span>`;
     const dmy = (d) => `${d.slice(8)}/${d.slice(5, 7)}`;
     const monthlyOf = (s) => round2(s.freq === "trimestral" ? s.v / 3 : (s.freq === "anual" ? s.v / 12 : s.v));
 
@@ -1350,9 +1543,12 @@
     const gearSvg = `<svg ${ICON_ATTR}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
 
     const themeBtn = () => {
-      const dark = isDarkActive();
-      return `<button class="ib" data-action="toggle-theme" title="${dark ? "Mudar para tema claro" : "Mudar para tema escuro"}" aria-label="Alternar tema">${dark ? "☀️" : "🌙"}</button>`;
+      const pref = lsGet(THEME_KEY);
+      const ic = !pref ? "🌓" : (pref === "dark" ? "🌙" : "☀️");
+      const title = !pref ? "Tema automático (clique para trocar)" : (pref === "dark" ? "Tema escuro" : "Tema claro");
+      return `<button class="ib" data-action="toggle-theme" title="${title}" aria-label="Alternar tema">${ic}</button>`;
     };
+    const menuBtn = () => `<button class="ib menu-btn" data-action="toggle-nav" aria-label="Abrir menu" title="Menu">☰</button>`;
     const privBtn = () => `<button class="ib" data-action="toggle-priv" aria-label="Modo privacidade" aria-pressed="${privOn}" title="Modo privacidade">${eyeSvg(privOn)}</button>`;
     const gearBtn = () => {
       const dot = isGsConnected()
@@ -1363,9 +1559,10 @@
     const topTools = () => `<div class="tools">${privBtn()}${gearBtn()}${themeBtn()}</div>`;
 
     function topHeader(titleOnly) {
-      if (titleOnly) return `<div class="topbar"><span class="topbar-title">${esc(titleOnly)}</span>${topTools()}</div>`;
+      if (titleOnly) return `<div class="topbar"><div class="row" style="gap:8px">${menuBtn()}<span class="topbar-title">${esc(titleOnly)}</span></div>${topTools()}</div>`;
       return `
         <div class="topbar">
+          ${menuBtn()}
           <div class="mon">
             <button class="ib" data-action="shift-month" data-dir="-1" aria-label="Mês anterior">‹</button>
             <b>${esc(mname(mo))}</b>
@@ -1831,7 +2028,7 @@
         <button class="bk" data-action="card-cat-back">‹ Faturas</button>
         <div class="fl sm">
           <button class="${cardFilter === "all" ? "on" : ""}" data-action="cards-card" data-val="all">Todos</button>
-          ${cardsAvail.map(c => `<button class="${cardFilter === c ? "on" : ""}" data-action="cards-card" data-val="${esc(c)}">${esc(c)}</button>`).join("")}
+          ${cardsAvail.map(c => `<button class="${cardFilter === c ? "on" : ""}" data-action="cards-card" data-val="${esc(c)}">${cardDot(c)}${esc(c)}</button>`).join("")}
         </div>
         <div class="fl sm">
           <button class="${cardCatScope === "open" ? "on" : ""}" data-action="card-cat-scope" data-val="open">Só em aberto</button>
@@ -1955,7 +2152,7 @@
       return `
         <div class="fl sm">
           <button class="${cardFilter === "all" ? "on" : ""}" data-action="cards-card" data-val="all">Todos</button>
-          ${cardsAvail.map(c => `<button class="${cardFilter === c ? "on" : ""}" data-action="cards-card" data-val="${esc(c)}">${esc(c)}</button>`).join("")}
+          ${cardsAvail.map(c => `<button class="${cardFilter === c ? "on" : ""}" data-action="cards-card" data-val="${esc(c)}">${cardDot(c)}${esc(c)}</button>`).join("")}
         </div>
         ${openByBank}
         <div class="card">
@@ -3203,7 +3400,7 @@
       const q = (s) => o.querySelector(s);
       const read = () => ({ t: q("#fDesc").value.trim(), total: parseMoney(q("#fVal").value), n: Math.min(24, Math.max(1, Math.round(Number(q("#fPar").value) || 1))), d: q("#fDate").value || T0 });
       const paintCats = () => { q("#ch").innerHTML = cats.map(c => `<button data-c="${esc(c.id)}" style="${c.id === cat ? `background:${esc(c.c)};color:#fff;border-color:${esc(c.c)}` : ""}">${esc(c.e)} ${esc(c.n)}</button>`).join(""); };
-      const paintCards = () => { q("#pk").innerHTML = ["Nubank", "Santander", "Itaú"].map(c => `<button data-k="${esc(c)}" class="${c === card ? "on" : ""}">${esc(c)}</button>`).join(""); };
+      const paintCards = () => { q("#pk").innerHTML = ["Nubank", "Santander", "Itaú"].map(c => `<button data-k="${esc(c)}" class="${c === card ? "on" : ""}">${cardDot(c)}${esc(c)}</button>`).join(""); };
       const preview = () => {
         const f = read();
         const plan = planCardPurchase(card, f.d, f.n);
@@ -3271,7 +3468,7 @@
         ${it.sid ? '<label class="chk"><input type="checkbox" id="fDelAll" checked><span>Ao excluir, remover também as outras parcelas desta compra</span></label>' : ""}
         <button class="dl" data-a="del">Excluir lançamento</button>`);
       const q = (s) => o.querySelector(s);
-      const paintCards = () => { q("#pk").innerHTML = ["Nubank", "Santander", "Itaú"].map(c => `<button data-k="${esc(c)}" class="${c === card ? "on" : ""}">${esc(c)}</button>`).join(""); };
+      const paintCards = () => { q("#pk").innerHTML = ["Nubank", "Santander", "Itaú"].map(c => `<button data-k="${esc(c)}" class="${c === card ? "on" : ""}">${cardDot(c)}${esc(c)}</button>`).join(""); };
       const paintCats = () => { q("#ch").innerHTML = cats.map(c => `<button data-c="${esc(c.id)}" style="${c.id === cat ? `background:${esc(c.c)};color:#fff;border-color:${esc(c.c)}` : ""}">${esc(c.e)} ${esc(c.n)}</button>`).join(""); };
       paintCards(); paintCats();
       o.onclick = (e) => {
@@ -3488,6 +3685,7 @@
       if (actEl) {
         const act = actEl.dataset.action;
         if (act === "toggle-theme") { toggleTheme(); return; }
+        if (act === "toggle-nav") { document.body.classList.toggle("nav-open"); return; }
         if (act === "toggle-priv") { togglePriv(); return; }
         if (act === "open-settings") { settingsModal(); return; }
         if (act === "shift-month") { shiftMonth(Number(actEl.dataset.dir)); return; }
@@ -3629,7 +3827,10 @@
         draw();
       }
     });
-
+    const navBg = document.getElementById("navBackdrop");
+    if (navBg) navBg.addEventListener("click", () => document.body.classList.remove("nav-open"));
+    const navAdd = document.getElementById("navAdd");
+    if (navAdd) navAdd.addEventListener("click", () => { document.body.classList.remove("nav-open"); newEntryModal(); });
     document.getElementById("impFile").addEventListener("change", (e) => {
       handleImportFile(e.target.files && e.target.files[0]);
     });
