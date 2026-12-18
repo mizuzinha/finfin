@@ -102,6 +102,10 @@
     html {
       scroll-padding-top: env(safe-area-inset-top, 0px);
       background-color: var(--bg);
+      background-image: var(--bg-img);
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
       min-height: 100%;
     }
     * { box-sizing: border-box; }
@@ -561,50 +565,51 @@
        ========================================================================= */
     :root {
       --bg-img: url("./bg-dia.jpg");
-      --bg-wash: linear-gradient(180deg, rgba(10, 44, 58, .34) 0%, rgba(240, 252, 255, .24) 76px, rgba(240, 252, 255, .28) 100%);
-      --card-glass: rgba(255, 255, 255, .74);
-      --card-ln: rgba(255, 255, 255, .66);
-      --nav-glass: rgba(248, 253, 255, .90);
-      --ctrl-bg: rgba(255, 255, 255, .82);
+      --bg-wash: rgba(242, 252, 255, .20);
+      --card-glass: rgba(255, 255, 255, .80);
+      --card-ln: rgba(255, 255, 255, .74);
+      --nav-glass: rgba(248, 253, 255, .96);
+      --ctrl-bg: rgba(255, 255, 255, .86);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         --bg-img: url("./bg-noite.jpg");
-        --bg-wash: linear-gradient(180deg, rgba(6, 14, 28, .44) 0%, rgba(8, 18, 34, .42) 100%);
-        --card-glass: rgba(14, 29, 50, .74);
-        --card-ln: rgba(120, 224, 228, .20);
-        --nav-glass: rgba(11, 23, 40, .92);
-        --ctrl-bg: rgba(16, 33, 56, .84);
+        --bg-wash: rgba(6, 14, 28, .36);
+        --card-glass: rgba(14, 29, 50, .80);
+        --card-ln: rgba(120, 224, 228, .22);
+        --nav-glass: rgba(11, 23, 40, .96);
+        --ctrl-bg: rgba(16, 33, 56, .88);
       }
     }
     :root[data-theme="dark"] {
       --bg-img: url("./bg-noite.jpg");
-      --bg-wash: linear-gradient(180deg, rgba(6, 14, 28, .44) 0%, rgba(8, 18, 34, .42) 100%);
-      --card-glass: rgba(14, 29, 50, .74);
-      --card-ln: rgba(120, 224, 228, .20);
-      --nav-glass: rgba(11, 23, 40, .92);
-      --ctrl-bg: rgba(16, 33, 56, .84);
+      --bg-wash: rgba(6, 14, 28, .36);
+      --card-glass: rgba(14, 29, 50, .80);
+      --card-ln: rgba(120, 224, 228, .22);
+      --nav-glass: rgba(11, 23, 40, .96);
+      --ctrl-bg: rgba(16, 33, 56, .88);
     }
 
     body {
-      background: var(--bg);
+      background: transparent;
+      min-height: 100vh;
+      min-height: 100dvh;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
     }
     .sea-bg {
       position: fixed;
-      top: 0;
+      top: -120px;
       left: 0;
       right: 0;
-      bottom: 0;
-      min-height: 100lvh;
+      bottom: -180px;
       z-index: 0;
       pointer-events: none;
       background-color: var(--bg);
       background-image: var(--bg-img);
       background-size: cover;
-      background-position: center;
-      transform: translateZ(0);
+      background-position: center center;
+      background-repeat: no-repeat;
     }
     .sea-bg::after {
       content: "";
@@ -614,12 +619,12 @@
     }
     #app { position: relative; z-index: 1; }
 
-    /* Cards translúcidos estilo caderninho (sem blur nos botões do topo) */
+    /* Cards translúcidos estilo caderninho (sem backdrop-filter para evitar blur bugado no iOS) */
     .card, .mc {
       background: var(--card-glass);
       border-color: var(--card-ln);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
     .ib, .fl button {
       backdrop-filter: none;
@@ -770,8 +775,6 @@
       gap: 3px;
       padding: calc(16px + env(safe-area-inset-top, 0px)) 14px calc(16px + env(safe-area-inset-bottom, 0px));
       background: var(--nav-glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       border-top: 0;
       border-left: 1px solid var(--ln);
       border-right: 0;
@@ -855,15 +858,14 @@
     .nav-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(8, 22, 38, .38);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      background: rgba(8, 22, 38, .42);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 200ms ease;
+      transition: opacity 200ms ease, visibility 200ms ease;
       z-index: 25;
     }
-    body.nav-open .nav-backdrop { opacity: 1; pointer-events: auto; }
+    body.nav-open .nav-backdrop { opacity: 1; visibility: visible; pointer-events: auto; }
 
     .fab {
       right: 18px;
@@ -941,8 +943,6 @@
       border-radius: 14px;
       border: 1.5px solid var(--card-ln);
       background: var(--card-glass);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       text-align: left;
       display: flex;
       flex-direction: column;
@@ -1211,6 +1211,108 @@
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) .est-back { color: #fbbf6a; border-color: #fbbf6a; }
     }
+
+    /* Hero mensal dos cartões + resumo por banco */
+    .card-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .card-hero-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .card-hero-nav button {
+      background: rgba(255, 255, 255, .28);
+      border: 1px solid var(--card-ln);
+      border-radius: 9px;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ht);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-split {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(128, 128, 128, .22);
+      font-size: 13px;
+    }
+    .card-split-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+
+    /* Botão compacto de configurações na linha de ações dos cartões */
+    .card-acts .bp-ic {
+      flex: none;
+      width: auto;
+      padding: 11px 13px;
+    }
+
+    /* Cartão de cada arquivo no importador múltiplo (CSV + PDF) */
+    .imp-file-card {
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      background: var(--bg2);
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    .imp-file-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .imp-file-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .imp-explain {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      font-size: 12px;
+      color: var(--mut);
+      margin: 8px 0;
+      line-height: 1.45;
+    }
+    .imp-explain b { color: var(--tx); }
+
+    /* Grade de configuração de cada cartão */
+    .cfg-card-box {
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      background: var(--bg);
+      padding: 10px 12px;
+      margin: 8px 0;
+    }
+    .cfg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .cfg-grid label { font-size: 12px; color: var(--mut); display: block; }
+    .cfg-grid input, .cfg-card-box select { margin: 4px 0 0; padding: 9px 10px; }
   </style>
 </head>
 <body>
@@ -1248,7 +1350,7 @@
   </nav>
 
   <input type="file" id="impFile" accept=".json,application/json" style="display:none">
-  <input type="file" id="csvCardFile" accept=".csv,.txt,text/csv,text/plain" style="display:none">
+  <input type="file" id="csvCardFile" accept=".csv,.txt,.pdf,text/csv,text/plain,application/pdf" multiple style="display:none">
 
   <script>
     /* =========================================================================
@@ -1490,6 +1592,7 @@
     let ir = 3;
     let cardTab = "fat";
     let cardFilter = "all";
+    let cardMonth = "atual"; // "atual" | "YYYY-MM"
     let cardCatScope = "open"; // "open" | "all"
     let openInv = null;
     let cardCat = null;
@@ -1971,7 +2074,7 @@
     const CARD_NAMES = ["Nubank", "Santander", "Itaú", "Não identificado"];
     const CARD_COLORS = { "Nubank": "#8a05be", "Santander": "#ec0000", "Itaú": "#ff7a00", "Não identificado": "#8f95ab" };
     const FREQ_LABEL = { mensal: "mês", trimestral: "tri", anual: "ano" };
-    const CARD_DEF = { "Santander": { pay: 3, off: 1 }, "Itaú": { pay: 3, off: 1 }, "Nubank": { pay: 12, off: 0 } };
+    const CARD_DEF = { "Santander": { close: 24, pay: 3, off: 1 }, "Itaú": { close: 24, pay: 3, off: 1 }, "Nubank": { close: 5, pay: 12, off: 0 } };
 
     const BANK_SVGS = {
       "Nubank": `<span class="bank-logo" style="background:#820ad1" title="Nubank"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16V9.8c0-1.9 1.3-3.1 2.9-3.1 1.6 0 2.9 1.2 2.9 3.1V16"/><path d="M14.7 8v6.2c0 1.9 1.3 3.1 2.9 3.1 1.6 0 2.9-1.2 2.9-3.1V8"/></svg></span>`,
@@ -1996,7 +2099,7 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     }
 
-    const cardCfg = (card) => ({ ...(CARD_DEF[card] || { pay: 5, off: 1 }), ...((cartoes.cfg || {})[card] || {}) });
+    const cardCfg = (card) => ({ ...(CARD_DEF[card] || { close: 24, pay: 5, off: 1 }), ...((cartoes.cfg || {})[card] || {}) });
     const invPayMonth = (i) => addMonthStr(i.close.slice(0, 7), cardCfg(i.card).off);
 
     function lumpCard(x) {
@@ -2103,17 +2206,31 @@
       return `${mon}-${String(Math.min(cfg.pay, lastDay)).padStart(2, "0")}`;
     };
 
+    function closeDateForMonth(card, mon) {
+      const cfg = cardCfg(card);
+      const day = Math.min(31, Math.max(1, Number(cfg.close) || 24));
+      const [y, m] = mon.split("-").map(Number);
+      return `${mon}-${String(Math.min(day, new Date(y, m, 0).getDate())).padStart(2, "0")}`;
+    }
+
     function planCardPurchase(card, d, n) {
       const mine = cartoes.invoices.filter(i => i.card === card);
-      if (!mine.length) return { closes: [d.slice(0, 7) + "-25"] };
-      const last = mine.reduce((a, b) => (b.close > a.close ? b : a));
-      const lastClosed = mine.filter(i => !i.open).reduce((m, i) => (i.close > m ? i.close : m), "");
-      if (lastClosed && d <= lastClosed) return { err: `Essa data é de uma fatura já fechada (fechou em ${dmy(lastClosed)}).` };
-      const baseDay = Number(last.close.slice(8));
+      const cfg = cardCfg(card);
+      const baseDay = Number(cfg.close) || (mine.length ? Number(mine.reduce((a, b) => (b.close > a.close ? b : a)).close.slice(8)) : 24);
       const closeIn = (mon) => {
         const [y, m] = mon.split("-").map(Number);
         return `${mon}-${String(Math.min(baseDay, new Date(y, m, 0).getDate())).padStart(2, "0")}`;
       };
+      if (!mine.length) {
+        let cur0 = closeIn(d.slice(0, 7));
+        if (cur0 < d) cur0 = closeIn(addMonthStr(d.slice(0, 7), 1));
+        const closes0 = [cur0];
+        for (let k = 1; k < n; k++) closes0.push(closeIn(addMonthStr(closes0[k - 1].slice(0, 7), 1)));
+        return { closes: closes0 };
+      }
+      const last = mine.reduce((a, b) => (b.close > a.close ? b : a));
+      const lastClosed = mine.filter(i => !i.open).reduce((m, i) => (i.close > m ? i.close : m), "");
+      if (lastClosed && d <= lastClosed) return { err: `Essa data é de uma fatura já fechada (fechou em ${dmy(lastClosed)}).` };
       const gen = (prev) => closeIn(addMonthStr(prev.slice(0, 7), 1));
       const opens = mine.filter(i => i.open).map(i => i.close).sort();
       let cur = opens.find(c => c >= d);
@@ -2664,7 +2781,7 @@
         <div class="fl">
           ${tabs.map(([k, l]) => `<button class="${cardTab === k ? "on" : ""}" data-action="cards-sub" data-val="${k}">${l}</button>`).join("")}
         </div>
-        ${cardTab === "fat" ? '<div class="card-acts"><button class="bp" data-action="new-citem">+ Lançamento</button><button class="bp sec" data-action="import-card-csv">📄 Importar CSV</button></div>' : (cardTab === "par" ? '<button class="bp" data-action="new-citem">+ Lançamento no cartão</button>' : "")}
+        ${cardTab === "fat" ? '<div class="card-acts"><button class="bp" data-action="new-citem">+ Lançamento</button><button class="bp sec" data-action="import-card-csv">📄 Importar</button><button class="bp sec bp-ic" data-action="cards-config" title="Configurar fechamento e vencimento">⚙️</button></div>' : (cardTab === "par" ? '<button class="bp" data-action="new-citem">+ Lançamento no cartão</button>' : "")}
         ${body}`;
     }
 
@@ -2713,16 +2830,70 @@
     }
 
     function renderCardFaturas() {
-      if (!cartoes.invoices.length) return `<div class="card mut">Nenhuma fatura carregada ainda.</div>`;
-      const cardsAvail = [...new Set(cartoes.invoices.map(i => i.card))];
       const FIRST = ["Santander", "Itaú", "Nubank"];
+      const cardsAvail = [...new Set([...FIRST, ...cartoes.invoices.map(i => i.card)])];
       const BANKS = FIRST.filter(b => cardsAvail.includes(b)).concat(cardsAvail.filter(b => !FIRST.includes(b)));
       const invs = cartoes.invoices.filter(i => cardFilter === "all" || i.card === cardFilter);
       const ids = new Set(invs.map(i => i.id));
       const items = cartoes.items.filter(x => ids.has(x.inv));
 
-      // Categorias respeitando o filtro "Só em aberto" vs "Todas as faturas"
-      const catInvs = cardCatScope === "open" ? invs.filter(i => i.open) : invs;
+      const openInvs = invs.filter(i => i.open).sort((a, b) => a.close.localeCompare(b.close));
+      const closedInvs = invs.filter(i => !i.open).sort((a, b) => b.close.localeCompare(a.close));
+
+      // Identifica a fatura atual (em aberto mais próxima) de cada banco
+      const currentOpenIds = new Set();
+      BANKS.filter(b => cardFilter === "all" || cardFilter === b).forEach(b => {
+        const curInv = openInvs.find(i => i.card === b);
+        if (curInv) currentOpenIds.add(curInv.id);
+      });
+
+      // Meses disponíveis (pelo mês de pagamento/vencimento da fatura)
+      const visibleBanks = BANKS.filter(b => cardFilter === "all" || cardFilter === b);
+      const isAtualMode = cardMonth === "atual";
+
+      // Seleciona as faturas em foco para o card de Total + exibição principal
+      const focusByBank = visibleBanks.map(b => {
+        if (isAtualMode) {
+          return { bank: b, invc: openInvs.find(i => i.card === b) || null };
+        }
+        const match = invs.filter(i => i.card === b && invPayMonth(i) === cardMonth)
+          .sort((a, b2) => b2.close.localeCompare(a.close))[0] || null;
+        return { bank: b, invc: match };
+      });
+
+      const heroTotal = round2(sum(focusByBank.filter(x => x.invc), x => invCurrent(x.invc)));
+      const heroCount = focusByBank.filter(x => x.invc).length;
+      const heroLabel = isAtualMode
+        ? (cardFilter === "all" ? "Total dos cartões · faturas atuais" : `${cardFilter} · fatura atual`)
+        : (cardFilter === "all" ? `Total dos cartões em ${mname(cardMonth)}` : `${cardFilter} em ${mname(cardMonth)}`);
+
+      const splitHtml = visibleBanks.length > 1
+        ? `<div class="card-split">
+            ${focusByBank.map(({ bank, invc }) => `<span class="card-split-item">${cardDot(bank)}<span>${invc ? esc(R(invCurrent(invc))) : "—"}</span></span>`).join("")}
+          </div>`
+        : "";
+
+      const heroHtml = `
+        <div class="card hero">
+          <div class="card-hero-top">
+            <span class="mut" style="text-transform:none">${esc(heroLabel)}</span>
+            <div class="card-hero-nav">
+              <button type="button" data-action="card-month-shift" data-dir="-1" aria-label="Mês anterior">‹</button>
+              ${!isAtualMode ? '<button type="button" data-action="card-month-reset" title="Voltar para faturas atuais" style="font-size:12px">Atuais</button>' : ""}
+              <button type="button" data-action="card-month-shift" data-dir="1" aria-label="Próximo mês">›</button>
+            </div>
+          </div>
+          <div class="big">${esc(R(heroTotal))}</div>
+          <div class="mut">${isAtualMode
+            ? `${heroCount} fatura${heroCount === 1 ? "" : "s"} aberta${heroCount === 1 ? "" : "s"} neste ciclo · use ‹ › para ver outros meses`
+            : `${heroCount} fatura${heroCount === 1 ? "" : "s"} com vencimento em ${esc(mname(cardMonth))}`}</div>
+          ${splitHtml}
+        </div>`;
+
+      // Categorias respeitando o filtro "Só em aberto" vs "Todas as faturas" (ou mês escolhido)
+      const catInvs = !isAtualMode
+        ? invs.filter(i => invPayMonth(i) === cardMonth)
+        : (cardCatScope === "open" ? invs.filter(i => i.open) : invs);
       const catIds = new Set(catInvs.map(i => i.id));
       const catItems = cartoes.items.filter(x => catIds.has(x.inv));
       const byCat = {};
@@ -2750,6 +2921,7 @@
         const itemsSum = round2(sum(its, x => x.v));
         const hasReal = invc.open && Number.isFinite(invc.realVal);
         const cur = invCurrent(invc);
+        const dueStr = dueOf(invc);
 
         let openInfo = "";
         if (invc.open) {
@@ -2768,46 +2940,38 @@
             ${recon ? `<div style="margin-top:6px">${recon}</div>` : ""}`;
         }
 
-        const isCurrentBadge = invc.open ? (currentOpenIds.has(invc.id) ? ' <span class="badge b-sched">Fatura atual</span>' : ' <span class="badge b-sched">Aberta · futura</span>') : "";
+        const isCurrentBadge = invc.open
+          ? (currentOpenIds.has(invc.id) ? ' <span class="badge b-sched">Fatura atual</span>' : ' <span class="badge b-sched">Aberta · futura</span>')
+          : ' <span class="badge b-pause">Fechada</span>';
 
         return `
           <div class="card">
             <div class="row" data-action="inv-open" data-id="${esc(invc.id)}" style="cursor:pointer">
               <div>
                 <div>${cardDot(invc.card)}<b>${esc(invc.card)}</b>${isCurrentBadge}${payBadge}</div>
-                <div class="mut">${invc.est ? "fecha ~" : "fecha em "}${esc(dmy(invc.close))} · ${its.length} lançamentos${par ? ` · parcelas ${esc(R(par))}` : ""}</div>
+                <div class="mut">${invc.est ? "fecha ~" : "fecha "}${esc(dmy(invc.close))}${dueStr ? ` · vence ${esc(dmy(dueStr))}` : ""} · ${its.length} lanç.${par ? ` · parc. ${esc(R(par))}` : ""}</div>
               </div>
               <div style="text-align:right"><b style="font-size:18px">${esc(R(cur))}</b><div class="mut">${invc.open ? (hasReal ? "real " : "lançado ") : ""}${expanded ? "▲" : "▼"}</div></div>
             </div>
             ${invc.note ? `<div class="mut" style="margin-top:6px">${esc(invc.note)}</div>` : ""}
             ${openInfo}
-            ${expanded ? `<div style="margin-top:8px">${its.map(x => citemRow(x)).join("")}</div>` : ""}
+            ${expanded ? `<div style="margin-top:8px">${its.map(x => citemRow(x)).join("") || '<div class="mut">Nenhum lançamento nesta fatura.</div>'}</div>` : ""}
             ${canPay && invc.credit ? `<div class="mut" style="margin-top:6px">A pagar ${esc(R(payable))} (crédito de ${esc(R(invc.credit))} abatido)</div>` : ""}
             <div class="row" style="margin-top:8px;justify-content:flex-start;gap:8px;flex-wrap:wrap">
-              ${invc.open ? `<button class="bsm" data-real-inv="${esc(invc.id)}">Atualizar valor real</button>` : ""}
+              ${invc.open ? `<button class="bsm" data-real-inv="${esc(invc.id)}">Valor real</button>` : ""}
+              <button class="bsm" data-edit-inv-meta="${esc(invc.id)}">Editar datas</button>
               ${canPay ? `<button class="bsm primary" data-pay-inv="${esc(invc.id)}">Registrar pagamento</button>` : ""}
             </div>
           </div>`;
       };
 
-      const openInvs = invs.filter(i => i.open).sort((a, b) => a.close.localeCompare(b.close));
-      const closedInvs = invs.filter(i => !i.open).sort((a, b) => b.close.localeCompare(a.close));
-
-      // Apenas a fatura em aberto mais próxima/atual de cada banco fica em destaque (sem título duplicado!)
-      const currentOpenIds = new Set();
-      BANKS.filter(b => cardFilter === "all" || cardFilter === b).forEach(b => {
-        const curInv = openInvs.find(i => i.card === b);
-        if (curInv) currentOpenIds.add(curInv.id);
-      });
-
-      const openByBank = BANKS.filter(b => cardFilter === "all" || cardFilter === b).map(b => {
-        const curInv = openInvs.find(i => i.card === b) || null;
-        if (curInv) return invoiceCard(curInv);
+      const focusCardsHtml = focusByBank.map(({ bank, invc }) => {
+        if (invc) return invoiceCard(invc);
         return `
           <div class="card" style="padding:13px 16px">
             <div class="row">
-              <div>${cardDot(b)}<b>${esc(b)}</b><div class="mut">Sem fatura em aberto carregada</div></div>
-              <button class="bsm" data-launch-card="${esc(b)}">+ Lançar</button>
+              <div>${cardDot(bank)}<b>${esc(bank)}</b><div class="mut">${isAtualMode ? "Sem fatura em aberto carregada" : `Sem fatura em ${esc(mname(cardMonth))}`}</div></div>
+              <button class="bsm" data-launch-card="${esc(bank)}">+ Lançar</button>
             </div>
           </div>`;
       }).join("");
@@ -2821,27 +2985,29 @@
           <button class="${cardFilter === "all" ? "on" : ""}" data-action="cards-card" data-val="all">Todos</button>
           ${cardsAvail.map(c => bankBtn(c, cardFilter === c, `data-action="cards-card" data-val="${esc(c)}"`)).join("")}
         </div>
+        ${heroHtml}
         <div class="search-box">
           <span class="search-ic">🔍</span>
           <input id="cardSearch" type="search" placeholder="Buscar compra, loja ou categoria nos cartões..." value="${esc(cardSearch)}" autocomplete="off">
           ${cardSearch ? '<button class="search-clr" data-action="clear-card-search" aria-label="Limpar busca">×</button>' : ""}
         </div>
         <div id="cardSearchResults">${renderCardSearchResults()}</div>
-        ${openByBank}
+        ${focusCardsHtml}
         <div class="card">
           <div class="row" style="margin-bottom:6px">
-            <b>Gastos por categoria</b>
+            <b>Gastos por categoria${!isAtualMode ? ` · ${esc(mname(cardMonth))}` : ""}</b>
             <span class="mut">${esc(R(total))}</span>
           </div>
-          <div class="fl sm" style="margin-bottom:8px">
-            <button class="${cardCatScope === "open" ? "on" : ""}" data-action="card-cat-scope" data-val="open">Só em aberto</button>
-            <button class="${cardCatScope === "all" ? "on" : ""}" data-action="card-cat-scope" data-val="all">Todas as faturas</button>
-          </div>
+          ${isAtualMode ? `
+            <div class="fl sm" style="margin-bottom:8px">
+              <button class="${cardCatScope === "open" ? "on" : ""}" data-action="card-cat-scope" data-val="open">Só em aberto</button>
+              <button class="${cardCatScope === "all" ? "on" : ""}" data-action="card-cat-scope" data-val="all">Todas as faturas</button>
+            </div>` : ""}
           <div class="mut" style="margin-bottom:6px">Toque numa categoria para ver e editar os lançamentos.</div>
           ${catHtml}
         </div>
-        ${futureInvs.length ? `<button class="bp sec" data-action="toggle-future">${showFuture ? "▾" : "▸"} Faturas futuras (${futureInvs.length})</button>${showFuture ? byBank(futureInvs) : ""}` : ""}
-        ${closedInvs.length ? `<button class="bp sec" data-action="toggle-closed">${showClosed ? "▾" : "▸"} Faturas fechadas (${closedInvs.length})</button>${showClosed ? byBank(closedInvs) : ""}` : ""}`;
+        ${isAtualMode && futureInvs.length ? `<button class="bp sec" data-action="toggle-future">${showFuture ? "▾" : "▸"} Faturas futuras (${futureInvs.length})</button>${showFuture ? byBank(futureInvs) : ""}` : ""}
+        ${isAtualMode && closedInvs.length ? `<button class="bp sec" data-action="toggle-closed">${showClosed ? "▾" : "▸"} Faturas fechadas (${closedInvs.length})</button>${showClosed ? byBank(closedInvs) : ""}` : ""}`;
     }
 
     function renderCardSearchResults() {
@@ -4505,7 +4671,127 @@
       };
     }
 
-    /* ---------- Importação de Fatura CSV (Nubank, Itaú e Santander) ---------- */
+    /* ---------- Configuração de Cartões e Edição de Datas de Fatura ---------- */
+    function cardConfigModal() {
+      const banks = ["Santander", "Itaú", "Nubank"];
+      const o = ov(`
+        <b style="font-size:18px">Datas dos cartões</b>
+        <div class="mut" style="margin:3px 0 8px">Ajuste o dia de fechamento e vencimento de cada cartão. Isso corrige a previsão, os meses das faturas e a importação automática.</div>
+        ${banks.map(b => {
+          const cfg = cardCfg(b);
+          const offVal = Number(cfg.off) === 0 ? 0 : 1;
+          return `
+            <div class="cfg-card-box" data-cfg-bank="${esc(b)}">
+              <div>${cardDot(b)}<b>${esc(b)}</b></div>
+              <div class="cfg-grid">
+                <label>Dia de fechamento
+                  <input class="cfg-close" type="number" min="1" max="31" value="${esc(cfg.close || 24)}">
+                </label>
+                <label>Dia de vencimento
+                  <input class="cfg-pay" type="number" min="1" max="31" value="${esc(cfg.pay || 5)}">
+                </label>
+              </div>
+              <label style="font-size:12px;color:var(--mut);display:block;margin-top:6px">A fatura vence no:
+                <select class="cfg-off">
+                  <option value="0"${offVal === 0 ? " selected" : ""}>Mesmo mês do fechamento (ex.: fecha dia 5, vence dia 12)</option>
+                  <option value="1"${offVal === 1 ? " selected" : ""}>Mês seguinte ao fechamento (ex.: fecha dia 24, vence dia 3)</option>
+                </select>
+              </label>
+            </div>`;
+        }).join("")}
+        <label class="chk"><input type="checkbox" id="cfgSyncOpen" checked><span>Atualizar também as datas das faturas abertas já criadas</span></label>
+        <button class="sv" data-a="save">Salvar datas</button>
+      `);
+
+      o.onclick = (e) => {
+        if (e.target === o) { o.remove(); return; }
+        const btn = e.target.closest("button[data-a='save']");
+        if (!btn) return;
+        cartoes.cfg = cartoes.cfg || {};
+        const syncOpen = !!(o.querySelector("#cfgSyncOpen") && o.querySelector("#cfgSyncOpen").checked);
+
+        o.querySelectorAll(".cfg-card-box").forEach(box => {
+          const b = box.dataset.cfgBank;
+          const cl = Math.min(31, Math.max(1, Math.round(Number(box.querySelector(".cfg-close").value) || 24)));
+          const py = Math.min(31, Math.max(1, Math.round(Number(box.querySelector(".cfg-pay").value) || 5)));
+          const off = Number(box.querySelector(".cfg-off").value) === 0 ? 0 : 1;
+          cartoes.cfg[b] = { ...(cartoes.cfg[b] || {}), close: cl, pay: py, off };
+
+          if (syncOpen) {
+            cartoes.invoices.filter(i => i.card === b && i.open).forEach(invc => {
+              const mon = invc.close.slice(0, 7);
+              const [y, m] = mon.split("-").map(Number);
+              invc.close = `${mon}-${String(Math.min(cl, new Date(y, m, 0).getDate())).padStart(2, "0")}`;
+              const pMon = addMonthStr(mon, off);
+              const [pyY, pyM] = pMon.split("-").map(Number);
+              invc.due = `${pMon}-${String(Math.min(py, new Date(pyY, pyM, 0).getDate())).padStart(2, "0")}`;
+            });
+          }
+        });
+        save(true);
+        o.remove();
+        draw();
+        showToast("Datas dos cartões atualizadas ✓");
+      };
+    }
+
+    function invEditModal(invc) {
+      if (!invc) return;
+      const curDue = dueOf(invc);
+      let isOpen = !!invc.open;
+      const o = ov(`
+        <b style="font-size:18px">${cardDot(invc.card)}${esc(invc.card)} · Editar fatura</b>
+        <div class="mut" style="margin:4px 0 8px">Corrija as datas ou situação desta fatura específica.</div>
+        <div class="mut">Data de fechamento</div>
+        <input id="ieClose" type="date" value="${esc(invc.close)}">
+        <div class="mut">Data de vencimento</div>
+        <input id="ieDue" type="date" value="${esc(curDue)}">
+        <div class="mut">Situação</div>
+        <div class="fl sm" id="ieStatus" style="margin-top:4px">
+          <button type="button" data-st="1" class="${isOpen ? "on" : ""}">Aberta</button>
+          <button type="button" data-st="0" class="${!isOpen ? "on" : ""}">Fechada</button>
+        </div>
+        <button class="sv" data-a="ok">Salvar alterações</button>
+      `);
+      o.onclick = (e) => {
+        if (e.target === o) { o.remove(); return; }
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.st !== undefined) {
+          isOpen = b.dataset.st === "1";
+          o.querySelectorAll("#ieStatus button").forEach(x => x.classList.toggle("on", (x.dataset.st === "1") === isOpen));
+          return;
+        }
+        if (b.dataset.a === "ok") {
+          const cl = o.querySelector("#ieClose").value || invc.close;
+          const du = o.querySelector("#ieDue").value || "";
+          invc.close = cl;
+          if (du) invc.due = du;
+          invc.open = isOpen;
+          invc.est = false;
+          if (!isOpen) {
+            const itsSum = round2(sum(cartoes.items.filter(x => x.inv === invc.id), x => x.v));
+            if (itsSum > 0) invc.total = itsSum;
+            else if (Number.isFinite(invc.realVal)) invc.total = invc.realVal;
+          }
+          save(true);
+          o.remove();
+          draw();
+          showToast("Fatura atualizada ✓");
+        }
+      };
+    }
+
+    /* ---------- Importação Inteligente: Múltiplos CSVs + PDF Santander ---------- */
+    const PT_MONTHS_MAP = {
+      jan: "01", janeiro: "01", fev: "02", fevereiro: "02", mar: "03", marco: "03",
+      abr: "04", abril: "04", mai: "05", maio: "05", jun: "06", junho: "06",
+      jul: "07", julho: "07", ago: "08", agosto: "08", set: "09", setembro: "09",
+      out: "10", outubro: "10", nov: "11", novembro: "11", dez: "12", dezembro: "12"
+    };
+
+    const BILL_PAY_RE = /pagamento\s+(recebido|efetuado|fatura|online|on\s*line|de\s+fatura|realizado|pix|boleto)|pagto\.?\s*(fatura|efetuado|recebido|cartao|debito)|saldo\s+(anterior|fatura\s+anterior)|credito\s+em\s+fatura|fatura\s+paga|deb\.?\s*aut\.?\s*fatura/;
+
     function splitCsvLine(line, sep) {
       const out = [];
       let cur = "", inQ = false;
@@ -4543,6 +4829,46 @@
       return null;
     }
 
+    function detectBankFromText(fileName, content, fallback) {
+      const s = norm(fileName + " " + String(content || "").slice(0, 1500));
+      if (/\bnubank\b|nu\s+pagamentos/.test(s)) return "Nubank";
+      if (/\bitau\b|personnalite|uniclass|itaucard/.test(s)) return "Itaú";
+      if (/\bsantander\b|cartao\s+sx|santander\s+way|esfera/.test(s)) return "Santander";
+      return fallback || "Nubank";
+    }
+
+    function detectHintMonthFromFilename(fileName) {
+      const s = norm(fileName);
+      let m = s.match(/(20\d{2})[\-_.]?(0[1-9]|1[0-2])(?:[\-_.]?(0[1-9]|[12]\d|3[01]))?/);
+      if (m) return { ym: `${m[1]}-${m[2]}`, exactDate: m[3] ? `${m[1]}-${m[2]}-${m[3]}` : null };
+      m = s.match(/(0[1-9]|1[0-2])[\-_.](20\d{2})/);
+      if (m) return { ym: `${m[2]}-${m[1]}`, exactDate: null };
+      for (const [k, mm] of Object.entries(PT_MONTHS_MAP)) {
+        const re = new RegExp(`(?:^|[^a-z])${k}[^0-9a-z]?(20\\d{2}|\\d{2})(?:$|[^0-9])`);
+        const hm = s.match(re);
+        if (hm) {
+          const y = hm[1].length === 2 ? "20" + hm[1] : hm[1];
+          return { ym: `${y}-${mm}`, exactDate: null };
+        }
+      }
+      return null;
+    }
+
+    function classifyParsedRows(rawRows) {
+      // Auto-corrige arquivos em que o banco exporta compras como número negativo
+      const nonPay = rawRows.filter(r => !BILL_PAY_RE.test(norm(r.t)));
+      const negNonPay = nonPay.filter(r => r.v < 0).length;
+      const flipSign = nonPay.length >= 2 && (negNonPay / nonPay.length) > 0.6;
+
+      return rawRows.map(r => {
+        const v = round2(flipSign ? -r.v : r.v);
+        const nd = norm(r.t);
+        const isPay = BILL_PAY_RE.test(nd);
+        const kind = isPay ? "payment" : (v <= 0 ? "refund" : "purchase");
+        return { ...r, v, kind };
+      });
+    }
+
     function parseBankCardCsv(text, defaultYear) {
       const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
       if (!lines.length) return [];
@@ -4551,7 +4877,7 @@
         ? ((sample.match(/;/g) || []).length ? ";" : ((sample.match(/\t/g) || []).length ? "\t" : ","))
         : ",";
 
-      const rows = [];
+      const rawRows = [];
       for (const line of lines) {
         const cols = splitCsvLine(line, sep).map(c => c.replace(/^"|"$/g, "").trim());
         if (cols.length < 3) continue;
@@ -4563,7 +4889,6 @@
         }
         if (!dateStr) continue;
 
-        // Procura a coluna de valor (da direita para a esquerda, evitando confundir com parcelas 02/06)
         let vIdx = -1, valNum = NaN;
         for (let i = cols.length - 1; i >= 0; i--) {
           if (i === dIdx) continue;
@@ -4576,14 +4901,12 @@
         }
         if (!Number.isFinite(valNum)) continue;
 
-        // Descrição = coluna de texto mais longa restante
         const textCols = cols
           .map((c, i) => ({ c, i }))
           .filter(x => x.i !== dIdx && x.i !== vIdx && x.c && !/^[\sR$\+\-−–\d.,]+$/i.test(x.c));
         if (!textCols.length) continue;
         let desc = textCols.sort((a, b) => b.c.length - a.c.length)[0].c;
 
-        // Extrai parcela se existir (ex.: "LOJA X 02/06" ou "Parcela 2/6" ou coluna separada "02/06")
         let par = "";
         const parCol = cols.find((c, i) => i !== dIdx && i !== vIdx && /^\d{1,2}\/\d{1,2}$/.test(c));
         if (parCol) {
@@ -4601,18 +4924,198 @@
           }
         }
 
-        const nd = norm(desc);
-        const isPayOrCredit = valNum <= 0 || /pagamento\s+(recebido|efetuado|fatura|online)|pagto\s+fatura|saldo\s+anterior|credito\s+em\s+fatura/.test(nd);
-        rows.push({
+        rawRows.push({
           d: dateStr,
           t: desc.slice(0, 80),
           v: round2(valNum),
           par,
-          c: guess(desc),
-          isPayOrCredit
+          c: guess(desc)
         });
       }
-      return rows;
+      return classifyParsedRows(rawRows);
+    }
+
+    /** Carrega PDF.js sob demanda (apenas quando a usuária sobe um PDF do Santander) */
+    let pdfJsPromise = null;
+    function loadPdfJs() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (pdfJsPromise) return pdfJsPromise;
+      const urls = [
+        ["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"],
+        ["https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js", "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"]
+      ];
+      pdfJsPromise = new Promise((resolve, reject) => {
+        const tryIdx = (idx) => {
+          if (idx >= urls.length) { pdfJsPromise = null; reject(new Error("Não foi possível carregar o leitor de PDF")); return; }
+          const s = document.createElement("script");
+          s.src = urls[idx][0];
+          s.onload = () => {
+            if (window.pdfjsLib) {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc = urls[idx][1];
+              resolve(window.pdfjsLib);
+            } else tryIdx(idx + 1);
+          };
+          s.onerror = () => tryIdx(idx + 1);
+          document.head.appendChild(s);
+        };
+        tryIdx(0);
+      });
+      return pdfJsPromise;
+    }
+
+    async function extractPdfLines(arrayBuffer, password) {
+      const pdfjs = await loadPdfJs();
+      const params = { data: arrayBuffer.slice(0) };
+      if (password) params.password = password;
+      const doc = await pdfjs.getDocument(params).promise;
+      const allLines = [];
+      for (let p = 1; p <= doc.numPages; p++) {
+        const page = await doc.getPage(p);
+        const tc = await page.getTextContent();
+        const buckets = [];
+        tc.items.forEach(it => {
+          const str = String(it.str || "").trim();
+          if (!str) return;
+          const x = it.transform[4];
+          const y = it.transform[5];
+          let b = buckets.find(row => Math.abs(row.y - y) <= 3.2);
+          if (!b) { b = { y, items: [] }; buckets.push(b); }
+          b.items.push({ x, str });
+        });
+        buckets.sort((a, b) => b.y - a.y);
+        buckets.forEach(b => {
+          b.items.sort((a, c) => a.x - c.x);
+          allLines.push(b.items.map(i => i.str).join(" "));
+        });
+      }
+      return allLines;
+    }
+
+    function parseBankCardPdfLines(lines, fileName, fallbackYear) {
+      const fullText = lines.join("\n");
+      const fullNorm = norm(fullText);
+
+      // Tenta achar data de fechamento ou vencimento no cabeçalho do PDF
+      let pdfClose = null, pdfDue = null;
+      const mClose = fullNorm.match(/(?:fechamento|fech\.?\s*da\s*fatura|data\s+de\s+fechamento|corte)[^\d]{0,20}(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
+      if (mClose) pdfClose = parseCsvDate(mClose[1], fallbackYear);
+      const mDue = fullNorm.match(/(?:vencimento|vence\s+em|data\s+de\s+vencimento)[^\d]{0,20}(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
+      if (mDue) pdfDue = parseCsvDate(mDue[1], fallbackYear);
+
+      const refDate = pdfClose || pdfDue || (detectHintMonthFromFilename(fileName)?.ym ? detectHintMonthFromFilename(fileName).ym + "-15" : T0);
+      const refYear = Number(refDate.slice(0, 4));
+      const refMonth = Number(refDate.slice(5, 7));
+
+      const skipLineRe = /^(total|subtotal|limite|resumo|encargos|juros\s+de|cet\s|valor\s+total|pagamento\s+minimo|fatura\s+anterior|saldo\s+parcelado|opcoes\s+de\s+parcelamento|demonstrativo|detalhamento|data\s+descri)/;
+      const rawRows = [];
+
+      for (const rawLine of lines) {
+        const line = rawLine.replace(/\s+/g, " ").trim();
+        if (line.length < 10) continue;
+        // Procura data no início da linha (ou logo após número de item): DD/MM ou DD/MM/AAAA
+        const dm = line.match(/^(?:\d{1,3}\s+)?(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+(.+?)\s+([-−]?\s*(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}\s*[CD−-]?)$/i);
+        if (!dm) continue;
+
+        const rawD = dm[1];
+        let desc = dm[2].trim();
+        let rawVal = dm[3].trim();
+        const nd = norm(desc);
+        if (!desc || desc.length < 2 || skipLineRe.test(nd)) continue;
+
+        let val = parseMoney(rawVal);
+        if (!Number.isFinite(val) || Math.abs(val) <= 0) continue;
+        // Em PDFs do Santander/bancos BR, sinal "-" no final ou letra "C" indica crédito/estorno
+        if (/[−-]\s*$/.test(rawVal) || /C$/i.test(rawVal)) val = -Math.abs(val);
+
+        let dStr = null;
+        if (rawD.length > 5) {
+          dStr = parseCsvDate(rawD, refYear);
+        } else {
+          const [dd, mm] = rawD.split("/").map(Number);
+          if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+            // Se fatura fecha em Jan/Fev e compra é de Nov/Dez, é do ano anterior
+            const yr = (mm > refMonth + 1) ? (refYear - 1) : refYear;
+            dStr = `${yr}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+          }
+        }
+        if (!dStr) continue;
+
+        // Extrai parcela (ex.: "02/06" ou "2/6")
+        let par = "";
+        const pm = desc.match(/(?:parcela\s*|parc\.?\s*)?(\d{1,2})\s*\/\s*(\d{1,2})\b/i);
+        if (pm) {
+          const a = Number(pm[1]), b = Number(pm[2]);
+          if (a >= 1 && b >= 2 && a <= b && b <= 36) {
+            par = `${a}/${b}`;
+            desc = desc.replace(pm[0], "").replace(/[\s\-–]+$/, "").trim() || desc;
+          }
+        }
+
+        // Remove valores em dólar extras que às vezes sobram no meio da descrição
+        desc = desc.replace(/\bUSD\s*[\d.,]+/gi, "").replace(/\s{2,}/g, " ").trim();
+
+        rawRows.push({
+          d: dStr,
+          t: desc.slice(0, 80),
+          v: round2(val),
+          par,
+          c: guess(desc)
+        });
+      }
+
+      return { rows: classifyParsedRows(rawRows), pdfClose, pdfDue, fullText };
+    }
+
+    /** Infere automaticamente a fatura de destino (mês e data de fechamento) para um arquivo */
+    function inferTargetInvoice(card, fileName, rows, pdfClose, pdfDue) {
+      const cfg = cardCfg(card);
+      const clDay = Number(cfg.close) || 24;
+      let targetClose = null;
+      let targetDue = pdfDue || null;
+
+      if (pdfClose) {
+        targetClose = pdfClose;
+      } else if (pdfDue) {
+        const closeMon = addMonthStr(pdfDue.slice(0, 7), -Number(cfg.off || 0));
+        targetClose = closeDateForMonth(card, closeMon);
+      } else {
+        const hint = detectHintMonthFromFilename(fileName);
+        if (hint) {
+          // No Nubank o nome do arquivo geralmente usa o mês de vencimento; checamos se há datas no arquivo para confirmar
+          const hintYm = hint.ym;
+          if (hint.exactDate) {
+            targetClose = hint.exactDate;
+          } else {
+            // Se o cartão vence no mês seguinte ao fechamento e as compras do arquivo terminam no mês anterior ao nome do arquivo, ajusta 1 mês
+            const nonParDates = rows.filter(r => !r.par && r.kind === "purchase").map(r => r.d).sort();
+            const maxD = nonParDates.length ? nonParDates[nonParDates.length - 1] : (rows.map(r => r.d).sort().pop() || "");
+            if (cfg.off === 1 && maxD && maxD.slice(0, 7) === addMonthStr(hintYm, -1)) {
+              targetClose = closeDateForMonth(card, addMonthStr(hintYm, -1));
+            } else {
+              targetClose = closeDateForMonth(card, hintYm);
+            }
+          }
+        } else if (rows.length) {
+          const nonParDates = rows.filter(r => !r.par && r.kind === "purchase").map(r => r.d).sort();
+          const allDates = rows.map(r => r.d).sort();
+          const maxD = nonParDates.length ? nonParDates[nonParDates.length - 1] : allDates[allDates.length - 1];
+          const maxYm = maxD.slice(0, 7);
+          const candidate = closeDateForMonth(card, maxYm);
+          targetClose = maxD <= candidate ? candidate : closeDateForMonth(card, addMonthStr(maxYm, 1));
+        } else {
+          targetClose = closeDateForMonth(card, T0.slice(0, 7));
+        }
+      }
+
+      const closeYm = targetClose.slice(0, 7);
+      const existing = cartoes.invoices.find(i => i.card === card && i.close.slice(0, 7) === closeYm);
+      return {
+        invId: existing ? existing.id : `__new__${targetClose}`,
+        close: existing ? existing.close : targetClose,
+        due: targetDue,
+        isNew: !existing,
+        willBeOpen: targetClose >= T0
+      };
     }
 
     function readTextAutoEncoding(file, cb) {
@@ -4631,58 +5134,26 @@
     }
 
     function cardCsvModal() {
-      let card = ["Santander", "Itaú", "Nubank"].includes(cardFilter)
+      const defCard = ["Santander", "Itaú", "Nubank"].includes(cardFilter)
         ? cardFilter
         : (["Santander", "Itaú", "Nubank"].includes((cartoes.cfg || {})._last) ? cartoes.cfg._last : "Nubank");
-      let parsedRows = [];
-      let fileName = "";
-      let selectedInvId = "";
+      let batches = []; // [{ id, fileName, isPdf, rawBuf, card, rows, targetInvId, newClose, newDue, needsPass, passErr, expanded }]
+      let busyMsg = "";
 
       const o = ov(`
-        <b style="font-size:18px">Importar fatura (CSV)</b>
-        <div class="mut" style="margin:3px 0 10px">Funciona com os arquivos CSV do Nubank, Itaú e Santander. Compras já lançadas são detectadas automaticamente para evitar duplicados.</div>
-
-        <div class="mut">1. Escolha o cartão</div>
-        <div class="chips" id="csvCards" style="margin:6px 0 10px"></div>
-
-        <div class="mut">2. Fatura de destino</div>
-        <select id="csvInv"></select>
-        <div id="csvNewCloseWrap" style="display:none">
-          <div class="mut">Data de fechamento da nova fatura</div>
-          <input id="csvNewClose" type="date" value="${esc(T0.slice(0, 7))}-25">
-        </div>
-
-        <button type="button" class="csv-file-btn" id="csvPickBtn">📄 Escolher arquivo .CSV da fatura</button>
+        <b style="font-size:18px">Importar faturas (CSV ou PDF)</b>
+        <div class="mut" style="margin:3px 0 8px">Aceita <b>CSV</b> (Nubank, Itaú, Santander) e <b>PDF</b> (Santander). Você pode selecionar <b>vários arquivos de uma vez</b> — o banco e a fatura de destino são detectados automaticamente.</div>
+        <button type="button" class="csv-file-btn" id="csvPickBtn">📄 Escolher arquivo(s) .CSV ou .PDF</button>
         <div id="csvPreview"></div>
       `);
 
       const q = (s) => o.querySelector(s);
 
-      const getOpenInvsForCard = () => cartoes.invoices
-        .filter(i => i.card === card)
-        .sort((a, b) => (a.open === b.open ? (a.open ? a.close.localeCompare(b.close) : b.close.localeCompare(a.close)) : (a.open ? -1 : 1)));
-
-      const paintCards = () => {
-        q("#csvCards").innerHTML = ["Santander", "Itaú", "Nubank"].map(c => bankBtn(c, c === card, `data-k="${esc(c)}"`)).join("");
-      };
-
-      const paintInvoices = () => {
-        const list = getOpenInvsForCard();
-        const opts = list.map(i => `<option value="${esc(i.id)}">${esc(i.card)} · fecha ${esc(dmy(i.close))}${i.open ? " (Aberta)" : " (Fechada)"}</option>`);
-        opts.push(`<option value="__new__">+ Criar nova fatura...</option>`);
-        q("#csvInv").innerHTML = opts.join("");
-        if (!selectedInvId || !list.some(i => i.id === selectedInvId)) {
-          selectedInvId = list.length ? list[0].id : "__new__";
-        }
-        q("#csvInv").value = selectedInvId;
-        q("#csvNewCloseWrap").style.display = selectedInvId === "__new__" ? "block" : "none";
-      };
-
-      const isDuplicateRow = (row) => {
-        const targetInv = selectedInvId !== "__new__" ? selectedInvId : null;
+      const isDuplicateRow = (batch, row) => {
+        const targetInv = batch.targetInvId && !batch.targetInvId.startsWith("__new__") ? batch.targetInvId : null;
         const rTime = Date.parse(row.d);
         return cartoes.items.some(ex => {
-          if (ex.card !== card) return false;
+          if (ex.card !== batch.card) return false;
           if (Math.abs(ex.v - row.v) >= 0.01) return false;
           if (targetInv && ex.inv === targetInv) {
             const dtDiff = Math.abs(Date.parse(ex.d) - rTime);
@@ -4693,139 +5164,371 @@
         });
       };
 
-      const refreshChecks = () => {
-        parsedRows.forEach(r => {
-          r.dup = isDuplicateRow(r);
-          r.checked = !r.dup && !r.isPayOrCredit;
+      const refreshBatchChecks = (batch) => {
+        batch.rows.forEach(r => {
+          r.dup = isDuplicateRow(batch, r);
+          r.checked = !r.dup && r.kind === "purchase";
         });
+      };
+
+      const invoiceOptionsHtml = (batch) => {
+        const list = cartoes.invoices
+          .filter(i => i.card === batch.card)
+          .sort((a, b) => b.close.localeCompare(a.close));
+        const opts = [];
+        const newKey = `__new__${batch.newClose}`;
+        if (!list.some(i => i.close.slice(0, 7) === batch.newClose.slice(0, 7))) {
+          const stLbl = batch.newClose >= T0 ? "Aberta" : "Fechada";
+          opts.push(`<option value="${esc(newKey)}"${batch.targetInvId === newKey ? " selected" : ""}>+ Criar nova · fecha ${esc(dmy(batch.newClose))}/${esc(batch.newClose.slice(2, 4))} (${stLbl})</option>`);
+        }
+        list.forEach(i => {
+          opts.push(`<option value="${esc(i.id)}"${batch.targetInvId === i.id ? " selected" : ""}>${esc(i.card)} · fecha ${esc(dmy(i.close))}/${esc(i.close.slice(2, 4))} (${i.open ? "Aberta" : "Fechada"})</option>`);
+        });
+        return opts.join("");
       };
 
       const paintPreview = () => {
         const box = q("#csvPreview");
-        if (!fileName) { box.innerHTML = ""; return; }
-        if (!parsedRows.length) {
-          box.innerHTML = `<div class="mut" style="margin-top:8px;color:var(--neg)">Não encontrei compras válidas em "${esc(fileName)}". Confira se o arquivo é o CSV da fatura.</div>`;
+        if (busyMsg) {
+          box.innerHTML = `<div class="mut" style="padding:10px 2px">${esc(busyMsg)}</div>`;
           return;
         }
-        const sel = parsedRows.filter(r => r.checked);
-        const selTot = round2(sum(sel, r => r.v));
-        const dupCnt = parsedRows.filter(r => r.dup).length;
+        if (!batches.length) { box.innerHTML = ""; return; }
+
+        const totalMarked = sum(batches, b => b.rows.filter(r => r.checked).length);
+        const totalMarkedVal = round2(sum(batches, b => sum(b.rows.filter(r => r.checked), r => r.v)));
+        const anyDup = batches.some(b => b.rows.some(r => r.dup));
+        const anyPay = batches.some(b => b.rows.some(r => r.kind === "payment"));
+        const anyRef = batches.some(b => b.rows.some(r => r.kind === "refund"));
+
+        const explainParts = [];
+        if (anyDup) explainParts.push(`<b>Já lançado:</b> essa compra já está na fatura (desmarcada para não duplicar).`);
+        if (anyPay) explainParts.push(`<b>Pagamento da fatura:</b> é o pagamento da fatura anterior, não uma compra nova — se marcar, ele abate errado o total das compras do mês.`);
+        if (anyRef) explainParts.push(`<b>Estorno / Crédito:</b> devolução ou desconto (valor negativo). Marque apenas se quiser abater do total desta fatura.`);
+
+        const explainHtml = explainParts.length
+          ? `<div class="imp-explain"><b>Por que alguns itens vêm desmarcados?</b><br>${explainParts.join("<br>")}</div>`
+          : "";
+
+        const cardsHtml = batches.map((b, bIdx) => {
+          if (b.needsPass) {
+            return `
+              <div class="imp-file-card">
+                <div class="imp-file-head">
+                  <span class="imp-file-name">🔒 ${esc(b.fileName)}</span>
+                  <button type="button" class="bsm ghost" data-rm-batch="${bIdx}">×</button>
+                </div>
+                <div class="mut">PDF protegido por senha (no Santander costuma ser os primeiros dígitos do CPF):</div>
+                ${b.passErr ? `<div class="mut neg" style="margin-top:4px">${esc(b.passErr)}</div>` : ""}
+                <div class="row" style="margin-top:6px">
+                  <input type="password" id="pdfPass_${bIdx}" placeholder="Senha do PDF" style="margin:0;flex:1">
+                  <button type="button" class="bsm primary" data-unlock-batch="${bIdx}">Desbloquear</button>
+                </div>
+              </div>`;
+          }
+
+          const selCnt = b.rows.filter(r => r.checked).length;
+          const dupCnt = b.rows.filter(r => r.dup).length;
+          const payCnt = b.rows.filter(r => !r.dup && r.kind === "payment").length;
+          const refCnt = b.rows.filter(r => !r.dup && r.kind === "refund").length;
+          const selVal = round2(sum(b.rows.filter(r => r.checked), r => r.v));
+          const statsBits = [`${selCnt} marcada${selCnt === 1 ? "" : "s"}`];
+          if (dupCnt) statsBits.push(`${dupCnt} já lançada${dupCnt === 1 ? "" : "s"}`);
+          if (payCnt) statsBits.push(`${payCnt} pagamento${payCnt === 1 ? "" : "s"}`);
+          if (refCnt) statsBits.push(`${refCnt} estorno${refCnt === 1 ? "" : "s"}`);
+
+          const rowsHtml = !b.rows.length
+            ? `<div class="mut neg" style="padding:6px 0">Não encontrei compras válidas neste arquivo.</div>`
+            : `
+              <div class="fl sm" style="margin:6px 0 4px">
+                <button type="button" data-b-act="selNew" data-b="${bIdx}">Só novas</button>
+                <button type="button" data-b-act="selAll" data-b="${bIdx}">Tudo</button>
+                <button type="button" data-b-act="selNone" data-b="${bIdx}">Limpar</button>
+              </div>
+              <div class="csv-list">
+                ${b.rows.map((r, rIdx) => {
+                  const badge = r.dup
+                    ? ' <span class="badge b-pause">Já lançado</span>'
+                    : (r.kind === "payment"
+                      ? ' <span class="badge b-pause">Pagamento da fatura</span>'
+                      : (r.kind === "refund" ? ' <span class="badge b-real">Estorno / Crédito</span>' : ""));
+                  return `
+                    <label class="csv-row${(!r.checked && (r.dup || r.kind !== "purchase")) ? " is-dim" : ""}">
+                      <input type="checkbox" data-b="${bIdx}" data-r="${rIdx}"${r.checked ? " checked" : ""}>
+                      <div class="cm">
+                        <div>${esc(icon(r.c))} ${esc(r.t)}${r.par ? ` <span class="badge b-par">${esc(r.par)}</span>` : ""}${badge}</div>
+                        <div class="mut">${esc(dmy(r.d))}/${esc(r.d.slice(2, 4))} · ${esc(cn(r.c))}</div>
+                      </div>
+                      <b class="${r.v > 0 ? "neg" : "pos"}">${esc(R(r.v))}</b>
+                    </label>`;
+                }).join("")}
+              </div>`;
+
+          return `
+            <div class="imp-file-card">
+              <div class="imp-file-head">
+                <span class="imp-file-name">${cardDot(b.card)}${esc(b.fileName)}</span>
+                <button type="button" class="bsm ghost" data-rm-batch="${bIdx}" aria-label="Remover arquivo">×</button>
+              </div>
+              <div class="grid-2" style="grid-template-columns: 1fr 1.6fr; gap: 6px; margin-bottom: 4px">
+                <select data-b-card="${bIdx}" style="margin:0;padding:8px 9px;font-size:13px">
+                  ${["Santander", "Itaú", "Nubank"].map(c => `<option value="${esc(c)}"${b.card === c ? " selected" : ""}>${esc(c)}</option>`).join("")}
+                </select>
+                <select data-b-inv="${bIdx}" style="margin:0;padding:8px 9px;font-size:13px">
+                  ${invoiceOptionsHtml(b)}
+                </select>
+              </div>
+              <div class="row" style="margin-top:4px;cursor:pointer" data-toggle-batch="${bIdx}">
+                <span class="mut">${esc(statsBits.join(" · "))}</span>
+                <span><b>${esc(R(selVal))}</b> <span class="mut">${b.expanded ? "▲" : "▼"}</span></span>
+              </div>
+              ${b.expanded ? rowsHtml : ""}
+            </div>`;
+        }).join("");
 
         box.innerHTML = `
-          <div class="subbar" style="margin-top:8px">
-            <span><b>${esc(fileName)}</b> · ${sel.length} de ${parsedRows.length} marcada${sel.length === 1 ? "" : "s"}${dupCnt ? ` (${dupCnt} já lançada${dupCnt === 1 ? "" : "s"})` : ""}</span>
-            <b>${esc(R(selTot))}</b>
-          </div>
-          <div class="fl sm" style="margin-bottom:4px">
-            <button type="button" data-a="selNew">Só novas</button>
-            <button type="button" data-a="selAll">Marcar tudo</button>
-            <button type="button" data-a="selNone">Limpar</button>
-          </div>
-          <div class="csv-list">
-            ${parsedRows.map((r, idx) => `
-              <label class="csv-row${(!r.checked && (r.dup || r.isPayOrCredit)) ? " is-dim" : ""}">
-                <input type="checkbox" data-csv-idx="${idx}"${r.checked ? " checked" : ""}>
-                <div class="cm">
-                  <div>${esc(icon(r.c))} ${esc(r.t)}${r.par ? ` <span class="badge b-par">${esc(r.par)}</span>` : ""}${r.dup ? ' <span class="badge b-pause">Já lançado</span>' : ""}${r.isPayOrCredit ? ' <span class="badge b-pause">Pagamento/Crédito</span>' : ""}</div>
-                  <div class="mut">${esc(dmy(r.d))} · ${esc(cn(r.c))}</div>
-                </div>
-                <b class="${r.v > 0 ? "neg" : "pos"}">${esc(R(r.v))}</b>
-              </label>`).join("")}
-          </div>
-          <button class="sv" data-a="doImport"${sel.length ? "" : " disabled"}>Importar ${sel.length} compra${sel.length === 1 ? "" : "s"} (${esc(R(selTot))})</button>`;
+          ${explainHtml}
+          ${cardsHtml}
+          <button class="sv" data-a="doImportAll"${totalMarked ? "" : " disabled"}>Importar ${totalMarked} compra${totalMarked === 1 ? "" : "s"} (${esc(R(totalMarkedVal))})</button>
+        `;
+      };
+
+      const processSingleFile = async (file) => {
+        const isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+        if (isPdf) {
+          const buf = await file.arrayBuffer();
+          try {
+            const lines = await extractPdfLines(buf);
+            const parsed = parseBankCardPdfLines(lines, file.name, T0.slice(0, 4));
+            const card = detectBankFromText(file.name, parsed.fullText, "Santander");
+            const inf = inferTargetInvoice(card, file.name, parsed.rows, parsed.pdfClose, parsed.pdfDue);
+            const batch = {
+              id: "b" + Date.now() + "_" + Math.random(),
+              fileName: file.name,
+              isPdf: true,
+              rawBuf: buf,
+              card,
+              rows: parsed.rows,
+              targetInvId: inf.invId,
+              newClose: inf.close,
+              newDue: inf.due,
+              needsPass: false,
+              passErr: "",
+              expanded: true
+            };
+            refreshBatchChecks(batch);
+            return batch;
+          } catch (err) {
+            const msg = String(err && (err.name || err.message) || "");
+            if (/password/i.test(msg)) {
+              return {
+                id: "b" + Date.now() + "_" + Math.random(),
+                fileName: file.name,
+                isPdf: true,
+                rawBuf: buf,
+                card: "Santander",
+                rows: [],
+                targetInvId: "",
+                newClose: closeDateForMonth("Santander", T0.slice(0, 7)),
+                newDue: null,
+                needsPass: true,
+                passErr: "",
+                expanded: true
+              };
+            }
+            showToast(`Erro ao ler PDF ${file.name}`);
+            return null;
+          }
+        } else {
+          return new Promise((resolve) => {
+            readTextAutoEncoding(file, (txt) => {
+              const card = detectBankFromText(file.name, txt, defCard);
+              const hint = detectHintMonthFromFilename(file.name);
+              const defY = hint ? hint.ym.slice(0, 4) : T0.slice(0, 4);
+              const rows = parseBankCardCsv(txt, defY);
+              const inf = inferTargetInvoice(card, file.name, rows, null, null);
+              const batch = {
+                id: "b" + Date.now() + "_" + Math.random(),
+                fileName: file.name,
+                isPdf: false,
+                rawBuf: null,
+                card,
+                rows,
+                targetInvId: inf.invId,
+                newClose: inf.close,
+                newDue: inf.due,
+                needsPass: false,
+                passErr: "",
+                expanded: true
+              };
+              refreshBatchChecks(batch);
+              resolve(batch);
+            });
+          });
+        }
       };
 
       const fileInput = document.getElementById("csvCardFile");
-      const onFileChange = () => {
-        const file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        fileName = file.name;
-        const fnNorm = norm(file.name);
-        if (fnNorm.includes("nubank")) { card = "Nubank"; paintCards(); paintInvoices(); }
-        else if (fnNorm.includes("itau")) { card = "Itaú"; paintCards(); paintInvoices(); }
-        else if (fnNorm.includes("santander")) { card = "Santander"; paintCards(); paintInvoices(); }
-        const invObj = cartoes.invoices.find(i => i.id === selectedInvId);
-        const defY = invObj ? invObj.close.slice(0, 4) : T0.slice(0, 4);
-        readTextAutoEncoding(file, (txt) => {
-          parsedRows = parseBankCardCsv(txt, defY);
-          refreshChecks();
-          paintPreview();
-        });
-      };
-
-      paintCards();
-      paintInvoices();
-
-      q("#csvInv").onchange = (e) => {
-        selectedInvId = e.target.value;
-        q("#csvNewCloseWrap").style.display = selectedInvId === "__new__" ? "block" : "none";
-        if (parsedRows.length) { refreshChecks(); paintPreview(); }
+      const onFileChange = async () => {
+        const files = [...(fileInput.files || [])];
+        if (!files.length) return;
+        busyMsg = `Lendo ${files.length} arquivo${files.length === 1 ? "" : "s"}...`;
+        paintPreview();
+        const added = [];
+        for (const f of files) {
+          const b = await processSingleFile(f);
+          if (b) added.push(b);
+        }
+        // Quando subir vários arquivos juntos, recolhe os anteriores para caber bem na tela
+        if (batches.length + added.length > 2) {
+          batches.forEach(x => { x.expanded = false; });
+          added.forEach((x, idx) => { x.expanded = idx === 0 || x.needsPass; });
+        }
+        batches = batches.concat(added);
+        busyMsg = "";
+        paintPreview();
       };
 
       o.onchange = (e) => {
-        const cb = e.target.closest("input[data-csv-idx]");
+        const cb = e.target.closest("input[type='checkbox'][data-b]");
         if (cb) {
-          parsedRows[Number(cb.dataset.csvIdx)].checked = cb.checked;
-          paintPreview();
+          const b = batches[Number(cb.dataset.b)];
+          if (b && b.rows[Number(cb.dataset.r)]) {
+            b.rows[Number(cb.dataset.r)].checked = cb.checked;
+            paintPreview();
+          }
+          return;
+        }
+        const selCard = e.target.closest("select[data-b-card]");
+        if (selCard) {
+          const b = batches[Number(selCard.dataset.bCard)];
+          if (b) {
+            b.card = selCard.value;
+            const inf = inferTargetInvoice(b.card, b.fileName, b.rows, null, b.newDue);
+            b.targetInvId = inf.invId;
+            b.newClose = inf.close;
+            refreshBatchChecks(b);
+            paintPreview();
+          }
+          return;
+        }
+        const selInv = e.target.closest("select[data-b-inv]");
+        if (selInv) {
+          const b = batches[Number(selInv.dataset.bInv)];
+          if (b) {
+            b.targetInvId = selInv.value;
+            refreshBatchChecks(b);
+            paintPreview();
+          }
         }
       };
 
-      o.onclick = (e) => {
+      o.onclick = async (e) => {
         if (e.target === o) { o.remove(); return; }
-        const b = e.target.closest("button");
-        if (!b) return;
-        if (b.id === "csvPickBtn") {
+        const tog = e.target.closest("[data-toggle-batch]");
+        if (tog) {
+          const b = batches[Number(tog.dataset.toggleBatch)];
+          if (b) { b.expanded = !b.expanded; paintPreview(); }
+          return;
+        }
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        if (btn.id === "csvPickBtn") {
           fileInput.value = "";
           fileInput.onchange = onFileChange;
           fileInput.click();
           return;
         }
-        if (b.dataset.k) {
-          card = b.dataset.k;
-          selectedInvId = "";
-          paintCards();
-          paintInvoices();
-          if (parsedRows.length) { refreshChecks(); paintPreview(); }
+        if (btn.dataset.rmBatch !== undefined) {
+          batches.splice(Number(btn.dataset.rmBatch), 1);
+          paintPreview();
           return;
         }
-        if (b.dataset.a === "selNew") { refreshChecks(); paintPreview(); return; }
-        if (b.dataset.a === "selAll") { parsedRows.forEach(r => { r.checked = true; }); paintPreview(); return; }
-        if (b.dataset.a === "selNone") { parsedRows.forEach(r => { r.checked = false; }); paintPreview(); return; }
-        if (b.dataset.a === "doImport") {
-          const toAdd = parsedRows.filter(r => r.checked);
-          if (!toAdd.length) { showToast("Marque pelo menos uma compra"); return; }
-          let invObj = null;
-          if (selectedInvId === "__new__") {
-            const closeDate = q("#csvNewClose").value || `${T0.slice(0, 7)}-25`;
-            invObj = ensureInvoice(card, closeDate);
-            invObj.est = false;
-          } else {
-            invObj = cartoes.invoices.find(i => i.id === selectedInvId);
+        if (btn.dataset.unlockBatch !== undefined) {
+          const idx = Number(btn.dataset.unlockBatch);
+          const b = batches[idx];
+          const passInp = q(`#pdfPass_${idx}`);
+          const pw = passInp ? passInp.value.trim() : "";
+          if (!pw) { showToast("Digite a senha do PDF"); return; }
+          try {
+            const lines = await extractPdfLines(b.rawBuf, pw);
+            const parsed = parseBankCardPdfLines(lines, b.fileName, T0.slice(0, 4));
+            b.card = detectBankFromText(b.fileName, parsed.fullText, "Santander");
+            b.rows = parsed.rows;
+            const inf = inferTargetInvoice(b.card, b.fileName, b.rows, parsed.pdfClose, parsed.pdfDue);
+            b.targetInvId = inf.invId;
+            b.newClose = inf.close;
+            b.newDue = inf.due;
+            b.needsPass = false;
+            b.passErr = "";
+            refreshBatchChecks(b);
+            paintPreview();
+          } catch (err) {
+            b.passErr = "Senha incorreta — tente os primeiros dígitos do CPF.";
+            paintPreview();
           }
-          if (!invObj) { showToast("Escolha uma fatura de destino"); return; }
+          return;
+        }
+        if (btn.dataset.bAct) {
+          const b = batches[Number(btn.dataset.b)];
+          if (!b) return;
+          if (btn.dataset.bAct === "selNew") refreshBatchChecks(b);
+          else if (btn.dataset.bAct === "selAll") b.rows.forEach(r => { r.checked = true; });
+          else if (btn.dataset.bAct === "selNone") b.rows.forEach(r => { r.checked = false; });
+          paintPreview();
+          return;
+        }
+        if (btn.dataset.a === "doImportAll") {
+          let totalAdded = 0;
+          let invCount = 0;
           const nowTs = Date.now();
-          toAdd.forEach((r, idx) => {
-            cartoes.items.push({
-              id: `csv_${nowTs}_${idx}`,
-              inv: invObj.id,
-              card,
-              d: r.d,
-              t: r.t,
-              v: round2(r.v),
-              par: r.par || "",
-              c: r.c || "Outros",
-              man: true
+          let lastCard = null, lastInvId = null;
+
+          batches.forEach((b, bIdx) => {
+            const toAdd = b.rows.filter(r => r.checked);
+            if (!toAdd.length) return;
+            let invObj = null;
+            if (b.targetInvId && b.targetInvId.startsWith("__new__")) {
+              const cl = b.targetInvId.slice(7) || b.newClose;
+              invObj = ensureInvoice(b.card, cl);
+              invObj.est = false;
+              invObj.open = cl >= T0;
+              if (b.newDue) invObj.due = b.newDue;
+            } else {
+              invObj = cartoes.invoices.find(i => i.id === b.targetInvId);
+            }
+            if (!invObj) return;
+            invCount++;
+            toAdd.forEach((r, idx) => {
+              cartoes.items.push({
+                id: `imp_${nowTs}_${bIdx}_${idx}`,
+                inv: invObj.id,
+                card: b.card,
+                d: r.d,
+                t: r.t,
+                v: round2(r.v),
+                par: r.par || "",
+                c: r.c || "Outros",
+                man: true
+              });
+              totalAdded++;
             });
+            if (!invObj.open) {
+              invObj.total = round2(sum(cartoes.items.filter(x => x.inv === invObj.id), x => x.v));
+            }
+            lastCard = b.card;
+            lastInvId = invObj.id;
           });
-          cartoes.cfg = cartoes.cfg || {};
-          cartoes.cfg._last = card;
+
+          if (!totalAdded) { showToast("Marque pelo menos uma compra"); return; }
+          if (lastCard) { cartoes.cfg = cartoes.cfg || {}; cartoes.cfg._last = lastCard; }
           cardTab = "fat";
-          cardFilter = card;
-          openInv = invObj.id;
+          cardFilter = invCount > 1 ? "all" : (lastCard || "all");
+          openInv = invCount === 1 ? lastInvId : null;
           save(true);
           o.remove();
           draw();
-          showToast(`${toAdd.length} compra${toAdd.length === 1 ? "" : "s"} importada${toAdd.length === 1 ? "" : "s"} em ${card} ✓`);
+          showToast(`${totalAdded} compra${totalAdded === 1 ? "" : "s"} importada${totalAdded === 1 ? "" : "s"} em ${invCount} fatura${invCount === 1 ? "" : "s"} ✓`);
         }
       };
     }
@@ -5102,6 +5805,15 @@
         if (act === "new-sub") { subModal(null); return; }
         if (act === "new-citem") { citemNewModal(); return; }
         if (act === "import-card-csv") { cardCsvModal(); return; }
+        if (act === "cards-config") { cardConfigModal(); return; }
+        if (act === "card-month-reset") { cardMonth = "atual"; draw(); return; }
+        if (act === "card-month-shift") {
+          const dir = Number(actEl.dataset.dir);
+          const baseM = cardMonth === "atual" ? T0.slice(0, 7) : cardMonth;
+          cardMonth = addMonthStr(baseM, dir);
+          draw();
+          return;
+        }
         if (act === "inv-bulk") { invBulkModal(); return; }
         if (act === "goals-edit") { goalsModal(); return; }
         if (act === "emg-edit") { emgModal(); return; }
@@ -5167,6 +5879,9 @@
 
       const realInv = e.target.closest("[data-real-inv]");
       if (realInv) { e.stopPropagation(); const invc = cartoes.invoices.find(i => i.id === realInv.dataset.realInv); if (invc) realValModal(invc); return; }
+
+      const editInvMeta = e.target.closest("[data-edit-inv-meta]");
+      if (editInvMeta) { e.stopPropagation(); const invc = cartoes.invoices.find(i => i.id === editInvMeta.dataset.editInvMeta); if (invc) invEditModal(invc); return; }
 
       const launchInv = e.target.closest("[data-launch-inv]");
       if (launchInv) { e.stopPropagation(); const invc = cartoes.invoices.find(i => i.id === launchInv.dataset.launchInv); citemNewModal(invc ? { card: invc.card } : undefined); return; }
