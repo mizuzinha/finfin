@@ -1534,22 +1534,26 @@
     const DEFC = [
       { id: "Moradia", n: "Moradia", e: "🏠", c: "#6f9cf0" },
       { id: "Contas", n: "Contas", e: "💡", c: "#f2b13f" },
-      { id: "Comida", n: "Comida", e: "🍽️", c: "#ff8a5c" },
+      { id: "Mercado", n: "Mercado", e: "🥦", c: "#2fc98a" },
+      { id: "Delivery e rolê", n: "Delivery e rolê", e: "🍔", c: "#ff8a5c" },
+      { id: "Comida", n: "Comida", e: "🍽️", c: "#e8939b" },
+      { id: "Casa", n: "Casa", e: "🛋️", c: "#5bb8e8" },
       { id: "Transporte", n: "Transporte", e: "🚌", c: "#2fbfd3" },
+      { id: "Viagens", n: "Viagens", e: "✈️", c: "#6a8bff" },
       { id: "Saúde", n: "Saúde", e: "💊", c: "#ee5f95" },
       { id: "Autocuidado", n: "Autocuidado", e: "💆", c: "#a085f5" },
       { id: "Pets", n: "Pets", e: "🐾", c: "#c28d5f" },
-      { id: "Acessórios", n: "Acessórios", e: "🛍️", c: "#ff7fc0" },
+      { id: "Acessórios", n: "Acessórios", e: "🌿", c: "#17b597" },
       { id: "Lazer", n: "Lazer", e: "🎟️", c: "#3fcf9b" },
       { id: "Educação", n: "Educação", e: "📚", c: "#6a8bff" },
+      { id: "Compras", n: "Compras", e: "🛒", c: "#d96bd0" },
+      { id: "Mimos", n: "Mimos", e: "🎁", c: "#ff7fc0" },
+      { id: "Assinaturas", n: "Assinaturas", e: "🔁", c: "#5bb8e8" },
+      { id: "Juros e multas", n: "Taxas e juros", e: "🏦", c: "#8f95ab" },
+      { id: "Mami", n: "Mami", e: "💝", c: "#ff9ec7" },
       { id: "Cartão", n: "Cartão", e: "💳", c: "#8f95ab" },
       { id: "Investimento", n: "Investimento", e: "📈", c: "#17b597" },
       { id: "Salário", n: "Salário", e: "💰", c: "#2fc98a" },
-      { id: "Mami", n: "Mami", e: "💝", c: "#ff9ec7" },
-      { id: "Compras", n: "Compras", e: "🛒", c: "#d96bd0" },
-      { id: "Mimos", n: "Mimos", e: "🎁", c: "#e8939b" },
-      { id: "Assinaturas", n: "Assinaturas", e: "🔁", c: "#5bb8e8" },
-      { id: "Juros e multas", n: "Juros e multas", e: "🏦", c: "#8f95ab" },
       { id: "Outros", n: "Outros", e: "📦", c: "#aab0bd" }
     ];
 
@@ -1560,22 +1564,25 @@
       ["^(presente )?mamis?\\b", "Mami"],
       ["pc gamer", "Mimos"],
       ["13°|13º|adiantam", "Salário"],
-      ["ubatuba|^ida sp|^volta", "Transporte"],
-      ["\\b(iof|juros|multa|encargos?|anuidade|rotativo|mora|aval\\s+emerg|seguro\\s+(?:cartao|fatura|prestamista|perda|roubo|protegido|ita)|tarifa\\s+(?:de\\s+)?(?:manutencao|cesta|pacote|bancaria|cartao|saque|emissao)|taxa\\s+(?:de\\s+)?(?:saque|parcelamento|emissao|juros|mora|operacao))\\b", "Juros e multas"],
+      ["amazon\\s*prime|spotify|youtube\\s*premium|youtubepremium|apple\\.com\\/bill|netflix|disney\\+|disney\\s*plus|hbo|max\\.com|globoplay|icloud|google\\s*one|chatgpt|openai|claude\\.ai|canva|adobe|audible|kindle\\s*unlim|meli\\+|clube\\s*ifood|rappi\\s*prime|gympass|wellhub|totalpass", "Assinaturas"],
+      ["\\b(iof|juros|multa|encargos?|anuidade|rotativo|mora|atraso|aval\\s+emerg|seguro\\s+(?:cartao|fatura|prestamista|perda|roubo|protegido|ita)|tarifa\\s+(?:de\\s+)?(?:manutencao|cesta|pacote|bancaria|cartao|saque|emissao)|taxa\\s+(?:de\\s+)?(?:saque|parcelamento|emissao|juros|mora|operacao))\\b", "Juros e multas"],
+      ["ubatuba|guaruja|\\bguaru\\b|\\bcunha\\b|airbnb|booking|decolar|\\bhotel\\b|pousada|hospedag|gol\\s+linhas|latam|azul\\s+linhas|passagem\\s+aerea|buser|clickbus|viagem", "Viagens"],
       ["caixinha|resgate|amortiza|retirada invest|stip|dolares|irrf|cor ir|c6|liberacao|dindin|privilege|invest", "Investimento"],
       ["salario|ferias|restituicao", "Salário"],
       ["cartao", "Cartão"],
-      ["aluguel|condominio", "Moradia"],
-      ["enel|agua|^tim|vivo|tarifa|mensalidade|^aho|contador", "Contas"],
-      ["terapia|fisio|lash|massag|sobrancelha|\\bunhas?\\b|manicure|depila|estetica|cabelo|cortagu|corta gu|salao|\\bspa\\b", "Autocuidado"],
-      ["zuka|veterin|giardia", "Pets"],
-      ["farmacia|remedio|exame|derma|vacina|medic|med$", "Saúde"],
-      ["acessor|corset|roupa|gucci|calca|tattoo|mac vale|tabaco|seda|piteira", "Acessórios"],
-      ["english", "Educação"],
-      ["uber|carona|gasolina|estacionamento|bilhete|transfer|viagem|guaru", "Transporte"],
-      ["feira|mercado|acougue|almoco|pizza|ovos|salada|fruta|esfiha|tapioca|acai|caldo|macarr|bao|trufa|chocolate|coco|frango|bolachinha|bebida|carnes|aveia|energetico|morango|drink|comida", "Comida"],
-      ["role|karoke|ingresso|jogo|velas|jardim|chacara|passaporte", "Lazer"],
-      ["puff|whey|amz|\\bml\\b|presente|amazon|mercado livre|shopee|shein|aliexpress", "Compras"]
+      ["aluguel|condominio|iptu", "Moradia"],
+      ["enel|agua|^tim|vivo|claro|internet|fibra|mensalidade|^aho|contador|comgas", "Contas"],
+      ["zuka|veterin|giardia|petlove|petiko|petsupermark|\\bpetz\\b|cobasi|pet\\s*shop|racao", "Pets"],
+      ["terapia|fisio|lash|massag|sobrancelha|\\bunhas?\\b|manicure|pedicure|depila|espacolaser|estetica|cabelo|cortagu|corta gu|salao|\\bspa\\b|barbearia|skincare|sephora|boticario", "Autocuidado"],
+      ["farmacia|drogaria|droga\\s*raia|drogasil|pague\\s*menos|panvel|remedio|exame|derma|vacina|medic|med$|dentista|odonto|clinica|laboratorio|hospital|consulta|psicolog", "Saúde"],
+      ["acessor|mac vale|tabaco|seda|piteira|headshop|dichavador|cannabis", "Acessórios"],
+      ["english|curso|udemy|alura|coursera|livro|livraria|faculdade|escola|duolingo", "Educação"],
+      ["madeira|tinta|leroy|telhanorte|dicico|ferragens|decora|movel|moveis|colchao|lencol|toalha|casas\\s*bahia|tok\\s*&?\\s*stok|camicado|westwing|\\betna\\b|eletrodomest|utilidade|cozinha|cama\\s*mesa", "Casa"],
+      ["99food|ifood|rappi|uber\\s*eats|restaurante|lamen|kazu|pizza|hamburg|burger|mcdonald|sushi|japa|gelato|sorvete|cafe|cafeteria|starbucks|padaria|lanchonete|churrasc|\\bbar\\b|\\bpub\\b|boteco|esfiha|tapioca|acai|caldo|bao|drink|cerveja|chopp|almoco|jantar|bistro|outback|madero", "Delivery e rolê"],
+      ["mercado\\s*livre|mercadolivre|mercado\\*|puff|whey|amz|\\bml\\b|presente|amazon|shopee|shein|aliexpress|magalu|magazine\\s*luiza|americanas|kabum|renner|zara|c&a|riachuelo|hering|nike|adidas|corset|roupa|gucci|calca|tattoo|allugator", "Compras"],
+      ["feira|mercado|supermerc|hipermerc|atacad|assai|carrefour|pao\\s*de\\s*acucar|hortifruti|sacolao|acougue|peixaria|ovos|salada|fruta|macarr|trufa|chocolate|coco|frango|bolachinha|bebida|carnes|aveia|energetico|morango|comida|zaffari|st\\s*marche|oxxo|hirota|sonda|nagumo", "Mercado"],
+      ["uber|99\\s*ride|99app|99\\s*pop|cabify|carona|gasolina|combustivel|posto\\s|shell|ipiranga|petrobras|estacionamento|estapar|zona\\s*azul|bilhete|metro|onibus|pedagio|sem\\s*parar|veloe|transfer|^ida sp|^volta", "Transporte"],
+      ["role|karoke|karaoke|ingresso|sympla|eventim|cinema|cinemark|\\buci\\b|kinoplex|teatro|\\bshow\\b|jogo|steam|playstation|xbox|nintendo|velas|jardim|chacara|passaporte|parque|museu", "Lazer"]
     ];
 
     const SEED = [];
@@ -1949,8 +1956,24 @@
       cartoes = normCartoes(s.cartoes || CARTOES_SEED);
       goals = s.goals && typeof s.goals === "object" ? { limits: clone(s.goals.limits || {}), warn: Number(s.goals.warn) || 80 } : { limits: {}, warn: 80 };
       emg = s.emg && typeof s.emg === "object" ? { invs: Array.isArray(s.emg.invs) ? clone(s.emg.invs) : ["itau"], months: Number(s.emg.months) || 6, base: s.emg.base === "total" ? "total" : "fixas" } : { invs: ["itau"], months: 6, base: "fixas" };
-      const need = new Set(["Juros e multas", ...cartoes.items.map(i => i.c), ...cartoes.subs.map(x => x.c)]);
-      DEFC.forEach(dc => { if (need.has(dc.id) && !cats.some(c => c.id === dc.id)) cats.push(clone(dc)); });
+      const insertBeforeOutros = (dc) => {
+        if (cats.some(c => c.id === dc.id)) return;
+        const outIdx = cats.findIndex(c => c.id === "Outros");
+        if (outIdx >= 0) cats.splice(outIdx, 0, clone(dc));
+        else cats.push(clone(dc));
+      };
+      cartoes.cfg = cartoes.cfg || {};
+      if ((cartoes.cfg._catV || 0) < 2) {
+        ["Mercado", "Delivery e rolê", "Casa", "Viagens", "Juros e multas"].forEach(id => {
+          const dc = DEFC.find(x => x.id === id);
+          if (dc) insertBeforeOutros(dc);
+        });
+        const jm = cats.find(c => c.id === "Juros e multas");
+        if (jm && jm.n === "Juros e multas") jm.n = "Taxas e juros";
+        cartoes.cfg._catV = 2;
+      }
+      const need = new Set([...cartoes.items.map(i => i.c), ...cartoes.subs.map(x => x.c)]);
+      DEFC.forEach(dc => { if (need.has(dc.id)) insertBeforeOutros(dc); });
     }
 
     /* Histórico persistente de Desfazer (últimas 15 ações na sessão, até 6 salvas no aparelho) */
@@ -2441,7 +2464,7 @@
           </div>
           <div class="mut" style="margin-top:4px">${esc(parts.join(" "))}</div>
         </div>`;
-  }
+    }
 
     /** Card unificado de lembrete no Início para faturas (ex.: Nubank dia 12) e contas fixas (ex.: Tim) próximas do vencimento */
     function upcomingDueCardHtml() {
@@ -4388,6 +4411,7 @@
               <div class="row" style="margin-bottom:4px"><b>Suas categorias</b><span class="mut">toque para editar</span></div>
               ${cats.map(c => `<div class="li" data-ed-cat="${esc(c.id)}">${ib(c.id)}<div class="m"><div>${esc(c.n)}</div><div class="mut">${c.id === "Outros" ? "Categoria padrão" : "Toque para editar"}</div></div><span class="dotc" style="background:${esc(c.c)}"></span></div>`).join("")}
               <button class="sv" data-action="new-cat-inline">+ Nova categoria</button>
+              <button type="button" class="bp sec" data-action="reclassify-cats" style="margin-top:8px">✨ Reclassificar antigos com as novas regras</button>
             </div>
             <div class="card">
               <b>Suas regras automáticas (${userRules.length})</b>
@@ -5249,6 +5273,138 @@
         if (!delArmed) { delArmed = true; dl.classList.add("arm"); dl.textContent = "Toque novamente para excluir"; return; }
         delete inv[k]; tx.forEach(t => { if (t.invId === k) delete t.invId; });
         save(); o.remove(); draw(); showToast("Caixinha excluída");
+      };
+    }
+
+    /** Sugere recategorização de lançamentos antigos com base nas novas regras (nunca mexe em Mimos ou Acessórios) */
+    function reclassifyModal() {
+      const PROTECTED = new Set(["Mimos", "Acessórios", "Mami", "Saldo inicial", "Salário"]);
+      const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
+      const items = [];
+
+      const consider = (kind, obj) => {
+        if (!obj || !obj.t || PROTECTED.has(obj.c)) return;
+        const suggested = guess(obj.t);
+        if (!suggested || suggested === "Outros" || suggested === obj.c) return;
+        if (!cats.some(c => c.id === suggested)) return;
+        // Sugere apenas trocas seguras e de alto valor:
+        // 1) Tudo que estava em "Outros"
+        // 2) "Comida" separando em "Mercado" / "Delivery e rolê"
+        // 3) Mudanças para as novas categorias (Viagens, Casa, Assinaturas, Taxas e juros, Pets, Autocuidado)
+        const isSafeUpgrade =
+          obj.c === "Outros" ||
+          (obj.c === "Comida" && (suggested === "Mercado" || suggested === "Delivery e rolê")) ||
+          ["Viagens", "Casa", "Assinaturas", "Juros e multas", "Pets", "Autocuidado"].includes(suggested);
+        if (!isSafeUpgrade) return;
+
+        const invObj = kind === "card" ? invById[obj.inv] : null;
+        items.push({
+          key: `${kind}:${obj.id}`,
+          kind,
+          obj,
+          d: obj.d,
+          t: obj.t,
+          v: kind === "card" ? obj.v : Math.abs(obj.v),
+          from: obj.c,
+          to: suggested,
+          sub: kind === "card"
+            ? `${obj.card}${invObj ? " · " + invDisplayMonth(invObj, true) : ""}`
+            : "Extrato",
+          checked: true
+        });
+      };
+
+      cartoes.items.forEach(x => consider("card", x));
+      tx.forEach(x => consider("tx", x));
+      items.sort((a, b) => b.d.localeCompare(a.d));
+
+      let scope = "all"; // "all" | "outros" | "comida" | "novas"
+      const filtered = () => items.filter(it => {
+        if (scope === "outros") return it.from === "Outros";
+        if (scope === "comida") return it.from === "Comida";
+        if (scope === "novas") return it.from !== "Outros" && it.from !== "Comida";
+        return true;
+      });
+
+      const renderBody = () => {
+        const list = filtered();
+        const marked = items.filter(x => x.checked).length;
+        const cntOut = items.filter(x => x.from === "Outros").length;
+        const cntCom = items.filter(x => x.from === "Comida").length;
+        const cntNov = items.filter(x => x.from !== "Outros" && x.from !== "Comida").length;
+
+        if (!items.length) {
+          return `
+            <b style="font-size:18px">✨ Tudo já está bem categorizado!</b>
+            <div class="mut" style="margin:6px 0 4px">Não encontrei nenhum lançamento antigo em Outros ou Comida precisando de ajuste pelas novas regras.</div>`;
+        }
+
+        return `
+          <b style="font-size:18px">✨ Reclassificar antigos (${items.length})</b>
+          <div class="mut" style="margin:3px 0 8px">Revise e desmarque qualquer item que preferir manter como está. <b>Mimos</b> e <b>Acessórios</b> nunca são alterados.</div>
+          <div class="fl sm" style="margin-bottom:6px">
+            <button type="button" class="${scope === "all" ? "on" : ""}" data-rc-scope="all">Todos (${items.length})</button>
+            ${cntOut ? `<button type="button" class="${scope === "outros" ? "on" : ""}" data-rc-scope="outros">Outros (${cntOut})</button>` : ""}
+            ${cntCom ? `<button type="button" class="${scope === "comida" ? "on" : ""}" data-rc-scope="comida">Comida (${cntCom})</button>` : ""}
+            ${cntNov ? `<button type="button" class="${scope === "novas" ? "on" : ""}" data-rc-scope="novas">Novas (${cntNov})</button>` : ""}
+          </div>
+          <div class="fl sm" style="margin-bottom:6px">
+            <button type="button" data-rc-sel="all">Marcar visíveis</button>
+            <button type="button" data-rc-sel="none">Desmarcar visíveis</button>
+          </div>
+          <div class="csv-list" style="max-height:330px">
+            ${list.map(it => `
+              <label class="csv-row${!it.checked ? " is-dim" : ""}">
+                <input type="checkbox" data-rc-key="${esc(it.key)}"${it.checked ? " checked" : ""}>
+                <div class="cm">
+                  <div>${esc(it.t)}</div>
+                  <div class="csv-badges">
+                    <span class="badge b-pause">${esc(icon(it.from))} ${esc(cn(it.from))}</span>
+                    <span class="mut" style="font-size:12px">→</span>
+                    <span class="badge b-real">${esc(icon(it.to))} ${esc(cn(it.to))}</span>
+                  </div>
+                  <div class="mut">${esc(dmy(it.d))}/${esc(it.d.slice(2, 4))} · ${esc(it.sub)}</div>
+                </div>
+                <b>${esc(R(it.v))}</b>
+              </label>`).join("") || '<div class="mut" style="padding:8px 0">Nada neste filtro.</div>'}
+          </div>
+          <button type="button" class="sv" data-rc-apply="1"${marked ? "" : " disabled"}>Aplicar em ${marked} lançamento${marked === 1 ? "" : "s"}</button>
+        `;
+      };
+
+      const o = ov(renderBody());
+      const sh = o.querySelector(".sh");
+      const refresh = () => {
+        sh.innerHTML = `<button type="button" class="ov-x" aria-label="Fechar">×</button>` + renderBody();
+      };
+
+      o.onchange = (e) => {
+        const cb = e.target.closest("input[type='checkbox'][data-rc-key]");
+        if (!cb) return;
+        const found = items.find(x => x.key === cb.dataset.rcKey);
+        if (found) { found.checked = cb.checked; refresh(); }
+      };
+
+      o.onclick = (e) => {
+        if (e.target === o) { o.remove(); return; }
+        const sc = e.target.closest("[data-rc-scope]");
+        if (sc) { scope = sc.dataset.rcScope; refresh(); return; }
+        const sel = e.target.closest("[data-rc-sel]");
+        if (sel) {
+          const v = sel.dataset.rcSel === "all";
+          filtered().forEach(x => { x.checked = v; });
+          refresh();
+          return;
+        }
+        if (e.target.closest("[data-rc-apply]")) {
+          const toApply = items.filter(x => x.checked);
+          if (!toApply.length) return;
+          toApply.forEach(x => { x.obj.c = x.to; });
+          save(true, `Reclassificou ${toApply.length} lançamento${toApply.length === 1 ? "" : "s"}`);
+          o.remove();
+          draw();
+          showToast(`✨ ${toApply.length} lançamento${toApply.length === 1 ? "" : "s"} recategorizado${toApply.length === 1 ? "" : "s"} ✓`);
+        }
       };
     }
 
@@ -8897,6 +9053,7 @@
         if (act === "clear-card-search") { cardSearch = ""; draw(); return; }
         if (act === "cat-tab") { catTab = actEl.dataset.val === "gerenciar" ? "gerenciar" : "resumo"; draw(); return; }
         if (act === "new-cat-inline") { catEd(null); return; }
+        if (act === "reclassify-cats") { reclassifyModal(); return; }
         if (act === "toggle-builtin-rules") { showBuiltInRules = !showBuiltInRules; draw(); return; }
         if (act === "prev-month") { prevMonth = actEl.dataset.val; draw(); return; }
         if (act === "cat-mgr") { tab = "cats"; catTab = "gerenciar"; cd = null; window.scrollTo(0, 0); draw(); return; }
