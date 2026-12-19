@@ -112,26 +112,18 @@
 
     body {
       margin: 0;
-      background: linear-gradient(170deg, var(--bg), var(--bg2)) fixed;
+      background: transparent;
       color: var(--tx);
       font: 16px/1.4 "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
       font-variant-numeric: tabular-nums;
-      padding-bottom: 96px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
       -webkit-tap-highlight-color: transparent;
     }
 
     .w { max-width: 560px; margin: 0 auto; padding: 14px; }
-
-    /* Barra superior */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .topbar .mon { margin-bottom: 0; flex: 1; }
-    .topbar-title { font-size: 19px; font-weight: 700; }
 
     .card {
       background: var(--card);
@@ -186,7 +178,7 @@
       margin: 12px 0 8px;
     }
     .bp.sec { background: var(--ac2); color: var(--acd); }
-    .bp + .fl, .bp + .card, .bp + .hs, .fl + .bp { margin-top: 12px; }
+    .bp + .fl, .bp + .card, .fl + .bp { margin-top: 12px; }
 
     .bsm {
       background: var(--ac2);
@@ -205,19 +197,19 @@
     /* FAB global */
     .fab {
       position: fixed;
-      right: 16px;
-      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      right: 18px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
       width: 52px;
       height: 52px;
       border-radius: 50%;
       border: 0;
-      background: var(--ac);
-      color: #fff;
+      background: linear-gradient(135deg, var(--ac), var(--lilac));
+      color: var(--on-ac);
       font-size: 28px;
       line-height: 1;
       display: grid;
       place-items: center;
-      box-shadow: 0 6px 16px rgba(11, 143, 138, .32);
+      box-shadow: 0 6px 18px rgba(12, 130, 155, .36);
       z-index: 14;
       opacity: .95;
       cursor: pointer;
@@ -395,6 +387,7 @@
       overflow-y: auto;
       overflow-x: hidden;
       position: relative;
+      box-shadow: 0 -8px 28px rgba(6, 20, 34, .22), 0 420px 0 0 var(--card);
       animation: sheetUp 200ms cubic-bezier(.2, .8, .2, 1);
     }
     .ov-x {
@@ -458,8 +451,12 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 84px;
+      bottom: 24px;
       transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       background: var(--tx);
       color: var(--card);
       padding: 10px 16px;
@@ -510,13 +507,6 @@
       --ctrl-bg: rgba(16, 33, 56, .88);
     }
 
-    body {
-      background: transparent;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
-    }
     .sea-bg {
       position: fixed;
       top: -120px;
@@ -540,7 +530,7 @@
     #app { position: relative; z-index: 1; }
 
     /* Cards translúcidos estilo caderninho (sem backdrop-filter para evitar blur bugado no iOS) */
-    .card, .mc {
+    .card {
       background: var(--card-glass);
       border-color: var(--card-ln);
       backdrop-filter: none;
@@ -789,14 +779,6 @@
     }
     body.nav-open .nav-backdrop { opacity: 1; visibility: visible; pointer-events: auto; }
 
-    .fab {
-      right: 18px;
-      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-      background: linear-gradient(135deg, var(--ac), var(--lilac));
-      color: var(--on-ac);
-      box-shadow: 0 6px 18px rgba(12, 130, 155, .36);
-    }
-    .toast { bottom: 24px; }
 
     /* Logos dos bancos nos cards e botões coloridos exclusivos nos filtros/modais */
     .bank-logo {
@@ -1049,12 +1031,6 @@
       .m-strip { margin: 0 0 12px; padding: 2px 0 6px; }
     }
 
-    /* Correção do teclado iOS nos modais: fundo sólido contínuo atrás da barra do teclado */
-    .ov { align-items: flex-end; }
-    .sh {
-      box-shadow: 0 -8px 28px rgba(6, 20, 34, .22), 0 420px 0 0 var(--card);
-    }
-
     /* Barra de operadores da mini-calculadora (para teclado numérico do iPhone) */
     .calc-bar {
       display: flex;
@@ -1289,13 +1265,7 @@
     .aud-row .am > div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
     .aud-acts { display: flex; gap: 6px; align-items: center; flex: none; }
 
-    /* Toast com botão Desfazer */
-    .toast {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
+    /* Botão Desfazer no toast */
     .toast-undo {
       background: var(--ac);
       color: var(--on-ac);
@@ -2868,9 +2838,47 @@
       return m ? ({ santander: "Santander", itau: "Itaú", nubank: "Nubank" })[m[1]] : null;
     }
 
-    /** Verifica se uma compra do cartão corresponde a uma assinatura ativa cadastrada */
-    function itemMatchesSub(item, sub) {
+    const ymToBr = (ym) => {
+      const m = String(ym || "").trim().match(/^(\d{4})-(\d{2})$/);
+      return m ? `${m[2]}/${m[1]}` : "";
+    };
+    const brToYm = (raw) => {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      let m = s.match(/^(\d{4})-(\d{2})$/);
+      if (m) return `${m[1]}-${m[2]}`;
+      m = s.match(/^(\d{1,2})[\/\-](\d{2,4})$/);
+      if (!m) return null;
+      const mm = Number(m[1]);
+      const yy = m[2].length === 2 ? Number("20" + m[2]) : Number(m[2]);
+      if (mm < 1 || mm > 12 || yy < 2020 || yy > 2099) return null;
+      return `${yy}-${String(mm).padStart(2, "0")}`;
+    };
+    const ymShort = (ym) => {
+      const m = String(ym || "").trim().match(/^(\d{4})-(\d{2})$/);
+      if (!m) return "";
+      const lbl = new Date(Number(m[1]), Number(m[2]) - 1, 15).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+      return `${lbl}/${m[1].slice(2)}`;
+    };
+
+    /** Verifica se uma assinatura vale no mês `ym` (respeita pausada, cancelada, começa/volta em e encerra em) */
+    function isSubActiveInMonth(s, ym) {
+      const refYm = ym || T0.slice(0, 7);
+      if (!s || !(s.v > 0)) return false;
+      if (s.st === "cancelada") return false;
+      if (s.end && refYm > s.end) return false;
+      if (s.st === "pausada") {
+        // Se pausada mas com mês de retorno agendado (s.start), volta a prever a partir daquele mês
+        return !!(s.start && refYm >= s.start);
+      }
+      if (s.start && refYm < s.start) return false;
+      return s.st === "ativa";
+    }
+
+    /** Verifica se uma compra do cartão corresponde a uma assinatura cadastrada (por padrão exige o mesmo cartão) */
+    function itemMatchesSub(item, sub, requireSameCard = true) {
       if (!item || !sub) return false;
+      if (requireSameCard && item.card && sub.card && item.card !== sub.card) return false;
       if (isSameMerchant(item.t, sub.n)) return true;
       const diffV = Math.abs(item.v - sub.v);
       if (diffV <= 0.50) {
@@ -2881,13 +2889,35 @@
       return false;
     }
 
-    /** Retorna assinaturas ativas esperadas para um cartão no mês de fechamento `closeYm` */
+    /** Encontra a assinatura mais relevante para uma compra (1º ativa no mesmo cartão, 2º ativa em outro cartão, 3º pausada/cancelada) */
+    function findLinkedSubForItem(item, curCard) {
+      const probe = { ...item, card: curCard || item.card };
+      const subs = cartoes.subs || [];
+      const curYm = T0.slice(0, 7);
+      const isLive = (s) => isSubActiveInMonth(s, curYm);
+
+      const sameActive = subs.find(s => isLive(s) && itemMatchesSub(probe, s, true));
+      if (sameActive) return { sub: sameActive, kind: "active-same" };
+
+      const otherActive = subs.find(s => isLive(s) && itemMatchesSub(probe, s, false));
+      if (otherActive) return { sub: otherActive, kind: "active-other" };
+
+      const inactiveSame = subs.find(s => !isLive(s) && itemMatchesSub(probe, s, true));
+      if (inactiveSame) return { sub: inactiveSame, kind: "inactive" };
+
+      const inactiveAny = subs.find(s => !isLive(s) && itemMatchesSub(probe, s, false));
+      if (inactiveAny) return { sub: inactiveAny, kind: "inactive" };
+
+      return null;
+    }
+
+    /** Retorna assinaturas esperadas para um cartão no mês de fechamento `closeYm` */
     function subsForCardMonth(card, closeYm) {
       return (cartoes.subs || []).filter(s => {
-        if (s.st !== "ativa" || s.card !== card || !(s.v > 0)) return false;
+        if (s.card !== card || !isSubActiveInMonth(s, closeYm)) return false;
         if (s.freq === "mensal" || !s.freq) return true;
         if (s.freq === "trimestral") {
-          const refYm = (s.next && s.next.length >= 7) ? s.next.slice(0, 7) : T0.slice(0, 7);
+          const refYm = (s.next && s.next.length >= 7) ? s.next.slice(0, 7) : (s.start || T0.slice(0, 7));
           const diff = monthDiff(refYm, closeYm);
           return diff >= 0 && diff % 3 === 0;
         }
@@ -3405,7 +3435,7 @@
       });
       // Replica assinaturas ativas previstas nos próximos 6 meses (sem duplicar se já lançadas na fatura aberta)
       const cm = T0.slice(0, 7);
-      const subCards = [...new Set((cartoes.subs || []).filter(s => s.st === "ativa" && s.card && s.card !== "Não identificado").map(s => s.card))];
+      const subCards = [...new Set((cartoes.subs || []).filter(s => s.st !== "cancelada" && s.card && s.card !== "Não identificado").map(s => s.card))];
       subCards.forEach(card => {
         for (let k = 0; k < 6; k++) {
           const mon = addMonthStr(cm, k);
@@ -4285,24 +4315,36 @@
 
     function renderCardSubs() {
       const subs = cartoes.subs;
-      const active = (g) => subs.filter(s => s.g === g && s.st === "ativa");
+      const curYm = T0.slice(0, 7);
+      const isLiveNow = (s) => isSubActiveInMonth(s, curYm);
+      const active = (g) => subs.filter(s => s.g === g && isLiveNow(s));
       const mA = sum(active("a"), monthlyOf);
       const mC = sum(active("c"), monthlyOf);
       const fora = active("a").filter(s => s.card !== "Nubank");
 
       const row = (s) => {
+        const live = isLiveNow(s);
+        const ended = !!(s.end && curYm > s.end);
         const badges = [];
-        if (s.st === "pausada") badges.push(`<span class="badge b-pause">Pausada</span>`);
         if (s.st === "cancelada") badges.push(`<span class="badge b-pause">Cancelada</span>`);
-        if (s.st === "ativa" && s.g === "a" && s.card === "Não identificado") badges.push(`<span class="badge b-fora">Cartão a confirmar</span>`);
-        else if (s.st === "ativa" && s.g === "a" && s.card !== "Nubank") badges.push(`<span class="badge b-fora">Fora do Nubank</span>`);
-        if (s.next && s.st === "ativa") {
+        else if (ended) badges.push(`<span class="badge b-pause">Encerrada</span>`);
+        else if (s.st === "pausada") {
+          badges.push(s.start && s.start > curYm
+            ? `<span class="badge b-sched">Volta em ${esc(ymShort(s.start))}</span>`
+            : `<span class="badge b-pause">Pausada</span>`);
+        } else if (s.start && s.start > curYm) {
+          badges.push(`<span class="badge b-sched">Começa em ${esc(ymShort(s.start))}</span>`);
+        }
+        if (live && s.g === "a" && s.card === "Não identificado") badges.push(`<span class="badge b-fora">Cartão a confirmar</span>`);
+        else if (live && s.g === "a" && s.card !== "Nubank") badges.push(`<span class="badge b-fora">Fora do Nubank</span>`);
+        if (s.next && live) {
           const days = Math.round((Date.parse(s.next) - Date.parse(T0)) / 864e5);
           if (days >= 0 && days <= 15) badges.push(`<span class="badge b-sched">Renova em ${days} dia${days === 1 ? "" : "s"}</span>`);
         }
-        const sub = [s.day ? `dia ${s.day}` : "", s.card, s.freq].filter(Boolean).join(" · ");
+        const rangeTxt = (!ended && s.end) ? `até ${ymShort(s.end)}` : "";
+        const sub = [s.day ? `dia ${s.day}` : "", s.card, s.freq, rangeTxt].filter(Boolean).join(" · ");
         return `
-          <div class="li${s.st !== "ativa" ? " is-off" : ""}" data-edit-sub="${esc(s.id)}">
+          <div class="li${!live ? " is-off" : ""}" data-edit-sub="${esc(s.id)}">
             ${ib(s.c)}
             <div class="m">
               <div>${esc(s.n)} ${badges.join(" ")}</div>
@@ -4313,7 +4355,7 @@
           </div>`;
       };
       const group = (title, g) => {
-        const list = subs.filter(s => s.g === g).sort((a, b) => (a.st === "ativa" ? 0 : 1) - (b.st === "ativa" ? 0 : 1) || monthlyOf(b) - monthlyOf(a));
+        const list = subs.filter(s => s.g === g).sort((a, b) => (isLiveNow(a) ? 0 : 1) - (isLiveNow(b) ? 0 : 1) || monthlyOf(b) - monthlyOf(a));
         return `<div class="card"><b>${title}</b>${list.map(row).join("") || '<div class="mut" style="padding:8px 0">Nada por aqui.</div>'}</div>`;
       };
 
@@ -6251,7 +6293,7 @@
             <button type="button" data-a="dupPar" style="font-size:12.5px">Copiar como parcela</button>
           </div>
         </div>
-        ${!(cartoes.subs || []).some(s => s.st === "ativa" && itemMatchesSub(it, s)) ? '<button type="button" class="link-btn" data-a="makeSub">🔁 Salvar como assinatura recorrente</button>' : ""}
+        <div id="cSubSlot"></div>
         ${it.sid ? '<label class="chk"><input type="checkbox" id="fDelAll" checked><span>Ao excluir, remover também as outras parcelas desta compra</span></label>' : ""}
         <button type="button" class="dl" data-a="del">Excluir lançamento</button>`);
       const q = (s) => o.querySelector(s);
@@ -6304,6 +6346,20 @@
         const pill = q("#catPill");
         if (pill) { pill.style.background = cObj.c; pill.textContent = `${cObj.e} ${cObj.n}`; }
       };
+      const paintSubLink = () => {
+        const slot = q("#cSubSlot");
+        if (!slot) return;
+        const link = findLinkedSubForItem(it, card);
+        if (!link) {
+          slot.innerHTML = `<button type="button" class="link-btn" data-a="makeSub">🔁 Salvar como assinatura recorrente</button>`;
+        } else if (link.kind === "active-same") {
+          slot.innerHTML = `<button type="button" class="link-btn" data-a="openSub" data-sub-id="${esc(link.sub.id)}">🔁 Assinatura ativa: ${esc(link.sub.n)} · Editar ›</button>`;
+        } else if (link.kind === "active-other") {
+          slot.innerHTML = `<button type="button" class="link-btn" data-a="openSub" data-sub-id="${esc(link.sub.id)}" data-fix-card="1">🔁 Assinatura ${esc(link.sub.n)} (está em ${esc(link.sub.card)}) · Ajustar ›</button>`;
+        } else {
+          slot.innerHTML = `<button type="button" class="link-btn" data-a="reactivateSub" data-sub-id="${esc(link.sub.id)}">🔁 Reativar assinatura ${esc(link.sub.n)}</button>`;
+        }
+      };
       const updateEditCalc = () => {
         const ev = evalMoney(q("#eVal").value);
         const cp = q("#eCalcPrev");
@@ -6325,7 +6381,7 @@
       q("#ePar").oninput = paintParSug;
       q("#eInv").onchange = (e) => { selectedInvId = e.target.value; paintParSug(); };
       bindCalcBar(o, q("#eVal"), updateEditCalc, (expr, val) => { rememberedExpr = expr; rememberedVal = val; });
-      paintCards(); paintInvs(); paintCats(); paintParSug();
+      paintCards(); paintInvs(); paintCats(); paintParSug(); paintSubLink();
 
       o.onclick = (e) => {
         if (e.target === o) { o.remove(); return; }
@@ -6338,7 +6394,7 @@
           paintParSug();
           return;
         }
-        if (b.dataset.k) { card = b.dataset.k; paintCards(); paintInvs(); paintParSug(); return; }
+        if (b.dataset.k) { card = b.dataset.k; paintCards(); paintInvs(); paintParSug(); paintSubLink(); return; }
         if (b.dataset.c) {
           cat = b.dataset.c;
           paintCats();
@@ -6390,6 +6446,26 @@
             o.remove(); draw();
             showToast(`📋 ${descNow} duplicada em ${invDisplayMonth(targetInv, true)} ✓`);
           }
+          return;
+        }
+        if (b.dataset.a === "openSub") {
+          const subId = b.dataset.subId;
+          const fixCard = b.dataset.fixCard === "1" ? { card } : undefined;
+          o.remove();
+          subModal(subId, fixCard);
+          return;
+        }
+        if (b.dataset.a === "reactivateSub") {
+          const subId = b.dataset.subId;
+          const ev = evalMoney(q("#eVal").value);
+          const pre = {
+            reactivate: true,
+            card,
+            v: Number.isFinite(ev.val) && ev.val > 0 ? round2(ev.val) : it.v,
+            day: Number((q("#eDate").value || it.d).slice(8, 10)) || 1
+          };
+          o.remove();
+          subModal(subId, pre);
           return;
         }
         if (b.dataset.a === "makeSub") {
@@ -8529,8 +8605,13 @@
           let note = `${its.length} lanç. · soma ${R(itemsSum)}`;
 
           if (!its.length) {
-            status = "zero";
-            note = paidVal ? `Sem compras importadas · pago no extrato ${R(paidVal)}` : "Fatura zerada · R$ 0,00";
+            if (paidVal && paidVal >= 0.05) {
+              status = "diff-open";
+              note = `Sem compras importadas · Extrato ${R(paidVal)} (${dmy(payTx.d)})`;
+            } else {
+              status = "zero";
+              note = "Fatura zerada · R$ 0,00";
+            }
           } else if (invOkSet.has(invc.id)) {
             status = "ok";
             note = `${its.length} lanç. · ${R(itemsSum)} (marcado como OK ✓)`;
@@ -9569,32 +9650,71 @@
       if (id && !base) return;
       const s = base
         ? { ...base }
-        : { id: "s" + Date.now(), n: (pre && pre.n) || "", v: (pre && pre.v) || 0, day: (pre && pre.day) || 1, card: (pre && pre.card) || "Nubank", c: (pre && pre.c) || "Assinaturas", freq: "mensal", st: "ativa", g: "a", note: "", next: "" };
+        : { id: "s" + Date.now(), n: (pre && pre.n) || "", v: (pre && pre.v) || 0, day: (pre && pre.day) || 1, card: (pre && pre.card) || "Nubank", c: (pre && pre.c) || "Assinaturas", freq: "mensal", st: "ativa", g: "a", note: "", next: "", start: "", end: "" };
+      if (base && pre) {
+        if (pre.card) s.card = pre.card;
+        if (pre.reactivate) {
+          s.st = "ativa";
+          if (Number.isFinite(pre.v) && pre.v > 0) s.v = pre.v;
+          if (pre.day) s.day = pre.day;
+          if (s.end && s.end < T0.slice(0, 7)) s.end = "";
+        }
+      }
+      const activeCat = ct(s.c);
       const o = ov(`
-        <b>${id ? "Editar assinatura" : "Nova assinatura"}</b>
+        <b>${pre && pre.reactivate ? "Reativar assinatura" : (id ? "Editar assinatura" : "Nova assinatura")}</b>
         <input id="fName" placeholder="Nome (ex.: Spotify)" maxlength="60">
-        <input id="fVal" inputmode="decimal" placeholder="Valor (R$)">
-        <input id="fDay" type="number" min="1" max="31" placeholder="Dia da cobrança">
-        <div class="mut">Próxima cobrança (opcional)</div>
-        <input id="fNext" type="date" value="${esc(s.next || "")}">
+        <div class="grid-2">
+          <input id="fVal" inputmode="decimal" placeholder="Valor (R$)">
+          <input id="fDay" type="number" min="1" max="31" placeholder="Dia (1-31)">
+        </div>
         <div class="mut">Cartão</div><div class="chips" id="pk"></div>
-        <div class="mut">Frequência</div><div class="chips" id="pf"></div>
         <div class="mut">Situação</div><div class="chips" id="ps"></div>
+        <div class="cfg-grid" style="margin:4px 0 8px">
+          <label>Começa / volta em (opcional)
+            <input id="fStart" type="text" inputmode="numeric" placeholder="MM/AAAA" maxlength="7" value="${esc(ymToBr(s.start))}">
+          </label>
+          <label>Encerra em (opcional)
+            <input id="fEnd" type="text" inputmode="numeric" placeholder="MM/AAAA" maxlength="7" value="${esc(ymToBr(s.end))}">
+          </label>
+        </div>
+        <div class="mut">Frequência</div><div class="chips" id="pf"></div>
         <div class="mut">Tipo</div><div class="chips" id="pg"></div>
-        <div class="mut">Categoria</div><div class="chips" id="pc"></div>
+        <div class="cat-head">
+          <span class="mut">Categoria</span>
+          <span class="cat-active-pill" id="sCatPill" style="background:${esc(activeCat.c)}">${esc(activeCat.e)} ${esc(activeCat.n)}</span>
+        </div>
+        <div class="cat-grid" id="pc"></div>
+        <div class="mut">Próxima cobrança (opcional, p/ lembrete ou anual)</div>
+        <input id="fNext" type="date" value="${esc(s.next || "")}">
         <input id="fNote" placeholder="Observação (opcional)" maxlength="160">
-        <button class="sv" data-a="ok">Salvar</button>
+        <button class="sv" data-a="ok">${pre && pre.reactivate ? "Confirmar reativação" : "Salvar"}</button>
         ${id ? '<button class="dl" data-a="del">Excluir</button>' : ""}`);
       const q = (sel) => o.querySelector(sel);
       q("#fName").value = s.n; q("#fVal").value = s.v ? String(s.v).replace(".", ",") : "";
-      q("#fDay").value = s.day || ""; q("#fNext").value = s.next || ""; q("#fNote").value = s.note || "";
-      const chips = (el, opts, cur, key) => { q(el).innerHTML = opts.map(([v, l]) => `<button data-${key}="${esc(v)}" class="${v === cur ? "on" : ""}">${esc(l)}</button>`).join(""); };
+      q("#fDay").value = s.day || ""; q("#fNote").value = s.note || "";
+
+      const bindYmMask = (el) => {
+        if (!el) return;
+        el.addEventListener("input", () => {
+          const dig = el.value.replace(/\D/g, "").slice(0, 6);
+          const fmt = dig.length > 2 ? `${dig.slice(0, 2)}/${dig.slice(2)}` : dig;
+          if (el.value !== fmt) el.value = fmt;
+        });
+      };
+      bindYmMask(q("#fStart"));
+      bindYmMask(q("#fEnd"));
+
+      const chips = (el, opts, cur, key) => { q(el).innerHTML = opts.map(([v, l]) => `<button type="button" data-${key}="${esc(v)}" class="${v === cur ? "on" : ""}">${esc(l)}</button>`).join(""); };
       const paint = () => {
         chips("#pk", CARD_NAMES.map(c => [c, c]), s.card, "k");
         chips("#pf", [["mensal", "Mensal"], ["trimestral", "Trimestral"], ["anual", "Anual"]], s.freq, "f");
         chips("#ps", [["ativa", "Ativa"], ["pausada", "Pausada"], ["cancelada", "Cancelada"]], s.st, "s");
         chips("#pg", [["a", "Assinatura"], ["c", "Conta / recorrente"]], s.g, "g");
-        chips("#pc", cats.map(c => [c.id, `${c.e} ${c.n}`]), s.c, "c");
+        q("#pc").innerHTML = renderCatGridHtml(s.c);
+        const cObj = ct(s.c);
+        const pill = q("#sCatPill");
+        if (pill) { pill.style.background = cObj.c; pill.textContent = `${cObj.e} ${cObj.n}`; }
       };
       paint();
       let armed = false;
@@ -9617,11 +9737,23 @@
           const v = parseMoney(q("#fVal").value), n = q("#fName").value.trim();
           if (!n) { q("#fName").focus(); return; }
           if (!Number.isFinite(v) || v <= 0) { showToast("Informe um valor válido"); return; }
+          const rawStart = q("#fStart").value.trim();
+          const rawEnd = q("#fEnd").value.trim();
+          const startYm = brToYm(rawStart);
+          const endYm = brToYm(rawEnd);
+          if (rawStart && !startYm) { showToast("Use MM/AAAA em Começa em (ex.: 03/2027)"); q("#fStart").focus(); return; }
+          if (rawEnd && !endYm) { showToast("Use MM/AAAA em Encerra em (ex.: 05/2027)"); q("#fEnd").focus(); return; }
+          if (startYm && endYm && endYm < startYm) { showToast("O mês de encerramento não pode ser antes do início"); q("#fEnd").focus(); return; }
+
           s.n = n; s.v = round2(v); s.day = Math.min(31, Math.max(1, Number(q("#fDay").value) || 1));
           s.next = q("#fNext").value || ""; s.note = q("#fNote").value.trim();
+          if (startYm) s.start = startYm; else delete s.start;
+          if (endYm) s.end = endYm; else delete s.end;
+
           const i = cartoes.subs.findIndex(x => x.id === s.id);
           if (i < 0) cartoes.subs.push(s); else cartoes.subs[i] = s;
-          save(); o.remove(); draw(); showToast("Assinatura salva");
+          save(); o.remove(); draw();
+          showToast(pre && pre.reactivate ? `${s.n} reativada ✓` : "Assinatura salva ✓");
         }
       };
     }
