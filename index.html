@@ -3726,8 +3726,9 @@
           <div class="mut" style="margin-bottom:6px">Toque numa categoria para ver e editar os lançamentos.</div>
           ${catHtml}
         </div>
+        ${!isAtualMode ? `<button class="bp sec" data-action="card-month-reset">← Voltar para faturas atuais</button>` : ""}
         ${isAtualMode && futureInvs.length ? `<button class="bp sec" data-action="toggle-future">${showFuture ? "▾" : "▸"} Faturas futuras (${futureInvs.length})</button>${showFuture ? byBank(futureInvs) : ""}` : ""}
-        ${isAtualMode && closedInvs.length ? `<button class="bp sec" data-action="toggle-closed">${showClosed ? "▾" : "▸"} Faturas fechadas (${closedInvs.length})</button>${showClosed ? byBank(closedInvs) : ""}` : ""}`;
+        ${closedInvs.length ? `<button class="bp sec" data-action="toggle-closed">${showClosed ? "▾" : "▸"} Todas as faturas fechadas (${closedInvs.length})</button>${showClosed ? byBank(closedInvs) : ""}` : ""}`;
     }
 
     function renderCardSearchResults() {
@@ -5916,7 +5917,7 @@
       out: "10", outubro: "10", nov: "11", novembro: "11", dez: "12", dezembro: "12"
     };
 
-    const BILL_PAY_RE = /pagamento\s+(recebido|efetuado|fatura|online|on\s*line|de\s+fatura|realizado|pix|boleto)|pagto\.?\s*(fatura|efetuado|recebido|cartao|debito)|saldo\s+(anterior|fatura\s+anterior)|credito\s+em\s+fatura|fatura\s+paga|deb\.?\s*aut(?:om|omatico)?\.?\s*(?:de\s+)?fatura/;
+    const BILL_PAY_RE = /pagamento\s+(recebido|efetuado|fatura|online|on\s*line|de\s+fatura|realizado|pix|boleto|com\s+saldo)|pagto\.?\s*(fatura|efetuado|recebido|cartao|debito|com\s+saldo)|saldo\s+(anterior|fatura\s+anterior)|credito\s+em\s+fatura|fatura\s+paga|deb\.?\s*aut(?:om|omatico)?\.?\s*(?:de\s+)?fatura/;
 
     function splitCsvLine(line, sep) {
       const out = [];
@@ -5967,10 +5968,11 @@
     }
 
     function detectHintMonthFromFilename(fileName) {
-      const s = norm(fileName);
+      // Remove carimbos de data/hora de download (ex.: Fatura_Itau_20261218-192136.xlsx) para não confundir com o mês da fatura!
+      const s = norm(fileName).replace(/20\d{2}[01]\d[0-3]\d[\-_]\d{6}/g, " ");
       let m = s.match(/(20\d{2})[\-_.]?(0[1-9]|1[0-2])(?:[\-_.]?(0[1-9]|[12]\d|3[01]))?/);
       if (m) return { ym: `${m[1]}-${m[2]}`, exactDate: m[3] ? `${m[1]}-${m[2]}-${m[3]}` : null };
-      m = s.match(/(0[1-9]|1[0-2])[\-_.](20\d{2})/);
+      m = s.match(/(?:^|[^0-9])(0[1-9]|1[0-2])[\-_.]?(20\d{2})(?:$|[^0-9])/);
       if (m) return { ym: `${m[2]}-${m[1]}`, exactDate: null };
       for (const [k, mm] of Object.entries(PT_MONTHS_MAP)) {
         const re = new RegExp(`(?:^|[^a-z])${k}[^0-9a-z]?(20\\d{2}|\\d{2})(?:$|[^0-9])`);
@@ -6179,13 +6181,17 @@
 
       // Tenta achar vencimento, fechamento (incluindo formato Santander "Esta Fatura 28/01/26 a 24/02/26") e total no PDF
       let pdfClose = null, pdfDue = null, pdfTotal = null;
-      const mDue = fullNorm.match(/(?:vencimento|vence\s+em|data\s+de\s+vencimento)[^\d]{0,24}(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
+      const mDue = fullNorm.match(/(?:vencimento|vence\s+em|data\s+de\s+vencimento)[^\d]{0,24}(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/)
+        || fullNorm.match(/vencimento[\s\S]{0,80}?(\d{2}[\/\-]\d{2}[\/\-]20\d{2})/);
       if (mDue) pdfDue = parseCsvDate(mDue[1], fallbackYear);
 
+      const fnHint = detectHintMonthFromFilename(fileName);
       const refYearHint = pdfDue
         ? Number(pdfDue.slice(0, 4))
-        : (detectHintMonthFromFilename(fileName)?.ym ? Number(detectHintMonthFromFilename(fileName).ym.slice(0, 4)) : Number(fallbackYear));
-      const refMonthHint = pdfDue ? Number(pdfDue.slice(5, 7)) : null;
+        : (fnHint?.ym ? Number(fnHint.ym.slice(0, 4)) : Number(fallbackYear));
+      const refMonthHint = pdfDue
+        ? Number(pdfDue.slice(5, 7))
+        : (fnHint?.ym ? Number(fnHint.ym.slice(5, 7)) : null);
 
       // 1. Santander: "Esta Fatura ... 28/01/26 a 24/02/26"
       const mEstFat = fullNorm.match(/esta\s+fatura[^\d]{0,30}\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\s*a\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
@@ -6197,14 +6203,16 @@
         if (mClose) pdfClose = parseCsvDate(mClose[1], refYearHint);
       }
 
-      // 3. Santander pág. 1: "compras e pagamentos realizados até 24/02"
+      // 3. Santander pág. 1: "compras e pagamentos realizados até 26/12"
       if (!pdfClose) {
         const mAte = fullNorm.match(/realizados?\s+ate[^\d]{0,12}(\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)/);
         if (mAte) pdfClose = parseCsvDate(mAte[1], refYearHint, refMonthHint);
       }
 
-      // Total da fatura no PDF (prioriza "Saldo Desta Fatura" / "Total a Pagar")
-      const mTot = fullNorm.match(/(?:saldo\s+desta\s+fatura|total\s+a\s+pagar|valor\s+total(?:\s+da\s+fatura)?|total\s+desta\s+fatura|total\s+da\s+fatura)[^\d]{0,28}(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})/);
+      // Total da fatura no PDF (prioriza "Saldo Desta Fatura" / "Pagamento Total" / "Total a Pagar")
+      const mTot = fullNorm.match(/saldo\s+desta\s+fatura[^\d]{0,28}(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})/)
+        || fullNorm.match(/pagamento\s+total[^\d]{0,20}(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})/)
+        || fullNorm.match(/(?:total\s+a\s+pagar|valor\s+total(?:\s+da\s+fatura)?|total\s+desta\s+fatura|total\s+da\s+fatura)[\s\S]{0,60}?r\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/);
       if (mTot) {
         const tv = parseMoney(mTot[1]);
         if (Number.isFinite(tv) && tv > 0) pdfTotal = round2(tv);
@@ -6224,7 +6232,7 @@
         if (stopPdfRe.test(norm(line))) break;
 
         // Remove ícones/símbolos que o Santander coloca antes da data (ex.: "@ ", "))) ", número da linha)
-        const cleanLine = line.replace(/^(?:[^\d\w\s]{1,6}\s*|\d{1,3}\s+)/, "").trim();
+        const cleanLine = line.replace(/^(?:(?:[^\d\w\s]{1,6}|\d{1,3})\s+)+/, "").trim();
 
         // Data DD/MM ou DD/MM/AAAA + descrição (+ parcela) + valor R$ (+ opcional US$ no fim)
         const dm = cleanLine.match(/^(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+(.+?)\s+([-−]?\s*(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}\s*[CD−-]?)(?:\s+(?:US\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2})?$/i);
@@ -6346,6 +6354,8 @@
 
       let xlsxClose = null;
       let xlsxDue = null;
+      let xlsxTotal = null;
+      let xlsxSheetYm = null;
       const headerSamples = [];
       const rawRows = [];
 
@@ -6353,25 +6363,62 @@
       let refYear = hint ? Number(hint.ym.slice(0, 4)) : Number(fallbackYear);
       let refMonth = hint ? Number(hint.ym.slice(5, 7)) : null;
 
+      const parseMonthYearText = (txt) => {
+        const s = norm(txt);
+        for (const [k, mm] of Object.entries(PT_MONTHS_MAP)) {
+          const hm = s.match(new RegExp(`(?:^|[^a-z])${k}[^0-9a-z]?(20\\d{2})(?:$|[^0-9])`));
+          if (hm) return `${hm[1]}-${mm}`;
+        }
+        return null;
+      };
+
+      const parseParText = (txt) => {
+        const pm = String(txt || "").trim().match(/(?:parcela\s*|parc\.?\s*)?(\d{1,2})\s*(?:\/|\bde\b|-)\s*(\d{1,2})\b/i);
+        if (!pm) return null;
+        const a = Number(pm[1]), b = Number(pm[2]);
+        return (a >= 1 && b >= 2 && a <= b && b <= 36) ? { par: `${a}/${b}`, match: pm[0] } : null;
+      };
+
       for (const sheetName of wb.SheetNames) {
         if (stopSectionRe.test(norm(sheetName))) continue;
+        if (!xlsxSheetYm) xlsxSheetYm = parseMonthYearText(sheetName);
         const ws = wb.Sheets[sheetName];
         if (!ws) continue;
         const grid = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
 
-        // 1ª passada: coleta cabeçalho, fechamento e vencimento
+        // 1ª passada: coleta cabeçalho, vencimento, fechamento, valor total e colunas explícitas da tabela
+        let colMap = null;
+        let tableStartRow = 0;
+
         for (let r = 0; r < Math.min(grid.length, 40); r++) {
           const row = grid[r];
           if (!Array.isArray(row)) continue;
           const rowText = row.map(c => (c instanceof Date ? parseExcelCellDate(c, refYear) : String(c || ""))).join(" ");
           if (headerSamples.length < 25 && rowText.trim()) headerSamples.push(rowText);
+          if (!xlsxSheetYm && /fatura/.test(norm(rowText))) xlsxSheetYm = parseMonthYearText(rowText);
+
+          // Detecta linha de cabeçalho da tabela (ex.: Itaú: Data | Lançamento | Parcelamento | Valor | Titularidade | Nome ...)
+          if (!colMap) {
+            const norms = row.map(c => norm(String(c || "")));
+            const dCol = norms.indexOf("data");
+            const tCol = norms.findIndex(x => x === "lancamento" || x === "descricao" || x === "estabelecimento" || x === "historico");
+            const vCol = norms.findIndex(x => x === "valor" || x === "valor r$" || x === "valor (r$)");
+            if (dCol >= 0 && tCol >= 0 && vCol >= 0) {
+              const pCol = norms.findIndex(x => x.includes("parcel"));
+              colMap = { dCol, tCol, pCol, vCol };
+              tableStartRow = r + 1;
+            }
+          }
 
           for (let c = 0; c < row.length; c++) {
             const cellNorm = norm(String(row[c] || ""));
             if (!cellNorm) continue;
+            // Procura valor tanto na célula ABAIXO (padrão Itaú!) quanto nas células à direita
+            const nextRowCell = (r + 1 < grid.length && Array.isArray(grid[r + 1])) ? grid[r + 1][c] : null;
             if (!xlsxClose && /(fechamento|data\s+de\s+fechamento|corte\s+da\s+fatura)/.test(cellNorm)) {
               const inline = cellNorm.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
               if (inline) xlsxClose = parseCsvDate(inline[1], refYear);
+              if (!xlsxClose && nextRowCell != null) xlsxClose = parseExcelCellDate(nextRowCell, refYear);
               for (let k = 1; k <= 3 && !xlsxClose && c + k < row.length; k++) {
                 xlsxClose = parseExcelCellDate(row[c + k], refYear);
               }
@@ -6379,72 +6426,93 @@
             if (!xlsxDue && /(vencimento|vence\s+em|data\s+de\s+vencimento)/.test(cellNorm)) {
               const inline = cellNorm.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
               if (inline) xlsxDue = parseCsvDate(inline[1], refYear);
+              if (!xlsxDue && nextRowCell != null) xlsxDue = parseExcelCellDate(nextRowCell, refYear);
               for (let k = 1; k <= 3 && !xlsxDue && c + k < row.length; k++) {
                 xlsxDue = parseExcelCellDate(row[c + k], refYear);
               }
+            }
+            if (xlsxTotal === null && /^(valor\s+total|total\s+da\s+fatura|total\s+a\s+pagar)$/.test(cellNorm)) {
+              const tryMoney = (cand) => {
+                if (typeof cand === "number" && Number.isFinite(cand) && cand >= 0) return round2(cand);
+                if (typeof cand === "string" && /[0-9]/.test(cand)) {
+                  const v = parseMoney(cand);
+                  return Number.isFinite(v) && v >= 0 ? v : null;
+                }
+                return null;
+              };
+              let tv = nextRowCell != null ? tryMoney(nextRowCell) : null;
+              for (let k = 1; k <= 3 && tv === null && c + k < row.length; k++) tv = tryMoney(row[c + k]);
+              if (tv !== null) xlsxTotal = tv;
             }
           }
         }
         if (xlsxClose) { refYear = Number(xlsxClose.slice(0, 4)); refMonth = Number(xlsxClose.slice(5, 7)); }
         else if (xlsxDue) { refYear = Number(xlsxDue.slice(0, 4)); refMonth = Number(xlsxDue.slice(5, 7)); }
+        else if (xlsxSheetYm) { refYear = Number(xlsxSheetYm.slice(0, 4)); refMonth = Number(xlsxSheetYm.slice(5, 7)); }
 
         // 2ª passada: extrai linhas de compras (parando antes de seções de próximas faturas)
-        for (let r = 0; r < grid.length; r++) {
+        for (let r = tableStartRow; r < grid.length; r++) {
           const row = grid[r];
           if (!Array.isArray(row) || row.length < 2) continue;
           const joinedNorm = norm(row.map(c => String(c || "")).join(" "));
           if (stopSectionRe.test(joinedNorm)) break;
           if (row.length < 3) continue;
 
-          let dIdx = -1, dateStr = null;
-          for (let c = 0; c < Math.min(row.length, 4); c++) {
-            const d = parseExcelCellDate(row[c], refYear, refMonth);
-            if (d) { dIdx = c; dateStr = d; break; }
-          }
-          if (!dateStr) continue;
+          let dateStr = null, valNum = NaN, desc = "", par = "";
 
-          // Procura valor da direita para a esquerda (ignora coluna de data e colunas de parcela)
-          let vIdx = -1, valNum = NaN;
-          for (let c = row.length - 1; c >= 0; c--) {
-            if (c === dIdx) continue;
-            const v = parseExcelCellMoney(row[c]);
-            if (Number.isFinite(v)) { vIdx = c; valNum = v; break; }
-          }
-          if (!Number.isFinite(valNum)) continue;
+          if (colMap) {
+            dateStr = parseExcelCellDate(row[colMap.dCol], refYear, refMonth);
+            if (!dateStr) continue;
+            valNum = parseExcelCellMoney(row[colMap.vCol]);
+            if (!Number.isFinite(valNum)) continue;
+            desc = String(row[colMap.tCol] || "").trim();
+            if (colMap.pCol >= 0) {
+              const pInfo = parseParText(row[colMap.pCol]);
+              if (pInfo) par = pInfo.par;
+            }
+          } else {
+            let dIdx = -1;
+            for (let c = 0; c < Math.min(row.length, 4); c++) {
+              const d = parseExcelCellDate(row[c], refYear, refMonth);
+              if (d) { dIdx = c; dateStr = d; break; }
+            }
+            if (!dateStr) continue;
 
-          // Descrição = célula de texto mais longa nas outras colunas
-          const textCols = [];
-          for (let c = 0; c < row.length; c++) {
-            if (c === dIdx || c === vIdx) continue;
-            const cell = row[c];
-            if (cell == null || cell === "" || cell instanceof Date || typeof cell === "number") continue;
-            const s = String(cell).trim();
-            if (!s || /^[\sR$\+\-−–\d.,]+$/i.test(s)) continue;
-            textCols.push({ c: s, i: c });
+            let vIdx = -1;
+            for (let c = row.length - 1; c >= 0; c--) {
+              if (c === dIdx) continue;
+              const v = parseExcelCellMoney(row[c]);
+              if (Number.isFinite(v)) { vIdx = c; valNum = v; break; }
+            }
+            if (!Number.isFinite(valNum)) continue;
+
+            const textCols = [];
+            for (let c = 0; c < row.length; c++) {
+              if (c === dIdx || c === vIdx) continue;
+              const cell = row[c];
+              if (cell == null || cell === "" || cell instanceof Date || typeof cell === "number") continue;
+              const s = String(cell).trim();
+              if (!s || /^[\sR$\+\-−–\d.,]+$/i.test(s)) continue;
+              textCols.push({ c: s, i: c });
+            }
+            if (!textCols.length) continue;
+            desc = textCols.sort((a, b) => b.c.length - a.c.length)[0].c;
+
+            for (let c = 0; c < row.length; c++) {
+              if (c === dIdx || c === vIdx) continue;
+              const pInfo = parseParText(row[c]);
+              if (pInfo) { par = pInfo.par; break; }
+            }
           }
-          if (!textCols.length) continue;
-          let desc = textCols.sort((a, b) => b.c.length - a.c.length)[0].c;
+
           const nd = norm(desc);
           if (!desc || desc.length < 2 || skipRowRe.test(nd)) continue;
 
-          // Extrai parcela (coluna separada ou no final da descrição)
-          let par = "";
-          for (let c = 0; c < row.length; c++) {
-            if (c === dIdx || c === vIdx) continue;
-            const s = String(row[c] || "").trim();
-            if (/^\d{1,2}\/\d{1,2}$/.test(s)) {
-              const [a, b] = s.split("/").map(Number);
-              if (a >= 1 && b >= 2 && a <= b && b <= 36) { par = `${a}/${b}`; break; }
-            }
-          }
           if (!par) {
-            const pm = desc.match(/(?:parcela\s*|parc\.?\s*)?(\d{1,2})\s*(?:\/|\bde\b|-)\s*(\d{1,2})\b/i);
-            if (pm) {
-              const a = Number(pm[1]), b = Number(pm[2]);
-              if (a >= 1 && b >= 2 && a <= b && b <= 36) {
-                par = `${a}/${b}`;
-                desc = desc.replace(pm[0], "").replace(/[\s\-–]+$/, "").trim() || desc;
-              }
+            const pInfo = parseParText(desc);
+            if (pInfo) {
+              par = pInfo.par;
+              desc = desc.replace(pInfo.match, "").replace(/[\s\-–]+$/, "").trim() || desc;
             }
           }
 
@@ -6458,13 +6526,12 @@
         }
       }
 
-      return { rows: classifyParsedRows(rawRows), xlsxClose, xlsxDue, fullText: headerSamples.join("\n") };
+      return { rows: classifyParsedRows(rawRows), xlsxClose, xlsxDue, xlsxTotal, xlsxSheetYm, fullText: headerSamples.join("\n") };
     }
 
     /** Infere automaticamente a fatura de destino (mês e data de fechamento) para um arquivo */
-    function inferTargetInvoice(card, fileName, rows, pdfClose, pdfDue) {
+    function inferTargetInvoice(card, fileName, rows, pdfClose, pdfDue, sheetYm) {
       const cfg = cardCfg(card);
-      const clDay = Number(cfg.close) || 24;
       let targetClose = null;
       let targetDue = pdfDue || null;
 
@@ -6473,22 +6540,21 @@
       } else if (pdfDue) {
         const closeMon = addMonthStr(pdfDue.slice(0, 7), -Number(cfg.off || 0));
         targetClose = closeDateForMonth(card, closeMon);
+      } else if (sheetYm) {
+        const closeMon = addMonthStr(sheetYm, -Number(cfg.off || 0));
+        targetClose = closeDateForMonth(card, closeMon);
       } else {
         const hint = detectHintMonthFromFilename(fileName);
         if (hint) {
-          // No Nubank o nome do arquivo geralmente usa o mês de vencimento; checamos se há datas no arquivo para confirmar
+          // Nos bancos BR (Nubank_2026-08-12.csv, Fatura_082026_...), o nome do arquivo traz o MÊS/DATA DE VENCIMENTO, não o fechamento!
           const hintYm = hint.ym;
-          if (hint.exactDate) {
-            targetClose = hint.exactDate;
+          if (hint.exactDate && !targetDue) targetDue = hint.exactDate;
+          const nonParDates = rows.filter(r => !r.par && r.kind === "purchase").map(r => r.d).sort();
+          const maxD = nonParDates.length ? nonParDates[nonParDates.length - 1] : (rows.map(r => r.d).sort().pop() || "");
+          if (cfg.off === 1 && (!maxD || maxD.slice(0, 7) <= addMonthStr(hintYm, -1))) {
+            targetClose = closeDateForMonth(card, addMonthStr(hintYm, -1));
           } else {
-            // Se o cartão vence no mês seguinte ao fechamento e as compras do arquivo terminam no mês anterior ao nome do arquivo, ajusta 1 mês
-            const nonParDates = rows.filter(r => !r.par && r.kind === "purchase").map(r => r.d).sort();
-            const maxD = nonParDates.length ? nonParDates[nonParDates.length - 1] : (rows.map(r => r.d).sort().pop() || "");
-            if (cfg.off === 1 && maxD && maxD.slice(0, 7) === addMonthStr(hintYm, -1)) {
-              targetClose = closeDateForMonth(card, addMonthStr(hintYm, -1));
-            } else {
-              targetClose = closeDateForMonth(card, hintYm);
-            }
+            targetClose = closeDateForMonth(card, hintYm);
           }
         } else if (rows.length) {
           const nonParDates = rows.filter(r => !r.par && r.kind === "purchase").map(r => r.d).sort();
@@ -6579,7 +6645,7 @@
         return { cnt, months: [...months] };
       };
 
-      const findDuplicateInfo = (batch, row) => {
+      const findDuplicateInfo = (batch, row, usedExIds) => {
         const destClose = computeRowDestClose(batch, row);
         const destYm = destClose.slice(0, 7);
         const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
@@ -6589,28 +6655,38 @@
         const rWord = norm(row.t).slice(0, 6);
         const rPar = String(row.par || "").trim();
 
-        for (const ex of cartoes.items) {
-          if (ex.card !== batch.card) continue;
-          if (Math.abs(ex.v - row.v) >= 0.01) continue;
-          const exPar = String(ex.par || "").trim();
-          const dtDiff = Math.abs(Date.parse(ex.d) - rTime);
-          const sameWord = norm(ex.t).slice(0, 6) === rWord;
+        // Se vai substituir os lançamentos da fatura, nada nela conta como duplicado!
+        if (batch.replaceInv) return null;
 
-          // 1. Dentro da MESMA fatura de destino
-          if (targetInv && ex.inv === targetInv) {
+        // 1. Dentro da MESMA fatura de destino (respeita multiplicidade: 2 Ubers iguais no mesmo dia só bloqueiam quantos já existem)
+        if (targetInv) {
+          for (const ex of cartoes.items) {
+            if (ex.inv !== targetInv || ex.card !== batch.card) continue;
+            if (usedExIds && usedExIds.has(ex.id)) continue;
+            if (Math.abs(ex.v - row.v) >= 0.01) continue;
+            const exPar = String(ex.par || "").trim();
             if (rPar && exPar && rPar !== exPar) continue;
+            const dtDiff = Math.abs(Date.parse(ex.d) - rTime);
+            const sameWord = norm(ex.t).slice(0, 6) === rWord;
             if (dtDiff <= 864e5 || sameWord) {
+              if (usedExIds) usedExIds.add(ex.id);
               return { sameInv: true, label: "Já lançado nesta fatura" };
             }
           }
+        }
 
-          // 2. Em OUTRA fatura: NUNCA marcar parcela como duplicada de outro mês!
-          if (rPar || exPar) continue;
-          if (dtDiff <= 864e5 && sameWord) {
-            const exInv = invById[ex.inv];
-            // Só considera duplicado entre faturas se for no máximo 1 mês de distância (mesma compra jogada no mês vizinho)
-            if (exInv && Math.abs(monthDiff(exInv.close, destYm)) <= 1) {
-              return { sameInv: false, label: `Já lançado em ${invDisplayMonth(exInv, true)}` };
+        // 2. Em OUTRA fatura: apenas aviso informativo (NUNCA desmarca sozinho, para não impedir reimportação correta!)
+        if (!rPar) {
+          for (const ex of cartoes.items) {
+            if (ex.card !== batch.card || (targetInv && ex.inv === targetInv)) continue;
+            if (ex.par || Math.abs(ex.v - row.v) >= 0.01) continue;
+            const dtDiff = Math.abs(Date.parse(ex.d) - rTime);
+            const sameWord = norm(ex.t).slice(0, 6) === rWord;
+            if (dtDiff <= 864e5 && sameWord) {
+              const exInv = invById[ex.inv];
+              if (exInv && Math.abs(monthDiff(exInv.close, destYm)) <= 1) {
+                return { sameInv: false, warnOnly: true, label: `Também em ${invDisplayMonth(exInv, true)}` };
+              }
             }
           }
         }
@@ -6619,19 +6695,19 @@
 
       const refreshBatchChecks = (batch, autoDetectRoute) => {
         if (autoDetectRoute) {
-          // Mantém todas as compras dentro da fatura oficial do arquivo por padrão
-          // (evita que compras dos dias 25-27 vazem para o mês seguinte quando o fechamento varia no fim de semana)
           batch.routeByDate = false;
         }
         const mainClose = getBatchMainClose(batch);
+        const usedExIds = new Set();
         batch.rows.forEach(r => {
           if (!r.par && r.kind === "purchase") {
             const infPar = inferInstallmentFromHistory(batch.card, r.d, r.t, r.v, mainClose);
             if (infPar) { r.par = infPar.par; r.inferredSid = infPar.sid; }
           }
           r.destClose = computeRowDestClose(batch, r);
-          const dInfo = findDuplicateInfo(batch, r);
-          r.dup = !!dInfo;
+          const dInfo = findDuplicateInfo(batch, r, usedExIds);
+          r.dup = !!(dInfo && !dInfo.warnOnly);
+          r.dupWarn = !!(dInfo && dInfo.warnOnly);
           r.dupLabel = dInfo ? dInfo.label : "";
           r.checked = !r.dup && r.kind !== "payment";
         });
@@ -6713,18 +6789,27 @@
                </label>`
             : "";
 
-          // Conferência ao vivo com o total lido do PDF (somando novas marcadas + já existentes nesta fatura)
+          const targetInvObj = cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mainYm);
+          const existingItemsCnt = targetInvObj ? cartoes.items.filter(x => x.inv === targetInvObj.id).length : 0;
+          const replaceHtml = existingItemsCnt > 0
+            ? `<label class="chk" style="margin:6px 0 4px;padding:7px 9px;border-radius:10px;background:var(--bg);border:1px solid ${b.replaceInv ? "var(--ac)" : "var(--ln)"}">
+                 <input type="checkbox" data-b-replace="${bIdx}"${b.replaceInv ? " checked" : ""}>
+                 <span><b>Substituir lançamentos existentes</b> (limpa os ${existingItemsCnt} antigos e grava limpo do arquivo)</span>
+               </label>`
+            : "";
+
+          // Conferência ao vivo com o total lido do arquivo (PDF ou Excel Itaú)
           let pdfCheckHtml = "";
-          if (Number.isFinite(b.pdfTotal) && b.pdfTotal > 0) {
-            const targetInvObj = cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mainYm);
-            const alreadyInInv = targetInvObj ? round2(sum(cartoes.items.filter(x => x.inv === targetInvObj.id), x => x.v)) : 0;
+          const fileTot = Number.isFinite(b.pdfTotal) ? b.pdfTotal : null;
+          if (fileTot !== null && fileTot >= 0) {
+            const alreadyInInv = (!b.replaceInv && targetInvObj) ? round2(sum(cartoes.items.filter(x => x.inv === targetInvObj.id), x => x.v)) : 0;
             const addingToMain = round2(sum(b.rows.filter(r => r.checked && (r.destClose || mainClose).slice(0, 7) === mainYm), r => r.v));
             const finalSum = round2(alreadyInInv + addingToMain);
-            const diffPdf = round2(b.pdfTotal - finalSum);
+            const diffPdf = round2(fileTot - finalSum);
             const okPdf = Math.abs(diffPdf) < 0.05;
             pdfCheckHtml = `
               <div class="pdf-check-bar">
-                <span>Total no PDF: <b>${esc(R(b.pdfTotal))}</b> · fatura ficará <b>${esc(R(finalSum))}</b></span>
+                <span>Total na fatura: <b>${esc(R(fileTot))}</b> · ficará <b>${esc(R(finalSum))}</b></span>
                 ${okPdf
                   ? '<span class="pos"><b>Bate ✓</b></span>'
                   : `<span style="color:var(--warn)"><b>Diferença: ${esc(R(Math.abs(diffPdf)))}</b></span>`}
@@ -6747,6 +6832,7 @@
                   if (r.par) badges.push(`<span class="badge b-par">${esc(r.par)}</span>`);
                   if (destDiff) badges.push(`<span class="badge b-sched">→ ${esc(closeToDisplayMonth(b.card, destCl, true))}</span>`);
                   if (r.dup) badges.push(`<span class="badge b-pause">${esc(r.dupLabel || "Já lançado")}</span>`);
+                  else if (r.dupWarn) badges.push(`<span class="badge b-est">${esc(r.dupLabel)}</span>`);
                   else if (r.kind === "payment") badges.push(`<span class="badge b-pause">Pagamento da fatura anterior</span>`);
                   else if (r.kind === "refund") badges.push(`<span class="badge b-real">Estorno / Crédito</span>`);
                   return `
@@ -6776,6 +6862,7 @@
                   ${invoiceOptionsHtml(b)}
                 </select>
               </div>
+              ${replaceHtml}
               ${routeRuleHtml}
               ${pdfCheckHtml}
               <div class="row" style="margin-top:4px;cursor:pointer" data-toggle-batch="${bIdx}">
@@ -6786,10 +6873,28 @@
             </div>`;
         }).join("");
 
+        const anyReplace = batches.some(b => b.replaceInv);
+        const replaceableCount = batches.filter(b => {
+          if (b.needsPass) return false;
+          const mYm = getBatchMainClose(b).slice(0, 7);
+          const invO = cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mYm);
+          return invO && cartoes.items.some(x => x.inv === invO.id);
+        }).length;
+        const allReplaced = replaceableCount > 0 && batches.every(b => {
+          if (b.needsPass) return true;
+          const mYm = getBatchMainClose(b).slice(0, 7);
+          const invO = cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mYm);
+          return !(invO && cartoes.items.some(x => x.inv === invO.id)) || b.replaceInv;
+        });
+        const bulkReplaceBtn = replaceableCount >= 2
+          ? `<button type="button" class="bp sec" data-a="toggleReplaceAll" style="margin:6px 0 2px">${allReplaced ? "✓ Substituindo todas faturas existentes (toque para só somar)" : `↻ Substituir lançamentos antigos das ${replaceableCount} faturas existentes`}</button>`
+          : "";
+
         box.innerHTML = `
           ${explainHtml}
+          ${bulkReplaceBtn}
           ${cardsHtml}
-          <button class="sv" data-a="doImportAll"${totalMarked ? "" : " disabled"}>Importar ${totalMarked} compra${totalMarked === 1 ? "" : "s"} (${esc(R(totalMarkedVal))})</button>
+          <button class="sv" data-a="doImportAll"${(totalMarked || anyReplace) ? "" : " disabled"}>${anyReplace ? `Substituir e importar ${totalMarked} compra${totalMarked === 1 ? "" : "s"}` : `Importar ${totalMarked} compra${totalMarked === 1 ? "" : "s"}`} (${esc(R(totalMarkedVal))})</button>
         `;
       };
 
@@ -6801,7 +6906,7 @@
             const buf = await file.arrayBuffer();
             const parsed = await parseBankCardXlsx(buf, file.name, T0.slice(0, 4));
             const card = detectBankFromText(file.name, parsed.fullText, "Itaú");
-            const inf = inferTargetInvoice(card, file.name, parsed.rows, parsed.xlsxClose, parsed.xlsxDue);
+            const inf = inferTargetInvoice(card, file.name, parsed.rows, parsed.xlsxClose, parsed.xlsxDue, parsed.xlsxSheetYm);
             const batch = {
               id: "b" + Date.now() + "_" + Math.random(),
               fileName: file.name,
@@ -6812,6 +6917,10 @@
               targetInvId: inf.invId,
               newClose: inf.close,
               newDue: inf.due,
+              headerClose: parsed.xlsxClose || null,
+              headerDue: parsed.xlsxDue || null,
+              pdfTotal: Number.isFinite(parsed.xlsxTotal) ? parsed.xlsxTotal : null,
+              replaceInv: false,
               routeByDate: false,
               needsPass: false,
               passErr: "",
@@ -6843,6 +6952,7 @@
               headerClose: parsed.pdfClose || null,
               headerDue: parsed.pdfDue || null,
               pdfTotal: parsed.pdfTotal || null,
+              replaceInv: false,
               routeByDate: false,
               needsPass: false,
               passErr: "",
@@ -6890,6 +7000,10 @@
                 targetInvId: inf.invId,
                 newClose: inf.close,
                 newDue: inf.due,
+                headerClose: null,
+                headerDue: inf.due || null,
+                pdfTotal: null,
+                replaceInv: false,
                 routeByDate: false,
                 needsPass: false,
                 passErr: "",
@@ -6923,6 +7037,16 @@
       };
 
       o.onchange = (e) => {
+        const repCb = e.target.closest("input[type='checkbox'][data-b-replace]");
+        if (repCb) {
+          const b = batches[Number(repCb.dataset.bReplace)];
+          if (b) {
+            b.replaceInv = repCb.checked;
+            refreshBatchChecks(b, false);
+            paintPreview();
+          }
+          return;
+        }
         const routeCb = e.target.closest("input[type='checkbox'][data-b-route]");
         if (routeCb) {
           const b = batches[Number(routeCb.dataset.bRoute)];
@@ -7035,31 +7159,74 @@
           paintPreview();
           return;
         }
+        if (btn.dataset.a === "toggleReplaceAll") {
+          const replaceable = batches.filter(b => {
+            if (b.needsPass) return false;
+            const mYm = getBatchMainClose(b).slice(0, 7);
+            const invO = cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mYm);
+            return invO && cartoes.items.some(x => x.inv === invO.id);
+          });
+          const nextVal = !replaceable.every(b => b.replaceInv);
+          replaceable.forEach(b => { b.replaceInv = nextVal; refreshBatchChecks(b, false); });
+          paintPreview();
+          return;
+        }
         if (btn.dataset.a === "doImportAll") {
           let totalAdded = 0;
+          let totalReplaced = 0;
           const touchedInvIds = new Set();
+          const clearedInvIds = new Set();
           const nowTs = Date.now();
           let lastCard = null, lastInvId = null;
 
           batches.forEach((b, bIdx) => {
+            if (b.needsPass) return;
             const toAdd = b.rows.filter(r => r.checked);
-            if (!toAdd.length) return;
+            if (!toAdd.length && !b.replaceInv) return;
             const mainClose = getBatchMainClose(b);
+            const mainYm = mainClose.slice(0, 7);
+
+            // Se marcou "Substituir lançamentos existentes", limpa os itens antigos da fatura de destino uma única vez
+            let mainInvObj = (b.targetInvId && !b.targetInvId.startsWith("__new__"))
+              ? cartoes.invoices.find(i => i.id === b.targetInvId)
+              : cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mainYm);
+            if (b.replaceInv && mainInvObj && !clearedInvIds.has(mainInvObj.id)) {
+              cartoes.items = cartoes.items.filter(x => x.inv !== mainInvObj.id);
+              clearedInvIds.add(mainInvObj.id);
+              touchedInvIds.add(mainInvObj.id);
+              totalReplaced++;
+              if (Number.isFinite(b.pdfTotal)) mainInvObj.pdfTotal = b.pdfTotal;
+              if (b.headerClose && b.headerClose.slice(0, 7) === mainInvObj.close.slice(0, 7)) mainInvObj.close = b.headerClose;
+              if (b.headerDue) {
+                mainInvObj.due = b.headerDue;
+                // Corrige faturas antigas do Nubank que tinham ficado com fechamento = vencimento (12/XX -> 05/XX)
+                if (mainInvObj.close === b.headerDue && cardCfg(b.card).close !== Number(b.headerDue.slice(8))) {
+                  mainInvObj.close = closeDateForMonth(b.card, mainInvObj.close.slice(0, 7));
+                }
+              }
+              lastCard = b.card;
+              lastInvId = mainInvObj.id;
+            }
 
             toAdd.forEach((r, idx) => {
               const destClose = computeRowDestClose(b, r);
               let invObj = null;
-              if (destClose.slice(0, 7) === mainClose.slice(0, 7) && b.targetInvId && !b.targetInvId.startsWith("__new__")) {
+              if (destClose.slice(0, 7) === mainYm && b.targetInvId && !b.targetInvId.startsWith("__new__")) {
                 invObj = cartoes.invoices.find(i => i.id === b.targetInvId);
               }
               if (!invObj) {
                 invObj = findOrCreateInvoiceForClose(b.card, destClose);
                 if (destClose === mainClose && b.newDue) invObj.due = b.newDue;
               }
-              if (invObj && destClose.slice(0, 7) === mainClose.slice(0, 7)) {
-                if (Number.isFinite(b.pdfTotal) && b.pdfTotal > 0) invObj.pdfTotal = b.pdfTotal;
+              if (invObj && destClose.slice(0, 7) === mainYm) {
+                if (Number.isFinite(b.pdfTotal)) invObj.pdfTotal = b.pdfTotal;
                 if (b.headerClose && b.headerClose.slice(0, 7) === invObj.close.slice(0, 7)) invObj.close = b.headerClose;
-                if (b.headerDue) invObj.due = b.headerDue;
+                if (b.headerDue) {
+                  invObj.due = b.headerDue;
+                  if (invObj.close === b.headerDue && cardCfg(b.card).close !== Number(b.headerDue.slice(8))) {
+                    invObj.close = closeDateForMonth(b.card, invObj.close.slice(0, 7));
+                  }
+                }
               }
               if (!invObj) return;
               touchedInvIds.add(invObj.id);
@@ -7082,16 +7249,18 @@
             });
           });
 
-          if (!totalAdded) { showToast("Marque pelo menos uma compra"); return; }
+          if (!totalAdded && !totalReplaced) { showToast("Marque pelo menos uma compra"); return; }
           recalcClosedInvoiceTotals(touchedInvIds);
           if (lastCard) { cartoes.cfg = cartoes.cfg || {}; cartoes.cfg._last = lastCard; }
           cardTab = "fat";
           cardFilter = touchedInvIds.size > 1 ? "all" : (lastCard || "all");
           openInv = touchedInvIds.size === 1 ? lastInvId : null;
-          save(true);
+          save(true, totalReplaced ? `Substituiu ${totalReplaced} fatura${totalReplaced === 1 ? "" : "s"} (${totalAdded} compras)` : `Importou ${totalAdded} compras`);
           o.remove();
           draw();
-          showToast(`${totalAdded} compra${totalAdded === 1 ? "" : "s"} importada${totalAdded === 1 ? "" : "s"} em ${touchedInvIds.size} fatura${touchedInvIds.size === 1 ? "" : "s"} ✓`);
+          showToast(totalReplaced
+            ? `${totalReplaced} fatura${totalReplaced === 1 ? "" : "s"} substituída${totalReplaced === 1 ? "" : "s"} (${totalAdded} compras) ✓`
+            : `${totalAdded} compra${totalAdded === 1 ? "" : "s"} importada${totalAdded === 1 ? "" : "s"} em ${touchedInvIds.size} fatura${touchedInvIds.size === 1 ? "" : "s"} ✓`);
         }
       };
     }
