@@ -8511,6 +8511,8 @@
     }
 
     function cardAuditModal() {
+      let showCheckedInvs = false;
+
       const renderContent = () => {
         const A = runCardAudit();
 
@@ -8608,20 +8610,19 @@
              </div>`
           : "";
 
-        const feeHits = cartoes.items
-          .filter(x => FEE_RE.test(norm(x.t)) || x.c === "Juros e multas")
+        const uncatFees = cartoes.items
+          .filter(x => FEE_RE.test(norm(x.t)) && x.c !== "Juros e multas")
           .sort((a, b) => b.d.localeCompare(a.d));
-        const uncatFees = feeHits.filter(x => x.c !== "Juros e multas");
-        const feeTotalAll = round2(sum(feeHits, x => x.v));
+        const uncatFeeTotal = round2(sum(uncatFees, x => x.v));
         const invByIdAud = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
-        const feesAudHtml = feeHits.length
+        const feesAudHtml = uncatFees.length
           ? `<div class="aud-sec" style="border-left:4px solid #f59e0b">
                <div class="row" style="flex-wrap:wrap;gap:6px">
-                 <b>🏦 Taxas, juros, IOF e seguros (${feeHits.length} · ${esc(R(feeTotalAll))})</b>
-                 ${uncatFees.length ? `<button type="button" class="bsm primary" data-aud-fix-fees="1">Mover ${uncatFees.length} para 🏦 ${esc(cn("Juros e multas"))}</button>` : '<span class="pos" style="font-size:12px;font-weight:700">Categorizados ✓</span>'}
+                 <b>🏦 Taxas e juros sem categorizar (${uncatFees.length} · ${esc(R(uncatFeeTotal))})</b>
+                 <button type="button" class="bsm primary" data-aud-fix-fees="1">Mover ${uncatFees.length} para 🏦 ${esc(cn("Juros e multas"))}</button>
                </div>
-               <div class="mut">Cobranças extras detectadas nas suas faturas (IOF, juros, multa, anuidade ou seguro):</div>
-               ${feeHits.slice(0, 8).map(x => {
+               <div class="mut">Cobranças extras ainda fora de ${esc(cn("Juros e multas"))} (IOF, juros, multa, anuidade ou seguro):</div>
+               ${uncatFees.slice(0, 8).map(x => {
                  const fi = invByIdAud[x.inv];
                  return `<div class="aud-row">
                    <div class="am" data-aud-edit="${esc(x.id)}" style="cursor:pointer">
@@ -8630,45 +8631,73 @@
                    </div>
                  </div>`;
                }).join("")}
-               ${feeHits.length > 8 ? `<div class="mut" style="padding-top:4px">... e mais ${feeHits.length - 8} cobranças.</div>` : ""}
+               ${uncatFees.length > 8 ? `<div class="mut" style="padding-top:4px">... e mais ${uncatFees.length - 8} cobranças.</div>` : ""}
              </div>`
           : "";
 
-        const oldDiffs = A.invChecks.filter(c => !c.inv.open && (c.status === "diff-open" || c.status === "diff-closed"));
+        const issueInvs = A.invChecks.filter(c => c.status === "diff-open" || c.status === "diff-closed");
+        const okInvs = A.invChecks.filter(c => c.status === "ok" || c.status === "zero");
+        const oldDiffs = issueInvs.filter(c => !c.inv.open);
         const unlockableOk = A.invChecks.filter(c => !c.inv.open && c.status === "ok" && !c.inv.locked);
+
+        const BANK_ORDER = ["Santander", "Itaú", "Nubank"];
+        const renderInvRow = (c) => {
+          let actionBtn = "";
+          if (c.status === "zero") {
+            actionBtn = `<span class="badge b-pause">Zerada</span>`;
+          } else if (c.status === "diff-closed") {
+            actionBtn = `<button type="button" class="bsm primary" data-aud-sync-inv="${esc(c.inv.id)}">Usar soma</button>`;
+          } else if (c.status === "ok") {
+            actionBtn = `<span class="pos" style="font-size:12px;font-weight:700">OK ✓</span>`;
+          } else {
+            actionBtn = `<button type="button" class="bsm" data-aud-ok-inv="${esc(c.inv.id)}" title="Marcar fatura como conferida">OK ✓</button><button type="button" class="bsm" style="color:var(--neg)" data-aud-open-inv="${esc(c.inv.id)}">Revisar ›</button>`;
+          }
+          return `
+            <div class="aud-row">
+              <div class="am" data-aud-open-inv="${esc(c.inv.id)}" style="cursor:pointer">
+                <div><b>${esc(invDisplayMonth(c.inv, true))}</b> <span class="mut">(fecha ${esc(dmy(c.inv.close))})</span> ${c.inv.open ? '<span class="badge b-sched">Aberta</span>' : (c.inv.locked ? '<span class="badge b-real">🔒 Conferida</span>' : '<span class="badge b-pause">Fechada</span>')}</div>
+                <div class="mut">${esc(c.note)}</div>
+              </div>
+              <div class="aud-acts">${actionBtn}</div>
+            </div>`;
+        };
+
+        const renderGroupedByBank = (list, countLabel) => {
+          const allBanks = [...new Set([...BANK_ORDER, ...list.map(c => c.inv.card)])];
+          return allBanks.map(bank => {
+            const group = list
+              .filter(c => c.inv.card === bank)
+              .sort((a, b) => b.inv.close.localeCompare(a.inv.close));
+            if (!group.length) return "";
+            return `
+              <div style="margin-top:10px;padding-top:6px;border-top:1px dashed var(--ln)">
+                <div class="row" style="margin-bottom:2px">
+                  <span>${cardDot(bank)}<b>${esc(bank)}</b></span>
+                  <span class="mut">${group.length} ${countLabel}</span>
+                </div>
+                ${group.map(renderInvRow).join("")}
+              </div>`;
+          }).join("");
+        };
+
         const invsHtml = `
           ${feesAudHtml}
           <div class="aud-sec">
             <div class="row" style="flex-wrap:wrap;gap:6px">
-              <b>Conferência das faturas (${A.invChecks.length})</b>
+              <b>${issueInvs.length ? `Faturas para revisar (${issueInvs.length})` : `Todas as faturas conferidas (${A.invChecks.length}) ✓`}</b>
               <div style="display:flex;gap:6px;flex-wrap:wrap">
                 ${unlockableOk.length > 0 ? `<button type="button" class="bsm primary" data-aud-lock-ok="1">🔒 Travar ${unlockableOk.length} conferida${unlockableOk.length === 1 ? "" : "s"}</button>` : ""}
                 ${oldDiffs.length > 1 ? `<button type="button" class="bsm" data-aud-ok-all-old="1">Marcar ${oldDiffs.length} antigas OK ✓</button>` : ""}
               </div>
             </div>
-            <div class="imp-explain" style="margin:6px 0 2px">
-              <b>Como ler:</b> <b>OK ✓</b> = tudo batendo · <b>Zerada</b> = mês sem gastos · <b>Revisar ›</b> = abre a fatura para conferir · <b>Usar soma</b> = atualiza o total fechado para a soma real dos itens.
-            </div>
-            ${A.invChecks.map(c => {
-              let actionBtn = "";
-              if (c.status === "zero") {
-                actionBtn = `<span class="badge b-pause">Zerada</span>`;
-              } else if (c.status === "diff-closed") {
-                actionBtn = `<button type="button" class="bsm primary" data-aud-sync-inv="${esc(c.inv.id)}">Usar soma</button>`;
-              } else if (c.status === "ok") {
-                actionBtn = `<span class="pos" style="font-size:12px;font-weight:700">OK ✓</span>`;
-              } else {
-                actionBtn = `<button type="button" class="bsm" data-aud-ok-inv="${esc(c.inv.id)}" title="Marcar fatura como conferida">OK ✓</button><button type="button" class="bsm" style="color:var(--neg)" data-aud-open-inv="${esc(c.inv.id)}">Revisar ›</button>`;
-              }
-              return `
-                <div class="aud-row">
-                  <div class="am" data-aud-open-inv="${esc(c.inv.id)}" style="cursor:pointer">
-                    <div>${cardDot(c.inv.card)}<b>${esc(c.inv.card)} · ${esc(invDisplayMonth(c.inv, true))}</b> <span class="mut">(fecha ${esc(dmy(c.inv.close))})</span> ${c.inv.open ? '<span class="badge b-sched">Aberta</span>' : (c.inv.locked ? '<span class="badge b-real">🔒 Conferida</span>' : '<span class="badge b-pause">Fechada</span>')}</div>
-                    <div class="mut">${esc(c.note)}</div>
-                  </div>
-                  <div class="aud-acts">${actionBtn}</div>
-                </div>`;
-            }).join("") || '<div class="mut" style="padding:6px 0">Nenhuma fatura cadastrada ainda.</div>'}
+            ${issueInvs.length
+              ? `<div class="mut" style="margin-top:3px">Agrupadas por banco, da mais recente para a mais antiga · ${okInvs.length} já conferida${okInvs.length === 1 ? "" : "s"} oculta${okInvs.length === 1 ? "" : "s"}.</div>
+                 ${renderGroupedByBank(issueInvs, "para revisar")}`
+              : `<div class="mut" style="margin-top:4px;color:var(--pos)"><b>Nenhuma divergência pendente!</b> Todas as faturas estão batendo.</div>`}
+            ${okInvs.length
+              ? `<button type="button" class="bp sec" data-aud-toggle-ok="1" style="margin:10px 0 2px;font-size:13px">${showCheckedInvs ? "▾ Ocultar" : "▸ Mostrar"} ${okInvs.length} fatura${okInvs.length === 1 ? "" : "s"} já conferida${okInvs.length === 1 ? "" : "s"} / zerada${okInvs.length === 1 ? "" : "s"}</button>
+                 ${showCheckedInvs ? renderGroupedByBank(okInvs, "OK ✓") : ""}`
+              : ""}
           </div>`;
 
         return `
@@ -8687,11 +8716,19 @@
       const o = ov(renderContent());
       const sh = o.querySelector(".sh");
       const refresh = () => {
+        const prevTop = sh.scrollTop;
         sh.innerHTML = `<button type="button" class="ov-x" aria-label="Fechar">×</button>` + renderContent();
+        sh.scrollTop = prevTop;
       };
 
       o.onclick = (e) => {
         if (e.target === o) { o.remove(); return; }
+
+        if (e.target.closest("[data-aud-toggle-ok]")) {
+          showCheckedInvs = !showCheckedInvs;
+          refresh();
+          return;
+        }
 
         const delBtn = e.target.closest("[data-aud-del]");
         if (delBtn) {
