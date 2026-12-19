@@ -1439,6 +1439,7 @@
 
     <div class="nav-sep"></div>
 
+    <button type="button" data-nav-act="undo"><span style="font-size:18px;width:20px;text-align:center;line-height:1">↩️</span><span>Desfazer</span><span class="nav-sub" id="navUndoLbl"></span></button>
     <button type="button" data-nav-act="theme"><span id="navThemeIc" style="font-size:18px;width:20px;text-align:center;line-height:1">🌓</span><span>Tema</span><span class="nav-sub" id="navThemeLbl">Automático</span></button>
     <button type="button" data-nav-act="settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configurações</span></button>
 
@@ -1465,6 +1466,7 @@
     const MODE_KEY = "fin-new-mode";
     const GS_URL_KEY = "fin_gs_url";
     const GS_PASS_KEY = "fin_gs_pass";
+    const UNDO_KEY = "fin_undo_v1";
 
     const FIXED = ["Moradia", "Contas"];
     const NEUT = ["Investimento", "Saldo inicial"];
@@ -1828,6 +1830,7 @@
         if (!j || !j.ok) throw new Error((j && j.error) || "Falha ao ler");
         if (j.data && Array.isArray(j.data.tx)) {
           setState(j.data);
+          syncUndoBaseline();
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentPayload())); } catch (e) {}
           gsStatus = "ok";
           gsMsg = nowHM();
@@ -1887,6 +1890,108 @@
       DEFC.forEach(dc => { if (need.has(dc.id) && !cats.some(c => c.id === dc.id)) cats.push(clone(dc)); });
     }
 
+    /* Histórico persistente de Desfazer (últimas 15 ações na sessão, até 6 salvas no aparelho) */
+    let undoStack = [];
+    let redoStack = [];
+    let lastSavedStr = "";
+    let skipUndoRecord = false;
+
+    function loadUndoStack() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(UNDO_KEY) || "[]");
+        if (Array.isArray(raw)) {
+          undoStack = raw.filter(x => x && typeof x.stateStr === "string").slice(0, 15);
+        }
+      } catch (e) { undoStack = []; }
+    }
+
+    function persistUndoStack() {
+      // Tenta salvar até 6 snapshots; se estourar cota do navegador, reduz automaticamente
+      for (let keep = Math.min(undoStack.length, 6); keep >= 0; keep--) {
+        try {
+          localStorage.setItem(UNDO_KEY, JSON.stringify(undoStack.slice(0, keep)));
+          return;
+        } catch (e) {}
+      }
+    }
+
+    function syncUndoBaseline() {
+      try { lastSavedStr = JSON.stringify(currentPayload()); } catch (e) { lastSavedStr = ""; }
+    }
+
+    function updateUndoIndicators() {
+      const lbl = document.getElementById("navUndoLbl");
+      if (lbl) lbl.textContent = undoStack.length ? `${undoStack.length} ${undoStack.length === 1 ? "ação" : "ações"}` : "vazio";
+    }
+
+    function inferUndoLabel(prevStr, nextPayload) {
+      try {
+        const prev = JSON.parse(prevStr);
+        const pCi = (prev.cartoes && prev.cartoes.items) ? prev.cartoes.items.length : 0;
+        const nCi = (nextPayload.cartoes && nextPayload.cartoes.items) ? nextPayload.cartoes.items.length : 0;
+        if (pCi > nCi) return `Removeu ${pCi - nCi} compra${pCi - nCi === 1 ? "" : "s"} do cartão`;
+        if (nCi > pCi) return `Adicionou ${nCi - pCi} compra${nCi - pCi === 1 ? "" : "s"} no cartão`;
+        const pTx = Array.isArray(prev.tx) ? prev.tx.length : 0;
+        const nTx = Array.isArray(nextPayload.tx) ? nextPayload.tx.length : 0;
+        if (pTx > nTx) return `Excluiu ${pTx - nTx} lançamento${pTx - nTx === 1 ? "" : "s"} do extrato`;
+        if (nTx > pTx) return `Adicionou ${nTx - pTx} lançamento${nTx - pTx === 1 ? "" : "s"} no extrato`;
+        const pRec = Array.isArray(prev.rec) ? prev.rec.length : 0;
+        const nRec = Array.isArray(nextPayload.rec) ? nextPayload.rec.length : 0;
+        if (pRec !== nRec) return "Alterou contas fixas";
+        const pInv = (prev.cartoes && prev.cartoes.invoices) ? JSON.stringify(prev.cartoes.invoices) : "";
+        const nInv = (nextPayload.cartoes && nextPayload.cartoes.invoices) ? JSON.stringify(nextPayload.cartoes.invoices) : "";
+        if (pInv !== nInv) return "Editou fatura de cartão";
+        return "Alteração nos lançamentos";
+      } catch (e) {
+        return "Alteração anterior";
+      }
+    }
+
+    function restoreStateFromSnapshot(stateStr, toastMsg, pushToRedoLabel) {
+      try {
+        const parsed = JSON.parse(stateStr);
+        if (!parsed || !Array.isArray(parsed.tx)) return false;
+        if (pushToRedoLabel && lastSavedStr) {
+          redoStack.unshift({ id: "r" + Date.now(), ts: nowHM(), label: pushToRedoLabel, stateStr: lastSavedStr });
+          if (redoStack.length > 10) redoStack.length = 10;
+        }
+        skipUndoRecord = true;
+        setState(parsed);
+        lastSavedStr = JSON.stringify(currentPayload());
+        try { localStorage.setItem(STORAGE_KEY, lastSavedStr); } catch (e) {}
+        persistUndoStack();
+        if (isGsConnected()) {
+          clearTimeout(gsPushTimer);
+          gsPush(true);
+        }
+        skipUndoRecord = false;
+        draw();
+        if (toastMsg) showToast(toastMsg);
+        return true;
+      } catch (e) {
+        skipUndoRecord = false;
+        showToast("Não foi possível restaurar esse ponto");
+        return false;
+      }
+    }
+
+    function undoToIndex(idx) {
+      if (idx < 0 || idx >= undoStack.length) return false;
+      const entry = undoStack[idx];
+      undoStack = undoStack.slice(idx + 1);
+      return restoreStateFromSnapshot(entry.stateStr, `Desfeito: ${entry.label} ✓`, entry.label);
+    }
+
+    function redoLast() {
+      if (!redoStack.length) return false;
+      const entry = redoStack.shift();
+      if (lastSavedStr) {
+        undoStack.unshift({ id: "u" + Date.now(), ts: nowHM(), label: entry.label, stateStr: lastSavedStr });
+        if (undoStack.length > 15) undoStack.length = 15;
+      }
+      return restoreStateFromSnapshot(entry.stateStr, `Refeito: ${entry.label} ✓`, null);
+    }
+
     function initData() {
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
@@ -1898,12 +2003,24 @@
       if (!tx.some(t => t.d.slice(0, 7) === mo) && tx.length) {
         mo = tx.map(t => t.d).sort().pop().slice(0, 7);
       }
+      loadUndoStack();
+      syncUndoBaseline();
     }
 
-    /** Salva localmente e agenda sincronização automática (debounce 900ms) com o Google Sheets */
-    function save(immediatePush) {
+    /** Salva localmente, registra ponto de retorno (Desfazer) e agenda sincronização com o Google Sheets */
+    function save(immediatePush, undoLabel) {
       const payload = currentPayload();
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
+      const newStr = JSON.stringify(payload);
+      if (!skipUndoRecord && lastSavedStr && newStr !== lastSavedStr) {
+        const lbl = undoLabel || inferUndoLabel(lastSavedStr, payload);
+        undoStack.unshift({ id: "u" + Date.now(), ts: nowHM(), label: lbl, stateStr: lastSavedStr });
+        if (undoStack.length > 15) undoStack.length = 15;
+        redoStack = [];
+        persistUndoStack();
+      }
+      lastSavedStr = newStr;
+      try { localStorage.setItem(STORAGE_KEY, newStr); } catch (e) {}
+      updateUndoIndicators();
       if (isGsConnected()) {
         clearTimeout(gsPushTimer);
         if (immediatePush) gsPush(true);
@@ -2530,28 +2647,72 @@
       return closed.length ? { avg: round2(sum(closed, i => i.total) / closed.length), n: closed.length } : null;
     }
 
-    function invPaymentCandidates(invc) {
-      const due = dueOf(invc);
-      const dueMs = Date.parse(due);
-      return tx.filter(x => {
-        if (x.v >= 0 || lumpCard(x) !== invc.card) return false;
-        const diffDays = (Date.parse(x.d) - dueMs) / 864e5;
-        return diffDays >= -12 && diffDays <= 15;
+    let INV_PAY_MAP = null;
+
+    /** Mapeamento 1-para-1 entre faturas e pagamentos no extrato (suporta pagamento adiantado até 25 dias antes sem misturar meses!) */
+    function buildInvoicePaymentMap() {
+      const map = {};
+      const cards = [...new Set(cartoes.invoices.map(i => i.card))];
+
+      cards.forEach(card => {
+        const invs = cartoes.invoices
+          .filter(i => i.card === card)
+          .slice()
+          .sort((a, b) => dueOf(a).localeCompare(dueOf(b)));
+        const pays = tx.filter(x => x.v < 0 && lumpCard(x) === card);
+        const usedTx = new Set();
+
+        // 1ª passada: vínculos manuais explícitos (invc.payTxId)
+        invs.forEach(invc => {
+          if (invc.payTxId === "__none__") { map[invc.id] = null; return; }
+          if (invc.payTxId) {
+            const found = pays.find(x => x.id === invc.payTxId);
+            if (found) { map[invc.id] = found; usedTx.add(found.id); }
+          }
+        });
+
+        const avail = (invc, minD, maxD) => {
+          const dueMs = Date.parse(dueOf(invc));
+          const list = pays.filter(x => {
+            if (usedTx.has(x.id)) return false;
+            const diffDays = (Date.parse(x.d) - dueMs) / 864e5;
+            return diffDays >= minD && diffDays <= maxD;
+          });
+          const real = list.filter(isRealized);
+          return real.length ? real : list;
+        };
+
+        // 2ª passada: casamento exato de valor (aceita pagamento adiantado até 25 dias antes e até 12 dias depois)
+        invs.forEach(invc => {
+          if (invc.id in map) return;
+          const val = invPayable(invc);
+          if (!(val > 0)) return;
+          const dueMs = Date.parse(dueOf(invc));
+          const pool = avail(invc, -25, 12)
+            .filter(x => Math.abs(-x.v - val) < 0.05)
+            .sort((a, b) => Math.abs(Date.parse(a.d) - dueMs) - Math.abs(Date.parse(b.d) - dueMs));
+          if (pool.length) { map[invc.id] = pool[0]; usedTx.add(pool[0].id); }
+        });
+
+        // 3ª passada: casamento por proximidade de data (sem jamais reutilizar o mesmo pagamento em duas faturas)
+        invs.forEach(invc => {
+          if (invc.id in map) return;
+          const dueMs = Date.parse(dueOf(invc));
+          const pool = avail(invc, -22, 12)
+            .sort((a, b) => Math.abs(Date.parse(a.d) - dueMs) - Math.abs(Date.parse(b.d) - dueMs));
+          if (pool.length) { map[invc.id] = pool[0]; usedTx.add(pool[0].id); }
+          else map[invc.id] = null;
+        });
       });
+
+      INV_PAY_MAP = map;
+      return map;
     }
 
     function invPayment(invc) {
-      const due = dueOf(invc);
-      const dueMs = Date.parse(due);
-      const val = invPayable(invc);
-      const all = invPaymentCandidates(invc);
-      if (!all.length) return null;
-      // Prioriza pagamentos JÁ REALIZADOS para que um lançamento pendente antigo não roube o vínculo
-      const real = all.filter(isRealized);
-      const pool = real.length ? real : all;
-      const exact = pool.find(x => Math.abs(-x.v - val) < 0.05);
-      if (exact) return exact;
-      return pool.sort((a, b) => Math.abs(Date.parse(a.d) - dueMs) - Math.abs(Date.parse(b.d) - dueMs))[0];
+      if (!invc) return null;
+      const map = INV_PAY_MAP || buildInvoicePaymentMap();
+      return map[invc.id] || null;
     }
     const isInvoicePaid = (invc) => !!(invc && (invc.paidManual || invPayment(invc)));
 
@@ -2802,9 +2963,10 @@
 
     const menuBtn = () => `<button class="ib menu-btn" data-action="toggle-nav" aria-label="Abrir menu" title="Menu">☰</button>`;
     const privBtn = () => `<button class="ib" data-action="toggle-priv" aria-label="Modo privacidade" aria-pressed="${privOn}" title="Modo privacidade">${eyeSvg(privOn)}</button>`;
+    const undoBtn = () => undoStack.length ? `<button class="ib" data-action="open-undo" aria-label="Desfazer ações" title="Desfazer (${undoStack.length})">↩</button>` : "";
 
     function topHeader(titleOnly) {
-      const left = `<div class="topbar-left">${privBtn()}<span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
+      const left = `<div class="topbar-left">${privBtn()}${undoBtn()}<span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
       const right = `<div class="topbar-right">${menuBtn()}</div>`;
       if (titleOnly) {
         return `<div class="topbar">${left}<div class="topbar-center"><span class="topbar-title">${esc(titleOnly)}</span></div>${right}</div>`;
@@ -3695,10 +3857,12 @@
     /** Renderização principal */
     function draw() {
       BAL = balanceMap();
+      buildInvoicePaymentMap();
       document.querySelectorAll(".tabs button[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
       document.body.className = (document.body.className.replace(/\btab-\S+/g, "").trim() + " tab-" + tab).trim();
       updateSyncIndicators();
       updateNavThemeLabel();
+      updateUndoIndicators();
 
       const S = stats();
       let h = "";
@@ -3749,30 +3913,83 @@
              </div>`
           : "";
 
-        // Faturas atuais em aberto (1 por banco) direto no Início
-        const curOpenByBank = ["Santander", "Itaú", "Nubank"].map(b => {
-          return cartoes.invoices.filter(i => i.open && i.card === b).sort((a, b2) => a.close.localeCompare(b2.close))[0] || null;
+        // Faturas no Início (modo híbrido):
+        // - No mês atual: mostra as faturas em aberto agora (1 por banco)
+        // - Ao passar para meses passados ou futuros: troca para as faturas com vencimento naquele mês!
+        const cmHome = T0.slice(0, 7);
+        const isHomeCurMonth = mo === cmHome;
+        const schedAll = cardInvoiceSchedule();
+        const homeCardEntries = ["Santander", "Itaú", "Nubank"].map(b => {
+          if (isHomeCurMonth) {
+            const openInvB = cartoes.invoices.filter(i => i.open && i.card === b).sort((a, b2) => a.close.localeCompare(b2.close))[0] || null;
+            return openInvB ? { kind: "inv", invc: openInvB } : null;
+          }
+          const byDue = cartoes.invoices
+            .filter(i => i.card === b && (i.due ? i.due.slice(0, 7) : invPayMonth(i)) === mo)
+            .sort((a, b2) => b2.close.localeCompare(a.close))[0] || null;
+          if (byDue) return { kind: "inv", invc: byDue };
+          if (mo > cmHome) {
+            const predS = schedAll.find(s => s.card === b && s.payMon === mo && s.pred.value > 0);
+            if (predS) return { kind: "pred", s: predS };
+          }
+          return null;
         }).filter(Boolean);
-        const homeCardsHtml = curOpenByBank.length
+
+        const homeCardsTot = round2(sum(homeCardEntries, e => e.kind === "inv" ? invCurrent(e.invc) : e.s.pred.value));
+        const homeCardsTitle = isHomeCurMonth
+          ? "Faturas em aberto agora"
+          : `Faturas de ${mname(mo)}`;
+
+        const homeCardsHtml = homeCardEntries.length
           ? `<div class="card">
-               <div class="row" style="margin-bottom:4px"><b>Faturas do mês atual</b><span class="mut">toque para abrir</span></div>
-               ${curOpenByBank.map(invc => {
+               <div class="row" style="margin-bottom:4px">
+                 <b style="text-transform:none">${esc(homeCardsTitle)}</b>
+                 <span class="mut"><b>${esc(R(homeCardsTot))}</b></span>
+               </div>
+               ${homeCardEntries.map(entry => {
+                 if (entry.kind === "pred") {
+                   const s = entry.s;
+                   return `
+                     <div class="li" data-pred-inv="${esc(s.card + "|" + s.M)}">
+                       <div class="m">
+                         <div>${cardDot(s.card)}<b>${esc(s.card)} · ${esc(invMonthLabel(s.payMon + "-15", true))}</b> <span class="badge b-est">Prevista</span></div>
+                         <div class="mut">vence ${esc(dmy(s.d))}${s.paid ? " · já paga ✓" : " · toque para ajustar"}</div>
+                       </div>
+                       <div class="rv"><b>${esc(R(s.pred.value))}</b></div>
+                     </div>`;
+                 }
+                 const invc = entry.invc;
                  const itemsSum = round2(sum(cartoes.items.filter(x => x.inv === invc.id), x => x.v));
-                 const hasReal = Number.isFinite(invc.realVal);
+                 const hasReal = invc.open && Number.isFinite(invc.realVal);
                  const cur = invCurrent(invc);
-                 const diff = hasReal ? round2(invc.realVal - itemsSum) : 0;
-                 const status = hasReal
-                   ? (Math.abs(diff) < 0.01 ? `<span class="pos"><b>OK ✓</b></span>` : (diff > 0 ? `<span class="neg">${esc(R(diff))} sem lançar</span>` : `<span style="color:var(--warn)">${esc(R(-diff))} a mais</span>`))
-                   : `<span class="mut">sem valor real</span>`;
+                 const payTx = invPayment(invc);
+                 const paidFlag = !!(invc.paidManual || payTx);
+                 const dueStr = dueOf(invc);
+                 const dueYm = dueStr ? dueStr.slice(0, 7) : invPayMonth(invc);
+                 const isEarly = payTx && payTx.d.slice(0, 7) < dueYm;
+                 let status = "";
+                 if (paidFlag) {
+                   status = payTx
+                     ? `<span class="pos"><b>${isEarly ? "Paga adiantada" : "Paga"} (${esc(dmy(payTx.d))}) ✓</b></span>`
+                     : `<span class="pos"><b>Paga ✓</b></span>`;
+                 } else if (invc.open) {
+                   const diff = hasReal ? round2(invc.realVal - itemsSum) : 0;
+                   status = hasReal
+                     ? (Math.abs(diff) < 0.01 ? `<span class="pos"><b>OK ✓</b></span>` : (diff > 0 ? `<span class="neg">${esc(R(diff))} sem lançar</span>` : `<span style="color:var(--warn)">${esc(R(-diff))} a mais</span>`))
+                     : `<span class="mut">vence ${esc(dmy(dueStr))} · sem valor real</span>`;
+                 } else {
+                   status = `<span class="mut">Fechada · vence ${esc(dmy(dueStr))}</span>`;
+                 }
+                 const goMonth = isHomeCurMonth ? "atual" : dueYm;
                  return `
-                   <div class="li" data-go-inv="${esc(invc.id)}" data-go-card="${esc(invc.card)}">
+                   <div class="li" data-go-inv="${esc(invc.id)}" data-go-card="${esc(invc.card)}" data-go-month="${esc(goMonth)}">
                      <div class="m">
                        <div>${cardDot(invc.card)}<b>${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b> <span class="mut">fecha ${esc(dmy(invc.close))}</span></div>
                        <div class="mut">${status}</div>
                      </div>
                      <div class="rv">
                        <b>${esc(R(cur))}</b>
-                       <button class="bsm xs" data-real-inv="${esc(invc.id)}">Valor real</button>
+                       ${invc.open ? `<button class="bsm xs" data-real-inv="${esc(invc.id)}">Valor real</button>` : ""}
                      </div>
                    </div>`;
                }).join("")}
@@ -4193,6 +4410,50 @@
       const days = Math.max(0, Math.round((Date.parse(T0) - Date.parse(last)) / 864e5));
       const when = days === 0 ? "hoje" : (days === 1 ? "há 1 dia" : `há ${days} dias`);
       return { text: `Último backup JSON: ${when} (${last.slice(8, 10)}/${last.slice(5, 7)}/${last.slice(0, 4)}).`, stale: days > 7 };
+    }
+
+    function undoModal() {
+      const renderBody = () => `
+        <b style="font-size:18px">Desfazer ações</b>
+        <div class="mut" style="margin:3px 0 10px">Volte o app para exatamente como estava antes de qualquer alteração recente (também sincroniza com a planilha).</div>
+        ${undoStack.length
+          ? `<button type="button" class="sv" data-undo-idx="0">↩ Desfazer última ação<div style="font-size:12px;font-weight:500;opacity:.9;margin-top:2px">${esc(undoStack[0].label)} · às ${esc(undoStack[0].ts)}</div></button>`
+          : `<div class="aud-sec"><div class="mut">Nenhuma ação recente para desfazer ainda. A partir de agora, cada alteração feita fica salva aqui automaticamente.</div></div>`}
+        ${redoStack.length
+          ? `<button type="button" class="bp sec" data-redo="1" style="margin-top:8px">↪ Refazer (${esc(redoStack[0].label)})</button>`
+          : ""}
+        ${undoStack.length > 1
+          ? `<div style="margin-top:12px">
+               <div class="mut" style="margin-bottom:4px"><b>Pontos anteriores salvos (${undoStack.length})</b></div>
+               ${undoStack.map((u, idx) => `
+                 <div class="aud-row">
+                   <div class="am">
+                     <div>${esc(u.label)}</div>
+                     <div class="mut">antes das ${esc(u.ts)}${idx === 0 ? " · mais recente" : ""}</div>
+                   </div>
+                   <button type="button" class="bsm" data-undo-idx="${idx}">Voltar aqui</button>
+                 </div>`).join("")}
+             </div>`
+          : ""}
+        <div class="imp-explain" style="margin-top:12px">
+          <b>Precisa voltar algo de outro dia?</b> Se sua planilha Google estiver conectada, abra ela no computador e vá em <b>Arquivo → Histórico de versões</b> para recuperar qualquer dia anterior.
+        </div>
+      `;
+      const o = ov(renderBody());
+      o.onclick = (e) => {
+        if (e.target === o) { o.remove(); return; }
+        const uBtn = e.target.closest("[data-undo-idx]");
+        if (uBtn) {
+          o.remove();
+          undoToIndex(Number(uBtn.dataset.undoIdx));
+          return;
+        }
+        const rBtn = e.target.closest("[data-redo]");
+        if (rBtn) {
+          o.remove();
+          redoLast();
+        }
+      };
     }
 
     function settingsModal() {
@@ -5416,13 +5677,25 @@
       let isOpen = !!invc.open;
       let clearArmed = false;
       const itemCnt = cartoes.items.filter(x => x.inv === invc.id).length;
+      const curPayTx = invPayment(invc);
+      const dueMs = Date.parse(curDue);
+      const nearPays = tx
+        .filter(x => x.v < 0 && lumpCard(x) === invc.card && Math.abs((Date.parse(x.d) - dueMs) / 864e5) <= 45)
+        .sort((a, b) => b.d.localeCompare(a.d));
+      const curLinkVal = invc.payTxId || "";
       const o = ov(`
         <b style="font-size:18px">${cardDot(invc.card)}${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b>
-        <div class="mut" style="margin:4px 0 8px">Corrija as datas ou situação desta fatura específica.</div>
+        <div class="mut" style="margin:4px 0 8px">Corrija as datas, vínculo de pagamento adiantado ou situação desta fatura.</div>
         <div class="mut">Data de fechamento</div>
         <input id="ieClose" type="date" value="${esc(invc.close)}">
         <div class="mut">Data de vencimento</div>
         <input id="ieDue" type="date" value="${esc(curDue)}">
+        <div class="mut">Pagamento vinculado no extrato (útil se pagou adiantado)</div>
+        <select id="iePayTx">
+          <option value=""${curLinkVal === "" ? " selected" : ""}>Automático${curPayTx ? ` (${dmy(curPayTx.d)} · ${R(-curPayTx.v)})` : " (nenhum encontrado)"}</option>
+          <option value="__none__"${curLinkVal === "__none__" ? " selected" : ""}>Nenhum (deixar sem vínculo no extrato)</option>
+          ${nearPays.map(p => `<option value="${esc(p.id)}"${curLinkVal === p.id ? " selected" : ""}>${esc(dmy(p.d))}/${esc(p.d.slice(2, 4))} · ${esc(p.t)} (${esc(R(-p.v))})</option>`).join("")}
+        </select>
         <div class="mut">Situação</div>
         <div class="fl sm" id="ieStatus" style="margin-top:4px">
           <button type="button" data-st="1" class="${isOpen ? "on" : ""}">Aberta</button>
@@ -5450,10 +5723,10 @@
           }
           cartoes.items = cartoes.items.filter(x => x.inv !== invc.id);
           if (!invc.open) invc.total = 0;
-          save(true);
+          save(true, `Limpou ${itemCnt} itens de ${invc.card} · ${invDisplayMonth(invc, true)}`);
           o.remove();
           draw();
-          showToast(`Fatura zerada (${itemCnt} itens removidos) — pronta para reimportar ✓`);
+          showToast(`Fatura zerada (${itemCnt} itens removidos) · toque em ↩ no topo para desfazer`);
           return;
         }
         if (b.dataset.a === "ok") {
@@ -5465,6 +5738,8 @@
           invc.est = false;
           const iePaid = o.querySelector("#iePaid");
           if (iePaid) { if (iePaid.checked) invc.paidManual = true; else delete invc.paidManual; }
+          const iePayTx = o.querySelector("#iePayTx");
+          if (iePayTx) { if (iePayTx.value) invc.payTxId = iePayTx.value; else delete invc.payTxId; }
           if (!isOpen) {
             const itsSum = round2(sum(cartoes.items.filter(x => x.inv === invc.id), x => x.v));
             invc.total = itsSum > 0 ? itsSum : (Number.isFinite(invc.realVal) ? invc.realVal : 0);
@@ -6697,6 +6972,7 @@
     }
 
     function runCardAudit() {
+      buildInvoicePaymentMap();
       const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
       const ok = getAuditOk();
       const dupOkSet = new Set(ok.dup);
@@ -6779,6 +7055,9 @@
           if (!its.length) {
             status = "zero";
             note = paidVal ? `Sem compras importadas · pago no extrato ${R(paidVal)}` : "Fatura zerada · R$ 0,00";
+          } else if (invOkSet.has(invc.id)) {
+            status = "ok";
+            note = `${its.length} lanç. · ${R(itemsSum)} (marcado como OK ✓)`;
           } else if (hasReal) {
             const diff = round2(invc.realVal - itemsSum);
             if (Math.abs(diff) >= 0.01) {
@@ -6795,10 +7074,8 @@
           } else if (paidVal) {
             const netInv = Math.max(0, round2(itemsSum - (invc.credit || 0)));
             const diffB = round2(netInv - paidVal);
-            if (Math.abs(diffB) < 0.05 || invOkSet.has(invc.id)) {
-              note = invOkSet.has(invc.id) && Math.abs(diffB) >= 0.05
-                ? `${its.length} lanç. · ${R(itemsSum)} (marcado como OK ✓)`
-                : `${its.length} lanç. · bate 100% com o extrato (${R(paidVal)} em ${dmy(payTx.d)})`;
+            if (Math.abs(diffB) < 0.05) {
+              note = `${its.length} lanç. · bate 100% com o extrato (${R(paidVal)} em ${dmy(payTx.d)})`;
             } else {
               status = "diff-open";
               note = `Fatura ${R(netInv)} ≠ Extrato ${R(paidVal)} (${dmy(payTx.d)}) · ${diffB > 0 ? R(diffB) + " a mais" : "falta " + R(-diffB)}`;
@@ -6924,9 +7201,15 @@
              </div>`
           : "";
 
+        const oldDiffs = A.invChecks.filter(c => !c.inv.open && (c.status === "diff-open" || c.status === "diff-closed"));
         const invsHtml = `
           <div class="aud-sec">
-            <div class="row"><b>Conferência das faturas (${A.invChecks.length})</b><span class="mut">${cartoes.items.length} lanç.</span></div>
+            <div class="row" style="flex-wrap:wrap;gap:6px">
+              <b>Conferência das faturas (${A.invChecks.length})</b>
+              ${oldDiffs.length > 1
+                ? `<button type="button" class="bsm" data-aud-ok-all-old="1">Marcar ${oldDiffs.length} antigas OK ✓</button>`
+                : `<span class="mut">${cartoes.items.length} lanç.</span>`}
+            </div>
             <div class="imp-explain" style="margin:6px 0 2px">
               <b>Como ler:</b> <b>OK ✓</b> = tudo batendo · <b>Zerada</b> = mês sem gastos · <b>Revisar ›</b> = abre a fatura para conferir · <b>Usar soma</b> = atualiza o total fechado para a soma real dos itens.
             </div>
@@ -7080,6 +7363,20 @@
             save(true); draw(); refresh();
             showToast(`Movido para ${it.card} · ${closeToDisplayMonth(it.card, targetClose, true)} ✓`);
           }
+          return;
+        }
+
+        const okAllOldBtn = e.target.closest("[data-aud-ok-all-old]");
+        if (okAllOldBtn) {
+          const A = runCardAudit();
+          const ok = getAuditOk();
+          let cnt = 0;
+          A.invChecks.filter(c => !c.inv.open && (c.status === "diff-open" || c.status === "diff-closed")).forEach(c => {
+            if (!ok.inv.includes(c.inv.id)) { ok.inv.push(c.inv.id); cnt++; }
+          });
+          save(true, `Marcou ${cnt} faturas antigas como OK`);
+          draw(); refresh();
+          showToast(`${cnt} fatura${cnt === 1 ? "" : "s"} antiga${cnt === 1 ? "" : "s"} marcada${cnt === 1 ? "" : "s"} como OK ✓`);
           return;
         }
 
@@ -7363,6 +7660,7 @@
         if (act === "toggle-nav") { document.body.classList.toggle("nav-open"); return; }
         if (act === "toggle-priv") { togglePriv(); return; }
         if (act === "open-settings") { settingsModal(); return; }
+        if (act === "open-undo") { undoModal(); return; }
         if (act === "shift-month") { shiftMonth(Number(actEl.dataset.dir)); return; }
         if (act === "go-today") {
           const cm = T0.slice(0, 7);
@@ -7576,6 +7874,7 @@
       if (goInv) {
         tab = "cards"; cardTab = "fat"; cardCat = null;
         cardFilter = goInv.dataset.goCard || "all";
+        cardMonth = goInv.dataset.goMonth || "atual";
         openInv = goInv.dataset.goInv;
         window.scrollTo(0, 0); draw(); return;
       }
@@ -7664,6 +7963,7 @@
         if (k === "theme") { toggleTheme(); return; }
         closeNav();
         if (k === "settings") { settingsModal(); return; }
+        if (k === "undo") { undoModal(); return; }
       }
     });
 
