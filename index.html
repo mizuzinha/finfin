@@ -2418,7 +2418,11 @@
       const inBefore = round2(sum(beforeEvs.filter(e => e.v > 0), e => e.v));
       const safeTotal = round2(todayBal + inBefore - outBefore);
       const daysLeft = Math.max(1, Math.round((Date.parse(nextDate) - Date.parse(T0)) / 864e5));
-      const perDay = round2(safeTotal / daysLeft);
+      const weeksLeft = Math.max(1, daysLeft / 7);
+      const perWeek = round2(safeTotal / weeksLeft);
+      const wkTxt = daysLeft < 7
+        ? `${daysLeft} dia${daysLeft === 1 ? "" : "s"}`
+        : `${weeksLeft.toFixed(1).replace(".0", "").replace(".", ",")} sem.`;
 
       const parts = [`Saldo hoje ${R(todayBal)}`];
       if (outBefore > 0) parts.push(`− ${R(outBefore)} em contas/faturas até lá`);
@@ -2429,15 +2433,15 @@
         <div class="card" style="padding:13px 16px;border-left:4px solid ${safeTotal < 0 ? "var(--neg)" : "var(--pos)"}">
           <div class="row">
             <b>Folga até ${esc(nextLabel)}</b>
-            <span class="mut">${daysLeft} dia${daysLeft === 1 ? "" : "s"} (${esc(dmy(nextDate))})</span>
+            <span class="mut">${esc(wkTxt)} (${esc(dmy(nextDate))})</span>
           </div>
           <div class="row" style="margin-top:4px">
-            <b class="${safeTotal < 0 ? "neg" : "pos"}" style="font-size:23px;letter-spacing:-.4px">${esc(R(safeTotal))}</b>
-            <span class="badge ${safeTotal < 0 ? "b-fora" : "b-real"}">${safeTotal >= 0 ? `≈ ${esc(R(perDay))}/dia` : "saldo apertado"}</span>
+            <b class="${safeTotal < 0 ? "neg" : "pos"}" style="font-size:23px;letter-spacing:-.4px">${safeTotal >= 0 ? `${esc(R(perWeek))}<span style="font-size:14px;font-weight:600"> /sem</span>` : esc(R(safeTotal))}</b>
+            <span class="badge ${safeTotal < 0 ? "b-fora" : "b-real"}">${safeTotal >= 0 ? `total ${esc(R(safeTotal))}` : "saldo apertado"}</span>
           </div>
           <div class="mut" style="margin-top:4px">${esc(parts.join(" "))}</div>
         </div>`;
-    }
+
 
     /** Card unificado de lembrete no Início para faturas (ex.: Nubank dia 12) e contas fixas (ex.: Tim) próximas do vencimento */
     function upcomingDueCardHtml() {
