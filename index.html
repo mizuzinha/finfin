@@ -1343,10 +1343,79 @@
     .aud-row .am { flex: 1; min-width: 0; }
     .aud-row .am > div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
     .aud-acts { display: flex; gap: 6px; align-items: center; flex: none; }
+
+    /* Toast com botão Desfazer */
+    .toast {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .toast-undo {
+      background: var(--ac);
+      color: var(--on-ac);
+      border: 0;
+      border-radius: 9px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      flex: none;
+    }
+
+    /* Selinho Apple Pay */
+    .badge.b-ap {
+      background: #141a24;
+      color: #ffffff;
+      font-size: 10.5px;
+      letter-spacing: .1px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .badge.b-ap {
+        background: rgba(255, 255, 255, .16);
+        color: #f0f9ff;
+        border: 1px solid rgba(255, 255, 255, .22);
+      }
+    }
+    :root[data-theme="dark"] .badge.b-ap {
+      background: rgba(255, 255, 255, .16);
+      color: #f0f9ff;
+      border: 1px solid rgba(255, 255, 255, .22);
+    }
+
+    /* Alertas de vencimento (próximo / hoje / atrasado) */
+    .badge.b-due-soon { background: #d97706; color: #ffffff; }
+    .badge.b-due-urgent { background: #dc2626; color: #ffffff; }
+    .bsm.due-soon { background: #d97706; color: #ffffff; }
+    .bsm.due-urgent { background: #dc2626; color: #ffffff; box-shadow: 0 3px 10px rgba(220, 38, 38, .32); }
+    .card.due-soon-card { border-left: 4px solid #d97706; }
+    .card.due-urgent-card { border-left: 4px solid #dc2626; background: linear-gradient(90deg, var(--warn-bg), var(--card-glass) 58%); }
+
+    /* Indicador de Pull-to-Refresh */
+    .ptr-pill {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translate(-50%, -70px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--tx);
+      color: var(--card);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .22);
+      z-index: 45;
+      transition: transform 180ms ease, opacity 180ms ease, background-color 150ms ease;
+      white-space: nowrap;
+    }
+    .ptr-pill.show { opacity: 1; }
+    .ptr-pill.ready { background: var(--ac); color: var(--on-ac); }
   </style>
 </head>
 <body>
   <div class="sea-bg" aria-hidden="true"></div>
+  <div class="ptr-pill" id="ptrPill" aria-hidden="true">↓ Puxe para atualizar</div>
   <div class="w" id="app"></div>
 
   <button class="fab" id="fab" aria-label="Novo lançamento">+</button>
@@ -1584,14 +1653,28 @@
     const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
 
     let toastTimer = null;
-    function showToast(msg) {
+    function showToast(msg, undoFn) {
       document.querySelectorAll(".toast").forEach(el => el.remove());
       const el = document.createElement("div");
       el.className = "toast";
-      el.textContent = msg;
+      const sp = document.createElement("span");
+      sp.textContent = msg;
+      el.appendChild(sp);
+      if (typeof undoFn === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "toast-undo";
+        btn.textContent = "Desfazer";
+        btn.onclick = () => {
+          clearTimeout(toastTimer);
+          el.remove();
+          undoFn();
+        };
+        el.appendChild(btn);
+      }
       document.body.appendChild(el);
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.remove(), 2600);
+      toastTimer = setTimeout(() => el.remove(), typeof undoFn === "function" ? 4800 : 2600);
     }
 
     /* =========================================================================
@@ -1737,7 +1820,7 @@
       updateSyncIndicators();
       try {
         const sep = url.includes("?") ? "&" : "?";
-        const res = await fetch(`${url}${sep}pass=${encodeURIComponent(pass)}`);
+        const res = await fetch(`${url}${sep}pass=${encodeURIComponent(pass)}&_t=${Date.now()}`, { cache: "no-store" });
         const j = await res.json();
         if (!j || !j.ok) throw new Error((j && j.error) || "Falha ao ler");
         if (j.data && Array.isArray(j.data.tx)) {
@@ -1985,6 +2068,211 @@
         if (kws.some(w => s.includes(w))) return k;
       }
       return null;
+    }
+
+    const isApplePay = (x) => String((x && x.id) || "").startsWith("ap_");
+
+    /** Calcula o dia útil anterior caso a data de vencimento caia em sábado ou domingo, e a urgência em relação a hoje */
+    function businessDueInfo(dueDateStr) {
+      if (!dueDateStr || dueDateStr.length < 10) return { level: "ok" };
+      const [y, m, d] = dueDateStr.slice(0, 10).split("-").map(Number);
+      const utcNoon = Date.UTC(y, m - 1, d, 12, 0, 0);
+      const dow = new Date(utcNoon).getUTCDay(); // 0=Dom, 6=Sáb
+      let shiftBack = 0;
+      let weekendDay = null;
+      if (dow === 6) { shiftBack = 1; weekendDay = "sábado"; }
+      else if (dow === 0) { shiftBack = 2; weekendDay = "domingo"; }
+
+      const effDt = new Date(utcNoon - shiftBack * 864e5);
+      const effectiveDue = `${effDt.getUTCFullYear()}-${String(effDt.getUTCMonth() + 1).padStart(2, "0")}-${String(effDt.getUTCDate()).padStart(2, "0")}`;
+      const [ty, tm, td] = T0.split("-").map(Number);
+      const todayNoon = Date.UTC(ty, tm - 1, td, 12, 0, 0);
+      const effNoon = Date.UTC(effDt.getUTCFullYear(), effDt.getUTCMonth(), effDt.getUTCDate(), 12, 0, 0);
+
+      const daysToReal = Math.round((utcNoon - todayNoon) / 864e5);
+      const daysToEff = Math.round((effNoon - todayNoon) / 864e5);
+      const dReal = dmy(dueDateStr);
+      const dEff = dmy(effectiveDue);
+
+      if (daysToReal < 0) {
+        const atraso = -daysToReal;
+        return {
+          level: "overdue",
+          effectiveDue,
+          weekendDay,
+          daysToEff,
+          daysToReal,
+          badge: atraso === 1 ? "Venceu ontem!" : `Venceu há ${atraso}d!`,
+          btnClass: "due-urgent",
+          btnLabel: "Pagar (atrasada!)",
+          shortMsg: `venceu em ${dReal}`
+        };
+      }
+      if (daysToEff <= 0) {
+        if (weekendDay) {
+          return {
+            level: "today",
+            effectiveDue,
+            weekendDay,
+            daysToEff,
+            daysToReal,
+            badge: daysToEff === 0 ? `Pague hoje (vence ${weekendDay})` : `Vence ${daysToReal === 0 ? "hoje" : "amanhã"} (${weekendDay})`,
+            btnClass: "due-urgent",
+            btnLabel: daysToEff === 0 ? "Pagar hoje (sexta)!" : "Pagar agora!",
+            shortMsg: daysToEff === 0
+              ? `cai no ${weekendDay} (${dReal}) · pague hoje (sexta)!`
+              : `vence ${daysToReal === 0 ? "hoje" : "amanhã"} (${weekendDay} ${dReal})`
+          };
+        }
+        return {
+          level: "today",
+          effectiveDue,
+          weekendDay: null,
+          daysToEff: 0,
+          daysToReal: 0,
+          badge: "Vence hoje!",
+          btnClass: "due-urgent",
+          btnLabel: "Pagar hoje!",
+          shortMsg: `vence hoje (${dReal})`
+        };
+      }
+      if (daysToEff <= 3) {
+        if (weekendDay) {
+          const whenStr = daysToEff === 1 ? "amanhã (sex)" : `sex ${dEff}`;
+          return {
+            level: "soon",
+            effectiveDue,
+            weekendDay,
+            daysToEff,
+            daysToReal,
+            badge: `Cai no ${weekendDay} · pague ${whenStr}`,
+            btnClass: "due-soon",
+            btnLabel: `Pagar (pague ${whenStr})`,
+            shortMsg: `cai no ${weekendDay} (${dReal}) · pague até ${whenStr}`
+          };
+        }
+        const lbl = daysToEff === 1 ? "Vence amanhã" : `Vence em ${daysToEff} dias`;
+        return {
+          level: "soon",
+          effectiveDue,
+          weekendDay: null,
+          daysToEff,
+          daysToReal,
+          badge: lbl,
+          btnClass: "due-soon",
+          btnLabel: daysToEff === 1 ? "Pagar (vence amanhã)" : `Pagar (em ${daysToEff}d)`,
+          shortMsg: daysToEff === 1 ? `vence amanhã (${dReal})` : `vence em ${daysToEff} dias (${dReal})`
+        };
+      }
+      return { level: "ok", effectiveDue, weekendDay, daysToEff, daysToReal };
+    }
+
+    /** Contas fixas fora do cartão (como Tim, Aluguel, Enel) que vencem nos próximos 3 dias úteis (antes de cair em Pendências) */
+    function getUpcomingDueBills() {
+      const cm = T0.slice(0, 7);
+      const nm = addMonthStr(cm, 1);
+      const out = [];
+      [cm, nm].forEach(mon => {
+        const [y, m] = mon.split("-").map(Number);
+        const maxDay = new Date(y, m, 0).getDate();
+        const monthTx = tx.filter(t => t.d.slice(0, 7) === mon);
+        rec.forEach(r => {
+          if (r.nc || r.v >= 0 || NEUT.includes(r.c) || (r.sk || []).includes(mon)) return;
+          const dueDay = Math.min(r.day, maxDay);
+          const dueDate = `${mon}-${String(dueDay).padStart(2, "0")}`;
+          if (dueDate <= T0) return; // já entra em Pendências
+          const key = norm(r.k || r.t);
+          if (monthTx.some(t => norm(t.t).includes(key))) return;
+          const info = businessDueInfo(dueDate);
+          if (info.level !== "ok") {
+            out.push({ ...r, month: mon, dueDate, dueInfo: info });
+          }
+        });
+      });
+      return out.sort((a, b) => a.dueInfo.effectiveDue.localeCompare(b.dueInfo.effectiveDue));
+    }
+
+    /** Faturas de cartão não pagas vencendo nos próximos 3 dias úteis (ou atrasadas) */
+    function getUpcomingDueInvoices() {
+      const out = [];
+      cartoes.invoices.forEach(invc => {
+        if (invc.est) return;
+        const payable = invPayable(invc);
+        if (!(payable > 0)) return;
+        if (invPayment(invc)) return;
+        const dueStr = dueOf(invc);
+        if (!dueStr) return;
+        const info = businessDueInfo(dueStr);
+        if (info.level !== "ok") {
+          out.push({ invc, payable, dueStr, dueInfo: info });
+        }
+      });
+      return out.sort((a, b) => a.dueInfo.effectiveDue.localeCompare(b.dueInfo.effectiveDue));
+    }
+
+    /** Card unificado de lembrete no Início para faturas (ex.: Nubank dia 12) e contas fixas (ex.: Tim) próximas do vencimento */
+    function upcomingDueCardHtml() {
+      const invs = getUpcomingDueInvoices();
+      const bills = getUpcomingDueBills();
+      if (!invs.length && !bills.length) return "";
+      const hasUrgent = invs.some(x => x.dueInfo.level !== "soon") || bills.some(x => x.dueInfo.level !== "soon");
+      return `
+        <div class="card ${hasUrgent ? "due-urgent-card" : "due-soon-card"}">
+          <div class="row">
+            <b>${hasUrgent ? "⚠️ Atenção aos vencimentos" : "⏰ Vencendo nos próximos dias"}</b>
+            <span class="mut">${invs.length + bills.length} ite${invs.length + bills.length === 1 ? "m" : "ns"}</span>
+          </div>
+          ${invs.map(({ invc, payable, dueInfo }) => `
+            <div class="pend-row">
+              <div class="m" style="min-width:0;cursor:pointer" data-go-inv="${esc(invc.id)}" data-go-card="${esc(invc.card)}">
+                <div style="font-weight:700">${cardDot(invc.card)}${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))} <span class="badge ${dueInfo.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(dueInfo.badge)}</span></div>
+                <div class="mut">${esc(dueInfo.shortMsg)} · <b>${esc(R(payable))}</b></div>
+              </div>
+              <div class="pend-btns">
+                <button class="bsm ${dueInfo.btnClass}" data-pay-inv="${esc(invc.id)}">Pagar</button>
+              </div>
+            </div>`).join("")}
+          ${bills.map(b => `
+            <div class="pend-row">
+              <div class="m" style="min-width:0">
+                <div style="font-weight:700">${esc(icon(b.c))} ${esc(b.t)} <span class="badge ${b.dueInfo.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(b.dueInfo.badge)}</span></div>
+                <div class="mut">${esc(b.dueInfo.shortMsg)} · estimado <b>${esc(R(Math.abs(b.v)))}</b></div>
+              </div>
+              <div class="pend-btns">
+                <button class="bsm ${b.dueInfo.btnClass}" data-quick-rec="${esc(b.id)}" data-due="${esc(T0)}">Paguei</button>
+                <button class="bsm" data-confirm-rec="${esc(b.id)}" data-due="${esc(T0)}">Valor real</button>
+              </div>
+            </div>`).join("")}
+        </div>`;
+    }
+
+    /** Revisão rápida de compras vindas do Apple Pay que caíram em "Outros" */
+    function applePayReviewHtml(onlyCards) {
+      const cardHits = cartoes.items
+        .filter(x => isApplePay(x) && x.c === "Outros")
+        .map(x => ({ kind: "card", item: x, d: x.d, t: x.t, v: x.v }));
+      const txHits = onlyCards ? [] : tx
+        .filter(x => isApplePay(x) && x.c === "Outros")
+        .map(x => ({ kind: "tx", item: x, d: x.d, t: x.t, v: Math.abs(x.v) }));
+      const list = cardHits.concat(txHits).sort((a, b) => b.d.localeCompare(a.d));
+      if (!list.length) return "";
+      return `
+        <div class="card" style="border-left:4px solid var(--ac)">
+          <div class="row">
+            <b><span class="badge b-ap" style="margin-left:0;margin-right:6px">Apple Pay</span>Categorizar (${list.length})</b>
+            <span class="mut">caíram em Outros</span>
+          </div>
+          <div class="mut" style="margin:2px 0 4px">Toque para escolher o emoji e criar a regra automática:</div>
+          ${list.slice(0, 6).map(x => `
+            <div class="li" ${x.kind === "card" ? `data-edit-citem="${esc(x.item.id)}"` : `data-edit-tx="${esc(x.item.id)}"`}>
+              ${ib("Outros")}
+              <div class="m">
+                <div>${esc(x.t)} <span class="badge b-ap">Apple Pay</span></div>
+                <div class="mut">${esc(dmy(x.d))}${x.kind === "card" ? ` · ${cardDot(x.item.card)}${esc(x.item.card)}` : " · Débito"}</div>
+              </div>
+              <b class="neg">${esc(R(-x.v))}</b>
+            </div>`).join("")}
+        </div>`;
     }
 
     function getPendingBills() {
@@ -2557,7 +2845,7 @@
         <div class="li${pend ? " sched" : ""}" data-edit-tx="${esc(t.id)}">
           ${ib(t.c)}
           <div class="m">
-            <div>${esc(t.t)}${badge}</div>
+            <div>${esc(t.t)}${isApplePay(t) ? ' <span class="badge b-ap">Apple Pay</span>' : ""}${badge}</div>
             <div class="mut">${esc(t.d.slice(8))}/${esc(t.d.slice(5, 7))} · ${esc(cn(t.c))}${showBal ? ` · saldo <span class="${BAL[t.id] < 0 ? "neg" : ""}">${esc(R(BAL[t.id]))}</span>` : ""}</div>
           </div>
           <div class="rv">
@@ -2573,7 +2861,7 @@
         <div class="li" data-edit-citem="${esc(x.id)}">
           ${ib(x.c)}
           <div class="m">
-            <div>${esc(x.t)}${parBadge}</div>
+            <div>${esc(x.t)}${isApplePay(x) ? ' <span class="badge b-ap">Apple Pay</span>' : ""}${parBadge}</div>
             <div class="mut">${esc(dmy(x.d))} · ${esc(cn(x.c))}${showCard ? ` · ${cardDot(x.card)}${esc(x.card)}` : ""}</div>
           </div>
           <b class="${x.v > 0 ? "neg" : "pos"}">${esc(R(-x.v))}</b>
@@ -2611,7 +2899,7 @@
           ${dragHandle}
           <span class="dy">${esc(e.d.slice(8))}</span>
           <div class="m">
-            <div>${esc(e.t)}${tag}</div>
+            <div>${esc(e.t)}${isApplePay(e) ? ' <span class="badge b-ap">Apple Pay</span>' : ""}${tag}</div>
             <div class="mut">${esc(cn(e.c))}</div>
           </div>
           <div class="rv">
@@ -2725,6 +3013,7 @@
         const dt = new Date(q).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", timeZone: "UTC" });
         const lbl = C.a0 ? (q > C.a0 ? "saldo previsto" : "saldo realizado") : "valor";
         rd.innerHTML = `<b>${esc(dt)}</b> · ${lbl} <b class="${v < 0 ? "neg" : "pos"}">${esc(R(v))}</b>`;
+        if (privOn) markMoney(rd);
       }
     }
 
@@ -2737,9 +3026,10 @@
         ? tx.slice().sort((a, b) => b.d.localeCompare(a.d) || (TXI[b.id] ?? 0) - (TXI[a.id] ?? 0))
         : inM();
       const L = base.filter(t => {
-        if (NEUT.includes(t.c)) return false;
+        if (t.c === "Saldo inicial") return false;
         if (ltype === "in" && !(t.v > 0)) return false;
         if (ltype === "out" && !(t.v < 0)) return false;
+        if (ltype === "pend" && isRealized(t)) return false;
         if (q && !norm(t.t).includes(q) && !norm(cn(t.c)).includes(q)) return false;
         return true;
       });
@@ -3139,15 +3429,27 @@
              </div>`
           : "";
 
+        const dueInfo = (canPay && dueStr) ? businessDueInfo(dueStr) : { level: "ok" };
+        const dueUrgencyBadge = dueInfo.level !== "ok"
+          ? ` <span class="badge ${dueInfo.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(dueInfo.badge)}</span>`
+          : "";
+        const cardDueClass = dueInfo.level === "soon" ? " due-soon-card" : (dueInfo.level !== "ok" ? " due-urgent-card" : "");
+        const payBtnClass = dueInfo.level !== "ok" ? dueInfo.btnClass : "primary";
+        const payBtnText = dueInfo.level !== "ok" ? dueInfo.btnLabel : "Registrar pagamento";
+        const dueWeekendNote = (dueInfo.level !== "ok" && dueInfo.weekendDay)
+          ? `<div class="mut" style="margin-top:5px;color:var(--warn)"><b>⏰ ${esc(dueInfo.shortMsg)}</b></div>`
+          : "";
+
         return `
-          <div class="card">
+          <div class="card${cardDueClass}">
             <div class="row" data-action="inv-open" data-id="${esc(invc.id)}" style="cursor:pointer">
               <div>
-                <div>${cardDot(invc.card)}<b>${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b>${isCurrentBadge}${payBadge}</div>
+                <div>${cardDot(invc.card)}<b>${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b>${isCurrentBadge}${payBadge}${dueUrgencyBadge}</div>
                 <div class="mut">${invc.est ? "fecha ~" : "fecha "}${esc(dmy(invc.close))}${dueStr ? ` · vence ${esc(dmy(dueStr))}` : ""} · ${its.length} lanç.${par ? ` · parc. ${esc(R(par))}` : ""}</div>
               </div>
               <div style="text-align:right"><b style="font-size:18px">${esc(R(cur))}</b><div class="mut">${invc.open ? (hasReal ? "real " : "lançado ") : ""}${expanded ? "▲" : "▼"}</div></div>
             </div>
+            ${dueWeekendNote}
             ${invc.note ? `<div class="mut" style="margin-top:6px">${esc(invc.note)}</div>` : ""}
             ${openInfo}
             ${parHintHtml}
@@ -3157,7 +3459,7 @@
             <div class="row" style="margin-top:8px;justify-content:flex-start;gap:8px;flex-wrap:wrap">
               ${invc.open ? `<button class="bsm" data-real-inv="${esc(invc.id)}">Valor real</button>` : ""}
               <button class="bsm" data-edit-inv-meta="${esc(invc.id)}">Editar datas</button>
-              ${canPay ? `<button class="bsm primary" data-pay-inv="${esc(invc.id)}">Registrar pagamento</button>` : ""}
+              ${canPay ? `<button class="bsm ${payBtnClass}" data-pay-inv="${esc(invc.id)}">${esc(payBtnText)}</button>` : ""}
             </div>
           </div>`;
       };
@@ -3183,6 +3485,7 @@
           ${cardsAvail.map(c => bankBtn(c, cardFilter === c, `data-action="cards-card" data-val="${esc(c)}"`)).join("")}
         </div>
         ${heroHtml}
+        ${applePayReviewHtml(true)}
         <div class="search-box">
           <span class="search-ic">🔍</span>
           <input id="cardSearch" type="search" placeholder="Buscar compra, loja ou categoria nos cartões..." value="${esc(cardSearch)}" autocomplete="off">
@@ -3227,7 +3530,7 @@
               <div class="li" data-edit-citem="${esc(x.id)}">
                 ${ib(x.c)}
                 <div class="m">
-                  <div>${esc(x.t)}${parBadge}</div>
+                  <div>${esc(x.t)}${isApplePay(x) ? ' <span class="badge b-ap">Apple Pay</span>' : ""}${parBadge}</div>
                   <div class="mut">${esc(dmy(x.d))} · ${esc(cn(x.c))} · ${cardDot(x.card)}${esc(x.card)}${invc ? ` · ${esc(invDisplayMonth(invc, true))}` : ""}</div>
                 </div>
                 <b class="${x.v > 0 ? "neg" : "pos"}">${esc(R(-x.v))}</b>
@@ -3379,7 +3682,7 @@
                ${pendings.map(p => `
                  <div class="pend-row">
                    <div class="m" style="min-width:0">
-                     <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.t)}</div>
+                     <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.t)}${(() => { const bi = businessDueInfo(p.dueDate); return bi.level !== "ok" ? ` <span class="badge ${bi.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(bi.badge)}</span>` : ""; })()}</div>
                      <div class="mut">dia ${p.day}${p.month !== T0.slice(0, 7) ? " de " + esc(mname(p.month)) : ""} · estimado ${esc(R(p.v))}</div>
                    </div>
                    <div class="pend-btns">
@@ -3471,7 +3774,9 @@
             <div class="big">${esc(R(tot))}</div>
             <div class="mut">Previsto no fim do mês: ${esc(R(P.end(P.ms[0])))} · fim de ${esc(new Date(P.ms[1] + "-15").toLocaleDateString("pt-BR", { month: "long" }))}: ${esc(R(P.end(P.ms[1])))}</div>
           </div>
+          ${upcomingDueCardHtml()}
           ${pendHtml}
+          ${applePayReviewHtml(false)}
           ${goalsAlert()}
           ${homeCardsHtml}
           <div class="card flow-card">
@@ -3517,6 +3822,7 @@
             <button class="${ltype === "all" ? "on" : ""}" data-action="list-type" data-val="all">Todos</button>
             <button class="${ltype === "in" ? "on" : ""}" data-action="list-type" data-val="in">Entradas</button>
             <button class="${ltype === "out" ? "on" : ""}" data-action="list-type" data-val="out">Saídas</button>
+            <button class="${ltype === "pend" ? "on" : ""}" data-action="list-type" data-val="pend">Pendentes</button>
           </div>
           <div id="listResults">${renderListContent()}</div>`;
       } else if (tab === "cats") {
@@ -6781,9 +7087,16 @@
         e.stopPropagation();
         const item = tx.find(t => t.id === confirmTxBtn.dataset.confirmTx);
         if (item) {
+          const prevPend = item.pend;
+          const prevDate = item.d;
           item.pend = false;
           if (item.d > T0) item.d = T0;
-          save(); draw(); showToast(`${item.t} confirmado ✓`);
+          save(); draw();
+          showToast(`${item.t} confirmado ✓`, () => {
+            item.pend = prevPend;
+            item.d = prevDate;
+            save(); draw(); showToast("Confirmação desfeita");
+          });
         }
         return;
       }
@@ -6877,8 +7190,13 @@
         const r = rec.find(x => x.id === quickRec.dataset.quickRec);
         if (r) {
           const d = quickRec.dataset.due;
-          tx.push({ id: "n" + Date.now(), d, t: r.t, v: r.v, c: r.c, pend: false, ord: nextOrdForDate(d) });
-          save(); draw(); showToast(`${r.t} confirmada`);
+          const newId = "n" + Date.now();
+          tx.push({ id: newId, d, t: r.t, v: r.v, c: r.c, pend: false, ord: nextOrdForDate(d) });
+          save(); draw();
+          showToast(`${r.t} confirmada ✓`, () => {
+            tx = tx.filter(x => x.id !== newId);
+            save(); draw(); showToast("Confirmação desfeita");
+          });
         }
         return;
       }
@@ -6891,8 +7209,13 @@
         const r = rec.find(x => x.id === skipRec.dataset.skipRec);
         if (r) {
           const mon = skipRec.dataset.month || T0.slice(0, 7);
-          r.sk = (r.sk || []).concat(mon);
-          save(); draw(); showToast(`${r.t}: pulada em ${mname(mon)}`);
+          const prevSk = (r.sk || []).slice();
+          r.sk = prevSk.concat(mon);
+          save(); draw();
+          showToast(`${r.t}: pulada em ${mname(mon)}`, () => {
+            r.sk = prevSk;
+            save(); draw(); showToast("Pulo desfeito");
+          });
         }
         return;
       }
@@ -6970,7 +7293,12 @@
       if (payInv) {
         e.stopPropagation();
         const invc = cartoes.invoices.find(i => i.id === payInv.dataset.payInv);
-        if (invc) sheet({ d: dueOf(invc) || T0, v: -invPayable(invc), t: `Cartão ${invc.card}`, c: "Cartão", pend: (dueOf(invc) || T0) > T0 }, false);
+        if (invc) {
+          const due = dueOf(invc) || T0;
+          const bi = businessDueInfo(due);
+          const defDate = (bi.level === "today" || bi.level === "overdue") ? T0 : (bi.effectiveDue || due);
+          sheet({ d: defDate, v: -invPayable(invc), t: `Cartão ${invc.card}`, c: "Cartão", pend: defDate > T0 }, false);
+        }
         return;
       }
 
@@ -7103,7 +7431,7 @@
           prevInit = false;
           draw();
         }
-        if (isGsConnected() && Date.now() - gsLastPull > 30000) gsPull(true);
+        if (isGsConnected() && Date.now() - gsLastPull > 5000) gsPull(true);
       };
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkNewDay(); });
       window.addEventListener("focus", checkNewDay);
@@ -7125,6 +7453,119 @@
 
       const fabEl = document.getElementById("fab");
       if (fabEl) fabEl.addEventListener("click", () => newEntryModal());
+
+      // Gestos mobile: Pull-to-refresh, menu lateral pela borda direita e troca de mês só no bloco do mês
+      (() => {
+        const ptrEl = document.getElementById("ptrPill");
+        let touchCtx = null;
+
+        document.addEventListener("touchstart", (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          if (document.querySelector(".ov") || dragState) return;
+          const t = e.touches[0];
+          const target = e.target;
+          if (target && target.closest && target.closest("input, textarea, select, [data-drag-tx], [data-drag-est], [data-drag-inv]")) return;
+
+          const navOpen = document.body.classList.contains("nav-open");
+          const onMonthBlock = !!(target && target.closest && target.closest(".topbar .mon"));
+          const onCardHero = !!(tab === "cards" && target && target.closest && target.closest(".card.hero"));
+          const onHorizontalScroll = !!(target && target.closest && target.closest(".m-strip, .hs"));
+          const fromRightEdge = !navOpen && t.clientX >= (window.innerWidth - 36);
+          const atTop = !navOpen && (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
+
+          touchCtx = {
+            x0: t.clientX,
+            y0: t.clientY,
+            navOpen,
+            onMonthBlock,
+            onCardHero,
+            onHorizontalScroll,
+            fromRightEdge,
+            atTop,
+            ptrReady: false,
+            ptrActive: false
+          };
+        }, { passive: true });
+
+        document.addEventListener("touchmove", (e) => {
+          if (!touchCtx || !e.touches || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const dx = t.clientX - touchCtx.x0;
+          const dy = t.clientY - touchCtx.y0;
+
+          if (touchCtx.atTop && !touchCtx.onHorizontalScroll && dy > 14 && dy > Math.abs(dx) * 1.4 && (window.scrollY || 0) <= 2) {
+            touchCtx.ptrActive = true;
+            const pull = Math.min(82, dy * 0.55);
+            const ready = dy >= 76;
+            touchCtx.ptrReady = ready;
+            if (ptrEl) {
+              ptrEl.classList.add("show");
+              ptrEl.classList.toggle("ready", ready);
+              ptrEl.style.transform = `translate(-50%, ${Math.round(pull - 58)}px)`;
+              ptrEl.textContent = ready ? "↻ Solte para sincronizar" : "↓ Puxe para atualizar";
+            }
+          } else if (touchCtx.ptrActive && ptrEl) {
+            ptrEl.classList.remove("show", "ready");
+            ptrEl.style.transform = "";
+            touchCtx.ptrActive = false;
+            touchCtx.ptrReady = false;
+          }
+        }, { passive: true });
+
+        document.addEventListener("touchend", async (e) => {
+          if (!touchCtx) return;
+          const ctx = touchCtx;
+          touchCtx = null;
+
+          // 1. Pull-to-refresh
+          if (ctx.ptrActive && ptrEl) {
+            if (ctx.ptrReady) {
+              ptrEl.textContent = "↻ Sincronizando...";
+              ptrEl.style.transform = "translate(-50%, 8px)";
+              if (isGsConnected()) {
+                await gsPull(false);
+              } else {
+                T0 = localToday();
+                draw();
+                showToast("Atualizado ✓");
+              }
+            }
+            ptrEl.classList.remove("show", "ready");
+            ptrEl.style.transform = "";
+            return;
+          }
+
+          const ct0 = e.changedTouches && e.changedTouches[0];
+          if (!ct0) return;
+          const dx = ct0.clientX - ctx.x0;
+          const dy = ct0.clientY - ctx.y0;
+          const horiz = Math.abs(dx) > Math.abs(dy) * 1.35;
+          if (!horiz) return;
+
+          // 2. Fechar menu lateral arrastando para a direita
+          if (ctx.navOpen && dx >= 55) {
+            closeNav();
+            return;
+          }
+
+          // 3. Trocar de mês APENAS quando arrastar no bloco dos meses (ou no card mensal de Cartões)
+          if (ctx.onMonthBlock && Math.abs(dx) >= 42) {
+            shiftMonth(dx < 0 ? 1 : -1);
+            return;
+          }
+          if (ctx.onCardHero && Math.abs(dx) >= 48) {
+            const baseM = cardMonth === "atual" ? T0.slice(0, 7) : cardMonth;
+            cardMonth = addMonthStr(baseM, dx < 0 ? 1 : -1);
+            draw();
+            return;
+          }
+
+          // 4. Abrir menu lateral arrastando da borda direita para a esquerda
+          if (ctx.fromRightEdge && !ctx.onHorizontalScroll && dx <= -48) {
+            document.body.classList.add("nav-open");
+          }
+        }, { passive: true });
+      })();
 
       draw();
       if (isGsConnected()) gsPull(true);
