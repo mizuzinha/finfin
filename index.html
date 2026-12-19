@@ -2621,8 +2621,12 @@
       const cm = T0.slice(0, 7);
       const invs = detail ? cartoes.invoices.filter(i => invPayMonth(i) === mon && mon <= cm) : [];
       const cardsWithDetail = new Set(invs.filter(i => cartoes.items.some(x => x.inv === i.id)).map(i => i.card));
+      const linkedPayIds = detail
+        ? new Set(cartoes.invoices.filter(i => i.payTxId && i.payTxId !== "__none__" && cartoes.items.some(x => x.inv === i.id)).map(i => i.payTxId))
+        : new Set();
       tx.filter(x => x.d.slice(0, 7) === mon && isRealized(x) && x.v < 0 && !NEUT.includes(x.c)).forEach(x => {
         if (detail && x.c === "Cartão" && norm(x.t).includes("duplicado")) return;
+        if (detail && linkedPayIds.has(x.id)) return;
         const lc = lumpCard(x);
         if (detail && lc && cardsWithDetail.has(lc)) return;
         add(x.c, -x.v);
@@ -2662,11 +2666,11 @@
         const pays = tx.filter(x => x.v < 0 && lumpCard(x) === card);
         const usedTx = new Set();
 
-        // 1ª passada: vínculos manuais explícitos (invc.payTxId)
+        // 1ª passada: vínculos manuais explícitos (aceita qualquer saída do extrato escolhida pela usuária)
         invs.forEach(invc => {
           if (invc.payTxId === "__none__") { map[invc.id] = null; return; }
           if (invc.payTxId) {
-            const found = pays.find(x => x.id === invc.payTxId);
+            const found = tx.find(x => x.id === invc.payTxId && x.v < 0);
             if (found) { map[invc.id] = found; usedTx.add(found.id); }
           }
         });
@@ -3640,7 +3644,7 @@
           : "";
         const cardDueClass = dueInfo.level === "soon" ? " due-soon-card" : (dueInfo.level !== "ok" ? " due-urgent-card" : "");
         const payBtnClass = dueInfo.level !== "ok" ? dueInfo.btnClass : "primary";
-        const payBtnText = dueInfo.level !== "ok" ? dueInfo.btnLabel : "Registrar pagamento";
+        const payBtnText = dueInfo.level !== "ok" ? dueInfo.btnLabel : "Vincular / Pagar";
         const dueWeekendNote = (dueInfo.level !== "ok" && dueInfo.weekendDay)
           ? `<div class="mut" style="margin-top:5px;color:var(--warn)"><b>⏰ ${esc(dueInfo.shortMsg)}</b></div>`
           : "";
@@ -5671,6 +5675,158 @@
       };
     }
 
+    /** Modal inteligente de pagamento da fatura: busca primeiro no extrato para vincular sem duplicar */
+    function payInvoiceModal(invc) {
+      if (!invc) return;
+      buildInvoicePaymentMap();
+      const due = dueOf(invc) || T0;
+      const dueMs = Date.parse(due);
+      const val = invPayable(invc);
+      const cardNorm = norm(invc.card);
+      const usedByOther = {};
+      cartoes.invoices.forEach(other => {
+        if (other.id === invc.id) return;
+        const pt = invPayment(other);
+        if (pt) usedByOther[pt.id] = `${other.card} · ${invDisplayMonth(other, true)}`;
+      });
+
+      let queryStr = "";
+      let showAllWindow = false;
+
+      const scoreTx = (x) => {
+        const diffDays = (Date.parse(x.d) - dueMs) / 864e5;
+        const paidV = round2(-x.v);
+        const diffVal = Math.abs(paidV - val);
+        const exactVal = val > 0 && diffVal < 0.05;
+        const closeVal = val > 0 && diffVal <= Math.max(30, val * 0.15);
+        const sameCard = lumpCard(x) === invc.card || norm(x.t).includes(cardNorm);
+        const isCardCat = x.c === "Cartão";
+        const inWindow = diffDays >= -35 && diffDays <= 20;
+        const inWideWindow = diffDays >= -60 && diffDays <= 35;
+        let score = 0;
+        if (exactVal) score += 100;
+        else if (closeVal) score += 35;
+        if (sameCard) score += 60;
+        else if (isCardCat) score += 20;
+        if (usedByOther[x.id]) score -= 50;
+        score -= Math.min(30, Math.abs(diffDays) * 0.5);
+        return { x, paidV, diffVal, diffDays, exactVal, closeVal, sameCard, isCardCat, inWindow, inWideWindow, score, otherLbl: usedByOther[x.id] || "" };
+      };
+
+      const renderList = () => {
+        const qn = norm(queryStr);
+        const qNum = parseMoney(queryStr);
+        const allOut = tx.filter(x => x.v < 0).map(scoreTx);
+        let hits = [];
+        if (qn) {
+          hits = allOut.filter(h =>
+            norm(h.x.t).includes(qn) ||
+            dmy(h.x.d).includes(qn) ||
+            (Number.isFinite(qNum) && Math.abs(h.paidV - Math.abs(qNum)) < 1)
+          ).sort((a, b) => b.score - a.score || b.x.d.localeCompare(a.x.d));
+        } else {
+          const base = allOut.filter(h => showAllWindow ? h.inWideWindow : h.inWindow);
+          hits = base
+            .filter(h => showAllWindow || h.exactVal || h.sameCard || h.isCardCat || h.closeVal)
+            .sort((a, b) => b.score - a.score || Math.abs(a.diffDays) - Math.abs(b.diffDays));
+          if (!hits.length && !showAllWindow) {
+            hits = base.sort((a, b) => Math.abs(a.diffVal) - Math.abs(b.diffVal)).slice(0, 8);
+          }
+        }
+
+        if (!hits.length) {
+          return `<div class="mut" style="padding:8px 2px">Nenhum lançamento parecido encontrado no extrato entre 35 dias antes e 20 dias depois do vencimento. Você pode digitar acima para buscar em todo o extrato ou criar um novo lançamento abaixo.</div>`;
+        }
+
+        return hits.slice(0, 15).map(h => {
+          const badges = [];
+          if (h.exactVal) badges.push('<span class="badge b-real">Valor exato ✓</span>');
+          else if (h.sameCard) badges.push(`<span class="badge b-card">${esc(invc.card)}</span>`);
+          if (h.otherLbl) badges.push(`<span class="badge b-pause">Já usado em ${esc(h.otherLbl)}</span>`);
+          const diffTxt = h.exactVal
+            ? '<span class="pos">bate 100%</span>'
+            : (h.paidV > val ? `${esc(R(round2(h.paidV - val)))} a mais` : `${esc(R(round2(val - h.paidV)))} a menos`);
+          return `
+            <div class="aud-row">
+              <div class="am">
+                <div>${esc(h.x.t)} ${badges.join(" ")}</div>
+                <div class="mut">${esc(dmy(h.x.d))}/${esc(h.x.d.slice(2, 4))} · <b>${esc(R(h.paidV))}</b> · ${diffTxt}</div>
+              </div>
+              <div class="aud-acts">
+                <button type="button" class="bsm ${h.exactVal && !h.otherLbl ? "primary" : ""}" data-link-tx="${esc(h.x.id)}">Vincular</button>
+              </div>
+            </div>`;
+        }).join("");
+      };
+
+      const o = ov(`
+        <b style="font-size:18px">Pagamento · ${cardDot(invc.card)}${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b>
+        <div class="mut" style="margin:3px 0 8px">Valor da fatura: <b>${esc(R(val))}</b> · fecha ${esc(dmy(invc.close))} · vence ${esc(dmy(due))}</div>
+
+        <div class="aud-sec" style="margin-top:6px">
+          <div class="row" style="margin-bottom:4px">
+            <b>Procurar no extrato (planilha)</b>
+            <button type="button" class="bsm ghost" id="pmWideBtn" style="padding:3px 6px;font-size:12px">Ver todas saídas</button>
+          </div>
+          <div class="mut" style="margin-bottom:6px">Se você já pagou essa fatura, vincule ao lançamento existente para não duplicar na conta:</div>
+          <div class="search-box" style="margin-bottom:6px">
+            <span class="search-ic">🔍</span>
+            <input id="pmSearch" type="search" placeholder="Filtrar por nome, data ou valor..." autocomplete="off">
+          </div>
+          <div id="pmList" style="max-height:240px;overflow-y:auto">${renderList()}</div>
+        </div>
+
+        <button type="button" class="sv" data-a="newTx">+ Ainda não está no extrato (lançar pagamento)</button>
+        <button type="button" class="bp sec" data-a="markOnly" style="margin-top:8px">Marcar como paga sem vincular</button>
+      `);
+
+      const q = (s) => o.querySelector(s);
+      const refreshList = () => { const el = q("#pmList"); if (el) el.innerHTML = renderList(); };
+
+      q("#pmSearch").oninput = (e) => { queryStr = e.target.value; refreshList(); };
+
+      o.onclick = (e) => {
+        if (e.target === o) { o.remove(); return; }
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.id === "pmWideBtn") {
+          showAllWindow = !showAllWindow;
+          b.textContent = showAllWindow ? "Só sugeridos" : "Ver todas saídas";
+          refreshList();
+          return;
+        }
+        if (b.dataset.linkTx) {
+          const chosen = tx.find(x => x.id === b.dataset.linkTx);
+          if (!chosen) return;
+          // Se estava vinculado explicitamente a outra fatura, solta de lá para não duplicar
+          cartoes.invoices.forEach(other => {
+            if (other.id !== invc.id && other.payTxId === chosen.id) delete other.payTxId;
+          });
+          invc.payTxId = chosen.id;
+          delete invc.paidManual;
+          save(true, `Vinculou pgto de ${dmy(chosen.d)} a ${invc.card} · ${invDisplayMonth(invc, true)}`);
+          o.remove();
+          draw();
+          showToast(`Fatura vinculada ao pagamento de ${dmy(chosen.d)} (${R(-chosen.v)}) ✓`);
+          return;
+        }
+        if (b.dataset.a === "newTx") {
+          o.remove();
+          const bi = businessDueInfo(due);
+          const defDate = (bi.level === "today" || bi.level === "overdue") ? T0 : (bi.effectiveDue || due);
+          sheet({ d: defDate, v: -val, t: `Cartão ${invc.card}`, c: "Cartão", pend: defDate > T0 }, false);
+          return;
+        }
+        if (b.dataset.a === "markOnly") {
+          invc.paidManual = true;
+          save(true, `Marcou ${invc.card} · ${invDisplayMonth(invc, true)} como paga`);
+          o.remove();
+          draw();
+          showToast(`${invc.card} · ${invDisplayMonth(invc, true)} marcada como paga ✓`);
+        }
+      };
+    }
+
     function invEditModal(invc) {
       if (!invc) return;
       const curDue = dueOf(invc);
@@ -5680,7 +5836,7 @@
       const curPayTx = invPayment(invc);
       const dueMs = Date.parse(curDue);
       const nearPays = tx
-        .filter(x => x.v < 0 && lumpCard(x) === invc.card && Math.abs((Date.parse(x.d) - dueMs) / 864e5) <= 45)
+        .filter(x => x.v < 0 && (x.id === invc.payTxId || (lumpCard(x) === invc.card && Math.abs((Date.parse(x.d) - dueMs) / 864e5) <= 45)))
         .sort((a, b) => b.d.localeCompare(a.d));
       const curLinkVal = invc.payTxId || "";
       const o = ov(`
@@ -7861,12 +8017,7 @@
       if (payInv) {
         e.stopPropagation();
         const invc = cartoes.invoices.find(i => i.id === payInv.dataset.payInv);
-        if (invc) {
-          const due = dueOf(invc) || T0;
-          const bi = businessDueInfo(due);
-          const defDate = (bi.level === "today" || bi.level === "overdue") ? T0 : (bi.effectiveDue || due);
-          sheet({ d: defDate, v: -invPayable(invc), t: `Cartão ${invc.card}`, c: "Cartão", pend: defDate > T0 }, false);
-        }
+        if (invc) payInvoiceModal(invc);
         return;
       }
 
