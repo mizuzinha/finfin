@@ -1553,15 +1553,18 @@
       { id: "Outros", n: "Outros", e: "📦", c: "#aab0bd" }
     ];
 
+    const FEE_RE = /\b(iof|juros|multa|encargos?|anuidade|rotativo|mora|atraso|aval\s+emerg|tarifa\s+(?:de\s+)?(?:manutencao|cesta|pacote|bancaria|cartao|saque|emissao)|seguro\s+(?:cartao|fatura|prestamista|perda|roubo|protegido|ita)|taxa\s+(?:de\s+)?(?:saque|parcelamento|emissao|juros|mora|operacao))\b/;
+
     const RULES = [
       ["^saldo", "Investimento"],
       ["^(presente )?mamis?\\b", "Mami"],
       ["pc gamer", "Mimos"],
       ["13°|13º|adiantam", "Salário"],
       ["ubatuba|^ida sp|^volta", "Transporte"],
-      ["caixinha|resgate|amortiza|retirada invest|stip|dolares|iof|irrf|cor ir|c6|liberacao|dindin|privilege|invest", "Investimento"],
+      ["\\b(iof|juros|multa|encargos?|anuidade|rotativo|mora|aval\\s+emerg|seguro\\s+(?:cartao|fatura|prestamista|perda|roubo|protegido|ita)|tarifa\\s+(?:de\\s+)?(?:manutencao|cesta|pacote|bancaria|cartao|saque|emissao)|taxa\\s+(?:de\\s+)?(?:saque|parcelamento|emissao|juros|mora|operacao))\\b", "Juros e multas"],
+      ["caixinha|resgate|amortiza|retirada invest|stip|dolares|irrf|cor ir|c6|liberacao|dindin|privilege|invest", "Investimento"],
       ["salario|ferias|restituicao", "Salário"],
-      ["cartao|seguro ita|seguro cartao", "Cartão"],
+      ["cartao", "Cartão"],
       ["aluguel|condominio", "Moradia"],
       ["enel|agua|^tim|vivo|tarifa|mensalidade|^aho|contador", "Contas"],
       ["terapia|fisio|lash|massag|sobrancelha|\\bunhas?\\b|manicure|depila|estetica|cabelo|cortagu|corta gu|salao|\\bspa\\b", "Autocuidado"],
@@ -1946,7 +1949,7 @@
       cartoes = normCartoes(s.cartoes || CARTOES_SEED);
       goals = s.goals && typeof s.goals === "object" ? { limits: clone(s.goals.limits || {}), warn: Number(s.goals.warn) || 80 } : { limits: {}, warn: 80 };
       emg = s.emg && typeof s.emg === "object" ? { invs: Array.isArray(s.emg.invs) ? clone(s.emg.invs) : ["itau"], months: Number(s.emg.months) || 6, base: s.emg.base === "total" ? "total" : "fixas" } : { invs: ["itau"], months: 6, base: "fixas" };
-      const need = new Set([...cartoes.items.map(i => i.c), ...cartoes.subs.map(x => x.c)]);
+      const need = new Set(["Juros e multas", ...cartoes.items.map(i => i.c), ...cartoes.subs.map(x => x.c)]);
       DEFC.forEach(dc => { if (need.has(dc.id) && !cats.some(c => c.id === dc.id)) cats.push(clone(dc)); });
     }
 
@@ -2389,6 +2392,51 @@
         }
       });
       return out.sort((a, b) => a.dueInfo.effectiveDue.localeCompare(b.dueInfo.effectiveDue));
+    }
+
+    /** Card "Folga até o próximo salário" no Início (Safe-to-Spend until payday) */
+    function safeToSpendCardHtml(P, todayBal) {
+      if (mo !== T0.slice(0, 7)) return "";
+      let payIdx = P.ev.findIndex(e => e.d > T0 && e.v > 0 && !e.past && !e.nc && (e.c === "Salário" || e.v >= 500));
+      if (payIdx < 0) payIdx = P.ev.findIndex(e => e.d > T0 && e.v > 0 && !e.past && !e.nc);
+
+      let nextDate, nextLabel, beforeEvs;
+      if (payIdx >= 0) {
+        const payEv = P.ev[payIdx];
+        nextDate = payEv.d;
+        nextLabel = payEv.c === "Salário" ? "o próximo salário" : payEv.t;
+        beforeEvs = P.ev.slice(0, payIdx).filter(e => !e.past && !e.nc);
+      } else {
+        const [y, m] = mo.split("-").map(Number);
+        const lastD = new Date(y, m, 0).getDate();
+        nextDate = `${mo}-${String(lastD).padStart(2, "0")}`;
+        nextLabel = "o fim do mês";
+        beforeEvs = P.ev.filter(e => !e.past && !e.nc && e.d <= nextDate);
+      }
+
+      const outBefore = round2(-sum(beforeEvs.filter(e => e.v < 0), e => e.v));
+      const inBefore = round2(sum(beforeEvs.filter(e => e.v > 0), e => e.v));
+      const safeTotal = round2(todayBal + inBefore - outBefore);
+      const daysLeft = Math.max(1, Math.round((Date.parse(nextDate) - Date.parse(T0)) / 864e5));
+      const perDay = round2(safeTotal / daysLeft);
+
+      const parts = [`Saldo hoje ${R(todayBal)}`];
+      if (outBefore > 0) parts.push(`− ${R(outBefore)} em contas/faturas até lá`);
+      else parts.push("sem contas pendentes até lá");
+      if (inBefore > 0) parts.push(`+ ${R(inBefore)} previstos`);
+
+      return `
+        <div class="card" style="padding:13px 16px;border-left:4px solid ${safeTotal < 0 ? "var(--neg)" : "var(--pos)"}">
+          <div class="row">
+            <b>Folga até ${esc(nextLabel)}</b>
+            <span class="mut">${daysLeft} dia${daysLeft === 1 ? "" : "s"} (${esc(dmy(nextDate))})</span>
+          </div>
+          <div class="row" style="margin-top:4px">
+            <b class="${safeTotal < 0 ? "neg" : "pos"}" style="font-size:23px;letter-spacing:-.4px">${esc(R(safeTotal))}</b>
+            <span class="badge ${safeTotal < 0 ? "b-fora" : "b-real"}">${safeTotal >= 0 ? `≈ ${esc(R(perDay))}/dia` : "saldo apertado"}</span>
+          </div>
+          <div class="mut" style="margin-top:4px">${esc(parts.join(" "))}</div>
+        </div>`;
     }
 
     /** Card unificado de lembrete no Início para faturas (ex.: Nubank dia 12) e contas fixas (ex.: Tim) próximas do vencimento */
@@ -3820,7 +3868,7 @@
 
         const isCurrentBadge = invc.open
           ? (currentOpenIds.has(invc.id) ? ' <span class="badge b-sched">Fatura atual</span>' : ' <span class="badge b-sched">Aberta · futura</span>')
-          : ' <span class="badge b-pause">Fechada</span>';
+          : (invc.locked ? ' <span class="badge b-real">🔒 Conferida</span>' : ' <span class="badge b-pause">Fechada</span>');
 
         const mispOkSet = new Set(getAuditOk().misp);
         const reconciledOk = hasReal && Math.abs(invc.realVal - itemsSum) < 0.01;
@@ -3897,6 +3945,7 @@
             <div class="row" style="margin-top:8px;justify-content:flex-start;gap:8px;flex-wrap:wrap">
               ${invc.open ? `<button class="bsm" data-real-inv="${esc(invc.id)}">Valor real</button>` : ""}
               <button class="bsm" data-edit-inv-meta="${esc(invc.id)}">Editar datas</button>
+              ${!invc.open ? `<button class="bsm" data-lock-inv="${esc(invc.id)}" title="${invc.locked ? "Destravar fatura para editar ou reimportar" : "Travar fatura conferida para proteger contra reimportação acidental"}">${invc.locked ? "🔓 Destravar" : "🔒 Travar"}</button>` : ""}
               ${canPay ? `<button class="bsm" data-mark-paid-inv="${esc(invc.id)}" title="Marca como paga sem lançar no extrato">Já paguei ✓</button><button class="bsm ${payBtnClass}" data-pay-inv="${esc(invc.id)}">${esc(payBtnText)}</button>` : ""}
             </div>
           </div>`;
@@ -4268,6 +4317,7 @@
             <div class="big">${esc(R(tot))}</div>
             <div class="mut">Previsto no fim do mês: ${esc(R(P.end(P.ms[0])))} · fim de ${esc(new Date(P.ms[1] + "-15").toLocaleDateString("pt-BR", { month: "long" }))}: ${esc(R(P.end(P.ms[1])))}</div>
           </div>
+          ${safeToSpendCardHtml(P, tot)}
           ${upcomingDueCardHtml()}
           ${pendHtml}
           ${applePayReviewHtml(false)}
@@ -6080,8 +6130,9 @@
           <button type="button" data-st="0" class="${!isOpen ? "on" : ""}">Fechada</button>
         </div>
         <label class="chk" style="margin-top:8px"><input type="checkbox" id="iePaid"${invc.paidManual ? " checked" : ""}><span>Fatura já paga (não cobrar no Início nem duplicar no extrato)</span></label>
+        <label class="chk" style="margin-top:4px"><input type="checkbox" id="ieLocked"${invc.locked ? " checked" : ""}><span>🔒 Travar fatura conferida (protege contra reimportação acidental)</span></label>
         <button class="sv" data-a="ok">Salvar alterações</button>
-        ${itemCnt ? `<button type="button" class="dl" data-a="clearItems">Limpar os ${itemCnt} lançamentos desta fatura (para reimportar)</button>` : ""}
+        ${itemCnt ? `<button type="button" class="dl" data-a="clearItems">${invc.locked ? "🔒 Destrave acima para poder limpar os lançamentos" : `Limpar os ${itemCnt} lançamentos desta fatura (para reimportar)`}</button>` : ""}
       `);
       o.onclick = (e) => {
         if (e.target === o) { o.remove(); return; }
@@ -6093,6 +6144,11 @@
           return;
         }
         if (b.dataset.a === "clearItems") {
+          const ieL = o.querySelector("#ieLocked");
+          if (invc.locked || (ieL && ieL.checked)) {
+            showToast("Fatura travada 🔒 — desmarque o cadeado e salve antes de limpar");
+            return;
+          }
           if (!clearArmed) {
             clearArmed = true;
             b.classList.add("arm");
@@ -6116,6 +6172,8 @@
           invc.est = false;
           const iePaid = o.querySelector("#iePaid");
           if (iePaid) { if (iePaid.checked) invc.paidManual = true; else delete invc.paidManual; }
+          const ieLocked = o.querySelector("#ieLocked");
+          if (ieLocked) { if (ieLocked.checked && !isOpen) invc.locked = true; else delete invc.locked; }
           const iePayTx = o.querySelector("#iePayTx");
           if (iePayTx) { if (iePayTx.value) invc.payTxId = iePayTx.value; else delete invc.payTxId; }
           if (!isOpen) {
@@ -6820,6 +6878,71 @@
       r1.readAsText(file, "UTF-8");
     }
 
+    /** Assinatura determinística por linha de fatura (permite reimportar sem perder categorias nem duplicar) */
+    function cardItemSig(card, d, t, v, par) {
+      const cleanT = norm(t || "").replace(/\s+/g, " ").trim();
+      const cents = Math.round(round2(v) * 100);
+      return `${card}|${d}|${cleanT}|${cents}|${String(par || "").trim()}`;
+    }
+
+    /** Memória de categorias já corrigidas pela usuária (prioriza itens da fatura alvo, depois histórico do mesmo estabelecimento) */
+    function buildCardCategoryMemory(targetInvId) {
+      const exactMap = {};   // sig + "#occ" -> { c, expr }
+      const occCount = {};
+      const invDescMap = {}; // norm(t) -> c (da própria fatura)
+      const histCounts = {}; // norm(t) -> { cat: count }
+
+      const descKey = (t) => norm(t || "").replace(/\s*\(.*?\)\s*/g, "").replace(/\s+/g, " ").trim();
+
+      // 1. Itens da fatura sendo substituída (máxima prioridade!)
+      if (targetInvId) {
+        cartoes.items.filter(x => x.inv === targetInvId).forEach(x => {
+          const base = cardItemSig(x.card, x.d, x.t, x.v, x.par);
+          occCount[base] = (occCount[base] || 0) + 1;
+          const fullKey = `${base}#${occCount[base]}`;
+          exactMap[fullKey] = { c: x.c, expr: x.expr || "" };
+          const dk = descKey(x.t);
+          if (dk && x.c && x.c !== "Outros") invDescMap[dk] = x.c;
+        });
+      }
+
+      // 2. Histórico geral de todos os cartões para o mesmo estabelecimento
+      cartoes.items.forEach(x => {
+        if (!x.c || x.c === "Outros") return;
+        const dk = descKey(x.t);
+        if (!dk) return;
+        histCounts[dk] = histCounts[dk] || {};
+        histCounts[dk][x.c] = (histCounts[dk][x.c] || 0) + 1;
+      });
+      const histDescMap = {};
+      Object.entries(histCounts).forEach(([dk, map]) => {
+        const best = Object.entries(map).sort((a, b) => b[1] - a[1])[0];
+        if (best) histDescMap[dk] = best[0];
+      });
+
+      const seenRowOcc = {};
+      return (card, row) => {
+        const base = cardItemSig(card, row.d, row.t, row.v, row.par);
+        seenRowOcc[base] = (seenRowOcc[base] || 0) + 1;
+        const fullKey = `${base}#${seenRowOcc[base]}`;
+        const defaultCat = guess(row.t);
+
+        if (exactMap[fullKey]) {
+          const prev = exactMap[fullKey];
+          const validCat = cats.some(ct2 => ct2.id === prev.c) ? prev.c : defaultCat;
+          return { c: validCat, expr: prev.expr, preserved: validCat !== defaultCat || validCat !== "Outros" };
+        }
+        const dk = descKey(row.t);
+        if (dk && invDescMap[dk] && cats.some(ct2 => ct2.id === invDescMap[dk])) {
+          return { c: invDescMap[dk], expr: "", preserved: true };
+        }
+        if (defaultCat === "Outros" && dk && histDescMap[dk] && cats.some(ct2 => ct2.id === histDescMap[dk])) {
+          return { c: histDescMap[dk], expr: "", preserved: true };
+        }
+        return { c: defaultCat, expr: "", preserved: false };
+      };
+    }
+
     function cardCsvModal() {
       const defCard = ["Santander", "Itaú", "Nubank"].includes(cardFilter)
         ? cardFilter
@@ -6919,24 +7042,46 @@
         return null;
       };
 
+      const getBatchTargetInvObj = (batch) => {
+        const mainClose = getBatchMainClose(batch);
+        const mainYm = mainClose.slice(0, 7);
+        return (batch.targetInvId && !batch.targetInvId.startsWith("__new__"))
+          ? cartoes.invoices.find(i => i.id === batch.targetInvId)
+          : cartoes.invoices.find(i => i.card === batch.card && i.close.slice(0, 7) === mainYm);
+      };
+
       const refreshBatchChecks = (batch, autoDetectRoute) => {
         if (autoDetectRoute) {
           batch.routeByDate = false;
         }
         const mainClose = getBatchMainClose(batch);
+        const targetInvObj = getBatchTargetInvObj(batch);
+        batch.isLockedTarget = !!(targetInvObj && targetInvObj.locked);
+        if (batch.isLockedTarget) batch.replaceInv = false;
+
+        const lookupCat = buildCardCategoryMemory(targetInvObj ? targetInvObj.id : null);
         const usedExIds = new Set();
+        let preservedCnt = 0;
+
         batch.rows.forEach(r => {
           if (!r.par && r.kind === "purchase") {
             const infPar = inferInstallmentFromHistory(batch.card, r.d, r.t, r.v, mainClose);
             if (infPar) { r.par = infPar.par; r.inferredSid = infPar.sid; }
           }
+          const mem = lookupCat(batch.card, r);
+          r.c = mem.c;
+          r.preservedExpr = mem.expr || "";
+          r.catPreserved = !!(batch.replaceInv && mem.preserved);
+          if (r.catPreserved) preservedCnt++;
+
           r.destClose = computeRowDestClose(batch, r);
           const dInfo = findDuplicateInfo(batch, r, usedExIds);
           r.dup = !!(dInfo && !dInfo.warnOnly);
           r.dupWarn = !!(dInfo && dInfo.warnOnly);
           r.dupLabel = dInfo ? dInfo.label : "";
-          r.checked = !r.dup && r.kind !== "payment";
+          r.checked = !batch.isLockedTarget && !r.dup && r.kind !== "payment";
         });
+        batch.preservedCatCount = preservedCnt;
       };
 
       const invoiceOptionsHtml = (batch) => {
@@ -7015,18 +7160,21 @@
                </label>`
             : "";
 
-          const targetInvObj = cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mainYm);
+          const targetInvObj = getBatchTargetInvObj(b);
+          const isLocked = !!(targetInvObj && targetInvObj.locked);
           const existingItemsCnt = targetInvObj ? cartoes.items.filter(x => x.inv === targetInvObj.id).length : 0;
-          // Se há vários arquivos, o controle principal fica no topo (evita poluir cada card); mostra checkbox individual só se for arquivo único ou quando expandido
-          const showCardReplace = existingItemsCnt > 0 && (batches.length === 1 || b.expanded);
-          const replaceHtml = showCardReplace
-            ? `<label class="chk" style="margin:6px 0 4px;padding:7px 9px;border-radius:10px;background:var(--bg);border:1px solid ${b.replaceInv ? "var(--ac)" : "var(--ln)"}">
-                 <input type="checkbox" data-b-replace="${bIdx}"${b.replaceInv ? " checked" : ""}>
-                 <span><b>Substituir lançamentos existentes</b> (limpa os ${existingItemsCnt} antigos)</span>
-               </label>`
-            : (existingItemsCnt > 0 && b.replaceInv
-              ? `<div class="mut" style="margin:3px 0;color:var(--acd)"><b>↻ Substituirá os ${existingItemsCnt} lançamentos antigos</b></div>`
-              : "");
+          const showCardReplace = !isLocked && existingItemsCnt > 0 && (batches.length === 1 || b.expanded);
+          const presTxt = b.preservedCatCount ? ` · mantém ${b.preservedCatCount} categoria${b.preservedCatCount === 1 ? "" : "s"}` : "";
+          const replaceHtml = isLocked
+            ? `<div class="imp-explain" style="margin:5px 0;border-left:3px solid var(--pos)">🔒 <b>Fatura travada e conferida</b> — protegida contra alterações acidentais. Destrave na fatura se quiser reimportar.</div>`
+            : (showCardReplace
+              ? `<label class="chk" style="margin:6px 0 4px;padding:7px 9px;border-radius:10px;background:var(--bg);border:1px solid ${b.replaceInv ? "var(--ac)" : "var(--ln)"}">
+                   <input type="checkbox" data-b-replace="${bIdx}"${b.replaceInv ? " checked" : ""}>
+                   <span><b>Substituir lançamentos existentes</b> (limpa os ${existingItemsCnt} antigos${esc(presTxt)})</span>
+                 </label>`
+              : (existingItemsCnt > 0 && b.replaceInv
+                ? `<div class="mut" style="margin:3px 0;color:var(--acd)"><b>↻ Substituirá os ${existingItemsCnt} lançamentos antigos${esc(presTxt)}</b></div>`
+                : ""));
 
           // Conferência ao vivo com o total lido do arquivo (PDF ou Excel Itaú)
           let pdfCheckHtml = "";
@@ -7105,19 +7253,17 @@
 
         const anyReplace = batches.some(b => b.replaceInv);
         const replaceableCount = batches.filter(b => {
-          if (b.needsPass) return false;
-          const mYm = getBatchMainClose(b).slice(0, 7);
-          const invO = cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mYm);
-          return invO && cartoes.items.some(x => x.inv === invO.id);
+          if (b.needsPass || b.isLockedTarget) return false;
+          const invO = getBatchTargetInvObj(b);
+          return invO && !invO.locked && cartoes.items.some(x => x.inv === invO.id);
         }).length;
         const allReplaced = replaceableCount > 0 && batches.every(b => {
-          if (b.needsPass) return true;
-          const mYm = getBatchMainClose(b).slice(0, 7);
-          const invO = cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mYm);
-          return !(invO && cartoes.items.some(x => x.inv === invO.id)) || b.replaceInv;
+          if (b.needsPass || b.isLockedTarget) return true;
+          const invO = getBatchTargetInvObj(b);
+          return !(invO && !invO.locked && cartoes.items.some(x => x.inv === invO.id)) || b.replaceInv;
         });
         const bulkReplaceBtn = replaceableCount >= 2
-          ? `<label class="chk" style="margin:6px 0 4px;padding:9px 11px;border-radius:12px;background:var(--bg);border:1.5px solid ${allReplaced ? "var(--ac)" : "var(--ln)"}"><input type="checkbox" data-b-replace-all="1"${allReplaced ? " checked" : ""}><span><b>Substituir lançamentos antigos</b> nas ${replaceableCount} faturas existentes (recomendado ao reimportar)</span></label>`
+          ? `<label class="chk" style="margin:6px 0 4px;padding:9px 11px;border-radius:12px;background:var(--bg);border:1.5px solid ${allReplaced ? "var(--ac)" : "var(--ln)"}"><input type="checkbox" data-b-replace-all="1"${allReplaced ? " checked" : ""}><span><b>Substituir lançamentos antigos</b> nas ${replaceableCount} faturas existentes (mantém suas categorias!)</span></label>`
           : "";
 
         box.innerHTML = `
@@ -7271,10 +7417,9 @@
         if (repAllCb) {
           const nextVal = repAllCb.checked;
           batches.forEach(b => {
-            if (b.needsPass) return;
-            const mYm = getBatchMainClose(b).slice(0, 7);
-            const invO = cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mYm);
-            if (invO && cartoes.items.some(x => x.inv === invO.id)) {
+            if (b.needsPass || b.isLockedTarget) return;
+            const invO = getBatchTargetInvObj(b);
+            if (invO && !invO.locked && cartoes.items.some(x => x.inv === invO.id)) {
               b.replaceInv = nextVal;
               refreshBatchChecks(b, false);
             }
@@ -7419,22 +7564,25 @@
         if (btn.dataset.a === "doImportAll") {
           let totalAdded = 0;
           let totalReplaced = 0;
+          let totalPreserved = 0;
           const touchedInvIds = new Set();
           const clearedInvIds = new Set();
           const nowTs = Date.now();
           let lastCard = null, lastInvId = null;
 
           batches.forEach((b, bIdx) => {
-            if (b.needsPass) return;
+            if (b.needsPass || b.isLockedTarget) return;
             const toAdd = b.rows.filter(r => r.checked);
             if (!toAdd.length && !b.replaceInv) return;
             const mainClose = getBatchMainClose(b);
             const mainYm = mainClose.slice(0, 7);
 
-            // Se marcou "Substituir lançamentos existentes", limpa os itens antigos da fatura de destino uma única vez
+            // Se marcou "Substituir lançamentos existentes", limpa os itens antigos da fatura de destino uma única vez (preservando categorias já corrigidas!)
             let mainInvObj = (b.targetInvId && !b.targetInvId.startsWith("__new__"))
               ? cartoes.invoices.find(i => i.id === b.targetInvId)
               : cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mainYm);
+            if (mainInvObj && mainInvObj.locked) return;
+
             if (b.replaceInv && mainInvObj && !clearedInvIds.has(mainInvObj.id)) {
               cartoes.items = cartoes.items.filter(x => x.inv !== mainInvObj.id);
               clearedInvIds.add(mainInvObj.id);
@@ -7472,10 +7620,11 @@
                   if (b.headerDue > invObj.close) invObj.due = b.headerDue;
                 }
               }
-              if (!invObj) return;
+              if (!invObj || invObj.locked) return;
               touchedInvIds.add(invObj.id);
               const newItem = {
                 id: `imp_${nowTs}_${bIdx}_${idx}`,
+                sig: cardItemSig(b.card, r.d, r.t, r.v, r.par),
                 inv: invObj.id,
                 card: b.card,
                 d: r.d,
@@ -7486,6 +7635,8 @@
                 man: true
               };
               if (r.inferredSid) newItem.sid = r.inferredSid;
+              if (r.preservedExpr) newItem.expr = r.preservedExpr;
+              if (r.catPreserved) totalPreserved++;
               cartoes.items.push(newItem);
               totalAdded++;
               lastCard = b.card;
@@ -7502,9 +7653,10 @@
           save(true, totalReplaced ? `Substituiu ${totalReplaced} fatura${totalReplaced === 1 ? "" : "s"} (${totalAdded} compras)` : `Importou ${totalAdded} compras`);
           o.remove();
           draw();
+          const presMsg = totalPreserved ? ` · ${totalPreserved} categoria${totalPreserved === 1 ? "" : "s"} mantida${totalPreserved === 1 ? "" : "s"}` : "";
           showToast(totalReplaced
-            ? `${totalReplaced} fatura${totalReplaced === 1 ? "" : "s"} substituída${totalReplaced === 1 ? "" : "s"} (${totalAdded} compras) ✓`
-            : `${totalAdded} compra${totalAdded === 1 ? "" : "s"} importada${totalAdded === 1 ? "" : "s"} em ${touchedInvIds.size} fatura${touchedInvIds.size === 1 ? "" : "s"} ✓`);
+            ? `${totalReplaced} fatura${totalReplaced === 1 ? "" : "s"} substituída${totalReplaced === 1 ? "" : "s"} (${totalAdded} compras${presMsg}) ✓`
+            : `${totalAdded} compra${totalAdded === 1 ? "" : "s"} importada${totalAdded === 1 ? "" : "s"} em ${touchedInvIds.size} fatura${touchedInvIds.size === 1 ? "" : "s"}${presMsg} ✓`);
         }
       };
     }
@@ -7966,7 +8118,27 @@
              </div>`
           : "";
 
-        const foundAny = !!(exactHtml || dupsHtml || badPaysHtml || leaksHtml || outCycleHtml || bringHtml);
+        // 7. Taxas, juros, IOF, multas ou seguros escondidos nesta fatura
+        const feeItems = its.filter(x => FEE_RE.test(norm(x.t)) || x.c === "Juros e multas");
+        const feeTotal = round2(sum(feeItems, x => x.v));
+        const uncatFeeIds = feeItems.filter(x => x.c !== "Juros e multas").map(x => x.id);
+        const feesHtml = feeItems.length
+          ? `<div class="aud-sec" style="border-left:4px solid #f59e0b">
+               <div class="row" style="flex-wrap:wrap;gap:6px">
+                 <b>🏦 Taxas, juros, IOF ou seguros (${feeItems.length} · ${esc(R(feeTotal))})</b>
+                 ${uncatFeeIds.length ? `<button type="button" class="bsm primary" data-inv-fee-cat="${esc(uncatFeeIds.join(","))}">Mover para 🏦 ${esc(cn("Juros e multas"))}</button>` : ""}
+               </div>
+               ${feeItems.map(x => `
+                 <div class="aud-row">
+                   <div class="am" data-inv-edit-item="${esc(x.id)}" style="cursor:pointer">
+                     <div>${esc(icon(x.c))} ${esc(x.t)}</div>
+                     <div class="mut">${esc(dmy(x.d))}/${esc(x.d.slice(2, 4))} · ${esc(cn(x.c))} · <b>${esc(R(x.v))}</b></div>
+                   </div>
+                 </div>`).join("")}
+             </div>`
+          : "";
+
+        const foundAny = !!(exactHtml || dupsHtml || badPaysHtml || leaksHtml || outCycleHtml || bringHtml || feesHtml);
         const nothingFoundHtml = (D.hasDiff && !foundAny)
           ? `<div class="imp-explain">
                <b>Nenhuma duplicidade ou data trocada encontrada automaticamente.</b><br>
@@ -7984,6 +8156,7 @@
           ${leaksHtml}
           ${outCycleHtml}
           ${bringHtml}
+          ${feesHtml}
           ${nothingFoundHtml}
           <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
             ${D.hasDiff && D.diff < 0 ? `<button type="button" class="sv" style="margin-top:0" data-inv-add-diff="${esc(absDiff)}">+ Lançar diferença de ${esc(R(absDiff))} nesta fatura</button>` : ""}
@@ -8042,6 +8215,17 @@
           save(true, `Trouxe ${cnt} ite${cnt === 1 ? "m" : "ns"} para ${invc.card} · ${invDisplayMonth(invc, true)}`);
           draw(); refresh();
           showToast(`${cnt} lançamento${cnt === 1 ? "" : "s"} trazido${cnt === 1 ? "" : "s"} para ${invDisplayMonth(invc, true)} ✓`);
+          return;
+        }
+
+        const feeCatEl = e.target.closest("[data-inv-fee-cat]");
+        if (feeCatEl) {
+          const ids = new Set(feeCatEl.dataset.invFeeCat.split(",").filter(Boolean));
+          let cnt = 0;
+          cartoes.items.forEach(x => { if (ids.has(x.id)) { x.c = "Juros e multas"; cnt++; } });
+          save(true, `Categorizou ${cnt} taxa${cnt === 1 ? "" : "s"}/juros`);
+          draw(); refresh();
+          showToast(`${cnt} lançamento${cnt === 1 ? "" : "s"} movido${cnt === 1 ? "" : "s"} para 🏦 ${cn("Juros e multas")} ✓`);
           return;
         }
 
@@ -8177,14 +8361,43 @@
              </div>`
           : "";
 
+        const feeHits = cartoes.items
+          .filter(x => FEE_RE.test(norm(x.t)) || x.c === "Juros e multas")
+          .sort((a, b) => b.d.localeCompare(a.d));
+        const uncatFees = feeHits.filter(x => x.c !== "Juros e multas");
+        const feeTotalAll = round2(sum(feeHits, x => x.v));
+        const invByIdAud = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
+        const feesAudHtml = feeHits.length
+          ? `<div class="aud-sec" style="border-left:4px solid #f59e0b">
+               <div class="row" style="flex-wrap:wrap;gap:6px">
+                 <b>🏦 Taxas, juros, IOF e seguros (${feeHits.length} · ${esc(R(feeTotalAll))})</b>
+                 ${uncatFees.length ? `<button type="button" class="bsm primary" data-aud-fix-fees="1">Mover ${uncatFees.length} para 🏦 ${esc(cn("Juros e multas"))}</button>` : '<span class="pos" style="font-size:12px;font-weight:700">Categorizados ✓</span>'}
+               </div>
+               <div class="mut">Cobranças extras detectadas nas suas faturas (IOF, juros, multa, anuidade ou seguro):</div>
+               ${feeHits.slice(0, 8).map(x => {
+                 const fi = invByIdAud[x.inv];
+                 return `<div class="aud-row">
+                   <div class="am" data-aud-edit="${esc(x.id)}" style="cursor:pointer">
+                     <div>${cardDot(x.card)}${esc(x.t)}</div>
+                     <div class="mut">${esc(dmy(x.d))}/${esc(x.d.slice(2, 4))}${fi ? ` · ${esc(invDisplayMonth(fi, true))}` : ""} · ${esc(icon(x.c))} ${esc(cn(x.c))} · <b>${esc(R(x.v))}</b></div>
+                   </div>
+                 </div>`;
+               }).join("")}
+               ${feeHits.length > 8 ? `<div class="mut" style="padding-top:4px">... e mais ${feeHits.length - 8} cobranças.</div>` : ""}
+             </div>`
+          : "";
+
         const oldDiffs = A.invChecks.filter(c => !c.inv.open && (c.status === "diff-open" || c.status === "diff-closed"));
+        const unlockableOk = A.invChecks.filter(c => !c.inv.open && c.status === "ok" && !c.inv.locked);
         const invsHtml = `
+          ${feesAudHtml}
           <div class="aud-sec">
             <div class="row" style="flex-wrap:wrap;gap:6px">
               <b>Conferência das faturas (${A.invChecks.length})</b>
-              ${oldDiffs.length > 1
-                ? `<button type="button" class="bsm" data-aud-ok-all-old="1">Marcar ${oldDiffs.length} antigas OK ✓</button>`
-                : `<span class="mut">${cartoes.items.length} lanç.</span>`}
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${unlockableOk.length > 0 ? `<button type="button" class="bsm primary" data-aud-lock-ok="1">🔒 Travar ${unlockableOk.length} conferida${unlockableOk.length === 1 ? "" : "s"}</button>` : ""}
+                ${oldDiffs.length > 1 ? `<button type="button" class="bsm" data-aud-ok-all-old="1">Marcar ${oldDiffs.length} antigas OK ✓</button>` : ""}
+              </div>
             </div>
             <div class="imp-explain" style="margin:6px 0 2px">
               <b>Como ler:</b> <b>OK ✓</b> = tudo batendo · <b>Zerada</b> = mês sem gastos · <b>Revisar ›</b> = abre a fatura para conferir · <b>Usar soma</b> = atualiza o total fechado para a soma real dos itens.
@@ -8203,7 +8416,7 @@
               return `
                 <div class="aud-row">
                   <div class="am" data-aud-open-inv="${esc(c.inv.id)}" style="cursor:pointer">
-                    <div>${cardDot(c.inv.card)}<b>${esc(c.inv.card)} · ${esc(invDisplayMonth(c.inv, true))}</b> <span class="mut">(fecha ${esc(dmy(c.inv.close))})</span> ${c.inv.open ? '<span class="badge b-sched">Aberta</span>' : '<span class="badge b-pause">Fechada</span>'}</div>
+                    <div>${cardDot(c.inv.card)}<b>${esc(c.inv.card)} · ${esc(invDisplayMonth(c.inv, true))}</b> <span class="mut">(fecha ${esc(dmy(c.inv.close))})</span> ${c.inv.open ? '<span class="badge b-sched">Aberta</span>' : (c.inv.locked ? '<span class="badge b-real">🔒 Conferida</span>' : '<span class="badge b-pause">Fechada</span>')}</div>
                     <div class="mut">${esc(c.note)}</div>
                   </div>
                   <div class="aud-acts">${actionBtn}</div>
@@ -8339,6 +8552,31 @@
             save(true); draw(); refresh();
             showToast(`Movido para ${it.card} · ${closeToDisplayMonth(it.card, targetClose, true)} ✓`);
           }
+          return;
+        }
+
+        const fixFeesBtn = e.target.closest("[data-aud-fix-fees]");
+        if (fixFeesBtn) {
+          let cnt = 0;
+          cartoes.items.forEach(x => {
+            if (FEE_RE.test(norm(x.t)) && x.c !== "Juros e multas") { x.c = "Juros e multas"; cnt++; }
+          });
+          save(true, `Moveu ${cnt} taxa${cnt === 1 ? "" : "s"}/juros para Juros e multas`);
+          draw(); refresh();
+          showToast(`${cnt} cobrança${cnt === 1 ? "" : "s"} movida${cnt === 1 ? "" : "s"} para 🏦 ${cn("Juros e multas")} ✓`);
+          return;
+        }
+
+        const lockOkBtn = e.target.closest("[data-aud-lock-ok]");
+        if (lockOkBtn) {
+          const A = runCardAudit();
+          let cnt = 0;
+          A.invChecks.forEach(c => {
+            if (!c.inv.open && c.status === "ok" && !c.inv.locked) { c.inv.locked = true; cnt++; }
+          });
+          save(true, `Travou ${cnt} fatura${cnt === 1 ? "" : "s"} conferida${cnt === 1 ? "" : "s"}`);
+          draw(); refresh();
+          showToast(`🔒 ${cnt} fatura${cnt === 1 ? "" : "s"} travada${cnt === 1 ? "" : "s"} e protegida${cnt === 1 ? "" : "s"} ✓`);
           return;
         }
 
@@ -8764,6 +9002,19 @@
 
       const editInvMeta = e.target.closest("[data-edit-inv-meta]");
       if (editInvMeta) { e.stopPropagation(); const invc = cartoes.invoices.find(i => i.id === editInvMeta.dataset.editInvMeta); if (invc) invEditModal(invc); return; }
+
+      const lockInvBtn = e.target.closest("[data-lock-inv]");
+      if (lockInvBtn) {
+        e.stopPropagation();
+        const invc = cartoes.invoices.find(i => i.id === lockInvBtn.dataset.lockInv);
+        if (invc) {
+          if (invc.locked) { delete invc.locked; showToast(`${invc.card} · ${invDisplayMonth(invc, true)} destravada`); }
+          else { invc.locked = true; showToast(`🔒 ${invc.card} · ${invDisplayMonth(invc, true)} travada contra alterações acidentais`); }
+          save(true);
+          draw();
+        }
+        return;
+      }
 
       const invstBtn = e.target.closest("[data-investigate-inv]");
       if (invstBtn) {
