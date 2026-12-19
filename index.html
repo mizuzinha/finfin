@@ -6365,27 +6365,41 @@
           paintPreview();
           return;
         }
-        if (btn.dataset.unlockBatch !== undefined) {
+               if (btn.dataset.unlockBatch !== undefined) {
           const idx = Number(btn.dataset.unlockBatch);
           const b = batches[idx];
           const passInp = q(`#pdfPass_${idx}`);
           const pw = passInp ? passInp.value.trim() : "";
           if (!pw) { showToast("Digite a senha do PDF"); return; }
+
+          const unlockOne = async (target) => {
+            const lines = await extractPdfLines(target.rawBuf, pw);
+            const parsed = parseBankCardPdfLines(lines, target.fileName, T0.slice(0, 4));
+            target.card = detectBankFromText(target.fileName, parsed.fullText, "Santander");
+            target.rows = parsed.rows;
+            const inf = inferTargetInvoice(target.card, target.fileName, target.rows, parsed.pdfClose, parsed.pdfDue);
+            target.targetInvId = inf.invId;
+            target.newClose = inf.close;
+            target.newDue = inf.due;
+            target.needsPass = false;
+            target.passErr = "";
+            refreshBatchChecks(target, true);
+          };
+
           try {
-            const lines = await extractPdfLines(b.rawBuf, pw);
-            const parsed = parseBankCardPdfLines(lines, b.fileName, T0.slice(0, 4));
-            b.card = detectBankFromText(b.fileName, parsed.fullText, "Santander");
-            b.rows = parsed.rows;
-            const inf = inferTargetInvoice(b.card, b.fileName, b.rows, parsed.pdfClose, parsed.pdfDue);
-            b.targetInvId = inf.invId;
-            b.newClose = inf.close;
-            b.newDue = inf.due;
-            b.needsPass = false;
-            b.passErr = "";
-            refreshBatchChecks(b, true);
+            await unlockOne(b);
+            let extraUnlocked = 0;
+            for (const other of batches) {
+              if (!other.needsPass || other === b) continue;
+              try {
+                await unlockOne(other);
+                extraUnlocked++;
+              } catch (e2) {}
+            }
             paintPreview();
+            if (extraUnlocked) showToast(`+${extraUnlocked} PDF${extraUnlocked === 1 ? "" : "s"} desbloqueado${extraUnlocked === 1 ? "" : "s"} com a mesma senha ✓`);
           } catch (err) {
-            b.passErr = "Senha incorreta — tente os primeiros dígitos do CPF.";
+            b.passErr = "Senha incorreta — digite apenas os números do CPF.";
             paintPreview();
           }
           return;
