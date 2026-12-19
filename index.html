@@ -1639,8 +1639,11 @@
     const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 
     const parseMoney = (raw) => {
-      let s = String(raw || "").replace(/[^\d,.-]/g, "").trim();
+      let s = String(raw || "").replace(/[−–—]/g, "-").replace(/[^\d,.-]/g, "").trim();
       if (!s) return NaN;
+      let neg = false;
+      if (s.endsWith("-")) { neg = true; s = s.slice(0, -1).trim(); }
+      if (s.startsWith("-")) { neg = true; s = s.slice(1).trim(); }
       if (s.includes(",") && s.includes(".")) {
         s = s.lastIndexOf(",") > s.lastIndexOf(".")
           ? s.replace(/\./g, "").replace(",", ".")
@@ -1649,8 +1652,33 @@
         s = s.replace(",", ".");
       }
       const n = Number(s);
-      return Number.isFinite(n) ? round2(n) : NaN;
+      if (!Number.isFinite(n)) return NaN;
+      return round2(neg ? -Math.abs(n) : n);
     };
+
+    /** Busca inteligente: ignora maiúsculas, acentos, asteriscos/pontuação e também busca por valor (ex.: 3,99) ou data (02/09) */
+    function matchesSearch(fields, query, amount, dateStr) {
+      const qn = norm(query);
+      if (!qn) return true;
+      let rawBlob = fields.map(f => norm(f || "")).join(" ");
+      if (Number.isFinite(amount)) {
+        const absV = Math.abs(amount);
+        const dot = absV.toFixed(2);
+        const comma = dot.replace(".", ",");
+        const brFmt = absV.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        rawBlob += ` ${comma} ${dot} ${brFmt}`;
+      }
+      if (dateStr && dateStr.length >= 10) {
+        rawBlob += ` ${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)} ${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)}/${dateStr.slice(0, 4)} ${dateStr}`;
+      }
+      if (rawBlob.includes(qn)) return true;
+      const clean = (x) => norm(x).replace(/[^a-z0-9]+/g, " ").trim();
+      const cleanBlob = clean(rawBlob);
+      const compactBlob = cleanBlob.replace(/\s+/g, "");
+      const tokens = clean(query).split(/\s+/).filter(Boolean);
+      if (!tokens.length) return false;
+      return tokens.every(tok => cleanBlob.includes(tok) || compactBlob.includes(tok));
+    }
 
     /** Avalia número ou continha simples (+, -, *, ×, /, ÷, parênteses) sem usar eval */
     function evalMoney(raw) {
@@ -3131,8 +3159,19 @@
         const targetClose = closeDateForPurchase(item.card, item.d);
         return { kind: "after", targetClose };
       }
-      // Parcelas antigas (ou que batem com uma parcela 1/N de mês anterior) são normais!
+      // Parcelas antigas, ajustes de centavos de parcelamento (ex.: -R$ 0,02 no Santander) ou parcelas detectadas são normais!
       if (!hasPar && dMs < win.startMs) {
+        if (Math.abs(item.v) <= 0.15) {
+          const mk = merchantKey(item.t);
+          const hasSiblingPar = cartoes.items.some(x =>
+            x.inv === invc.id &&
+            x.id !== item.id &&
+            x.par &&
+            /^\d+\/\d+$/.test(String(x.par).trim()) &&
+            (x.d === item.d || (mk && mk.length >= 3 && merchantKey(x.t) === mk))
+          );
+          if (hasSiblingPar) return null;
+        }
         if (inferInstallmentFromHistory(item.card, item.d, item.t, item.v, invc.close, item.id)) {
           return null;
         }
@@ -3558,7 +3597,7 @@
         if (ltype === "in" && !(t.v > 0)) return false;
         if (ltype === "out" && !(t.v < 0)) return false;
         if (ltype === "pend" && isRealized(t)) return false;
-        if (q && !norm(t.t).includes(q) && !norm(cn(t.c)).includes(q)) return false;
+        if (q && !matchesSearch([t.t, cn(t.c)], searchQ, t.v, t.d)) return false;
         return true;
       });
 
@@ -4110,12 +4149,17 @@
       const q = norm(cardSearch);
       if (!q) return "";
       const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
-      const hits = cartoes.items
-        .filter(x => (cardFilter === "all" || x.card === cardFilter))
-        .filter(x => norm(x.t).includes(q) || norm(cn(x.c)).includes(q) || norm(x.card).includes(q))
+      const allHits = cartoes.items
+        .filter(x => matchesSearch([x.t, cn(x.c), x.card, invById[x.inv] ? invDisplayMonth(invById[x.inv], true) : ""], cardSearch, x.v, x.d))
         .sort((a, b) => b.d.localeCompare(a.d) || String(b.id).localeCompare(String(a.id)));
+      const hits = allHits.filter(x => (cardFilter === "all" || x.card === cardFilter));
       const tot = round2(sum(hits, x => x.v));
-      if (!hits.length) return `<div class="card mut">Nenhuma compra encontrada para "${esc(cardSearch)}".</div>`;
+      if (!hits.length) {
+        if (cardFilter !== "all" && allHits.length) {
+          return `<div class="card"><div class="mut">Nenhuma compra encontrada para "${esc(cardSearch)}" em <b>${esc(cardFilter)}</b>, mas há <b>${allHits.length}</b> em outros cartões.</div><button type="button" class="bsm primary" style="margin-top:8px" data-action="cards-card" data-val="all">Mostrar em todos os cartões</button></div>`;
+        }
+        return `<div class="card mut">Nenhuma compra encontrada para "${esc(cardSearch)}"${cardFilter !== "all" ? " em " + esc(cardFilter) : ""}.</div>`;
+      }
       return `
         <div class="subbar"><span>${hits.length} compra${hits.length === 1 ? "" : "s"} encontrada${hits.length === 1 ? "" : "s"}</span><b class="neg">${esc(R(tot))}</b></div>
         <div class="card">
@@ -6877,9 +6921,15 @@
       const refYear = Number(refDate.slice(0, 4));
       const refMonth = Number(refDate.slice(5, 7));
 
-      const skipLineRe = /^(total|subtotal|limite|resumo|encargos|juros\s+de|cet\s|valor\s+total|pagamento\s+minimo|fatura\s+anterior|saldo\s+parcelado|opcoes\s+de\s+parcelamento|demonstrativo|detalhamento|data\s+descri|saldo\s+anterior|saldo\s+desta\s+fatura)/;
+      const skipLineRe = /^(total|subtotal|limite|resumo|encargos|juros\s+de|cet\s|valor\s+total|pagamento\s+minimo|fatura\s+anterior|saldo\s+parcelado|opcoes\s+de\s+parcelamento|demonstrativo|detalhamento|data\s+descri|saldo\s+anterior|saldo\s+desta\s+fatura|anuidade\s+entenda)/;
       const stopPdfRe = /(saldo\s+total\s+consolidado\s+de\s+obrigacoes\s+futuras|parcelamentos?\s+futuros?|compras\s+parceladas\s+a\s+vencer|proximas\s+faturas|parcelas\s+a\s+vencer|resumo\s+de\s+parcelas\s+futuras)/;
       const rawRows = [];
+      const fallbackD = refDate.slice(8, 10) + "/" + refDate.slice(5, 7);
+
+      const reUsdFirst = /^(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+(.+?)\s+(?:US\$|USD)\s*\d{1,3}(?:\.\d{3})*,\d{2}\s+([-−]?(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}[CD−-]?)$/i;
+      const reStd = /^(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+(.+?)\s+([-−]?(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}[CD−-]?)(?:\s+(?:(?:US\$|USD)\s*)?[-−]?\d{1,3}(?:\.\d{3})*,\d{2}|\s+[-−—]{1,3})?$/i;
+      const reDescFirst = /^([A-Za-zÀ-ÿ][^:%|]{2,60}?)\s+(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+([-−]?(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}[CD−-]?)(?:\s+(?:(?:US\$|USD)\s*)?[-−]?\d{1,3}(?:\.\d{3})*,\d{2}|\s+[-−—]{1,3})?$/i;
+      const reFeeNoDate = /^((?:IOF|TARIFA|ANUIDADE|MULTA|JUROS\s+DE\s+MORA|ENCARGOS\s+DE)\b[^:%|]{2,55}?)\s+([-−]?(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}[CD−-]?)(?:\s+(?:(?:US\$|USD)\s*)?[-−]?\d{1,3}(?:\.\d{3})*,\d{2}|\s+[-−—]{1,3})?$/i;
 
       for (const rawLine of lines) {
         const line = rawLine.replace(/\s+/g, " ").trim();
@@ -6889,20 +6939,27 @@
         // Remove ícones/símbolos que o Santander coloca antes da data (ex.: "@ ", "))) ", número da linha)
         const cleanLine = line.replace(/^(?:(?:[^\d\w\s]{1,6}|\d{1,3})\s+)+/, "").trim();
 
-        // Data DD/MM ou DD/MM/AAAA + descrição (+ parcela) + valor R$ (+ opcional US$ no fim)
-        const dm = cleanLine.match(/^(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+(.+?)\s+([-−]?\s*(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}\s*[CD−-]?)(?:\s+(?:US\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2})?$/i);
-        if (!dm) continue;
+        let rawD = null, desc = "", rawVal = "";
+        let m = cleanLine.match(reUsdFirst);
+        if (m) {
+          rawD = m[1]; desc = m[2].trim(); rawVal = m[3].trim();
+        } else if ((m = cleanLine.match(reStd))) {
+          rawD = m[1]; desc = m[2].trim(); rawVal = m[3].trim();
+        } else if ((m = cleanLine.match(reDescFirst))) {
+          rawD = m[2]; desc = m[1].trim(); rawVal = m[3].trim();
+        } else if (cleanLine.length <= 80 && !/(cet|rotativo|parcelamento|saque|a\.m\.|a\.a\.)/.test(norm(cleanLine)) && (m = cleanLine.match(reFeeNoDate))) {
+          rawD = fallbackD; desc = m[1].trim(); rawVal = m[2].trim();
+        } else {
+          continue;
+        }
 
-        const rawD = dm[1];
-        let desc = dm[2].trim();
-        let rawVal = dm[3].trim();
         const nd = norm(desc);
         if (!desc || desc.length < 2 || skipLineRe.test(nd)) continue;
 
         let val = parseMoney(rawVal);
         if (!Number.isFinite(val) || Math.abs(val) <= 0) continue;
-        // Em PDFs do Santander/bancos BR, sinal "-" no final ou letra "C" indica crédito/estorno
-        if (/[−-]\s*$/.test(rawVal) || /C$/i.test(rawVal)) val = -Math.abs(val);
+        // Em PDFs do Santander/bancos BR, sinal "-" colado no número ou letra "C" indica crédito/estorno
+        if (/[−-]$/.test(rawVal) || /C$/i.test(rawVal)) val = -Math.abs(val);
 
         let dStr = null;
         if (rawD.length > 5) {
@@ -8646,6 +8703,7 @@
 
       const renderContent = () => {
         const A = runCardAudit();
+        const invByIdAud = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
 
         const summaryHtml = A.totalIssues === 0
           ? `<div class="aud-sec ok">
@@ -8664,17 +8722,23 @@
                  ${A.dupPairs.length > 1 ? '<button type="button" class="bsm" style="color:var(--neg)" data-aud-del-all-dups="1">Remover todas cópias</button>' : ""}
                </div>
                <div class="mut">Mesmo cartão, mesmo valor e mesma fatura/data:</div>
-               ${A.dupPairs.map(p => `
+               ${A.dupPairs.map(p => {
+                 const keepInv = invByIdAud[p.keep.inv];
+                 const whereTxt = p.keep.inv === p.extra.inv
+                   ? (p.inv ? `2x em ${invDisplayMonth(p.inv, true)}` : "2x na mesma fatura")
+                   : `${p.inv ? invDisplayMonth(p.inv, true) : "?"} e ${keepInv ? invDisplayMonth(keepInv, true) : "?"}`;
+                 return `
                  <div class="aud-row">
                    <div class="am" data-aud-edit="${esc(p.extra.id)}" style="cursor:pointer">
                      <div>${cardDot(p.extra.card)}${esc(p.extra.t)}</div>
-                     <div class="mut">${esc(dmy(p.extra.d))}/${esc(p.extra.d.slice(2, 4))}${p.inv ? ` · ${esc(invDisplayMonth(p.inv, true))}` : ""} · <b>${esc(R(p.extra.v))}</b></div>
+                     <div class="mut">${esc(dmy(p.extra.d))}/${esc(p.extra.d.slice(2, 4))} · ${esc(whereTxt)} · <b>${esc(R(p.extra.v))}</b></div>
                    </div>
                    <div class="aud-acts">
                      <button type="button" class="bsm" data-aud-keep-dup="${esc(p.pairKey)}">Manter ✓</button>
                      <button type="button" class="bsm" style="color:var(--neg)" data-aud-del="${esc(p.extra.id)}">Remover</button>
                    </div>
-                 </div>`).join("")}
+                 </div>`;
+               }).join("")}
              </div>`
           : "";
 
@@ -8745,7 +8809,6 @@
           .filter(x => FEE_RE.test(norm(x.t)) && x.c !== "Juros e multas")
           .sort((a, b) => b.d.localeCompare(a.d));
         const uncatFeeTotal = round2(sum(uncatFees, x => x.v));
-        const invByIdAud = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
         const feesAudHtml = uncatFees.length
           ? `<div class="aud-sec" style="border-left:4px solid #f59e0b">
                <div class="row" style="flex-wrap:wrap;gap:6px">
