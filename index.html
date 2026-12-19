@@ -2868,33 +2868,94 @@
       return m ? ({ santander: "Santander", itau: "Itaú", nubank: "Nubank" })[m[1]] : null;
     }
 
+    /** Verifica se uma compra do cartão corresponde a uma assinatura ativa cadastrada */
+    function itemMatchesSub(item, sub) {
+      if (!item || !sub) return false;
+      if (isSameMerchant(item.t, sub.n)) return true;
+      const diffV = Math.abs(item.v - sub.v);
+      if (diffV <= 0.50) {
+        const wSub = merchantKey(sub.n).split(" ").filter(w => w.length >= 4);
+        const mIt = merchantKey(item.t);
+        if (wSub.some(w => mIt.includes(w))) return true;
+      }
+      return false;
+    }
+
+    /** Retorna assinaturas ativas esperadas para um cartão no mês de fechamento `closeYm` */
+    function subsForCardMonth(card, closeYm) {
+      return (cartoes.subs || []).filter(s => {
+        if (s.st !== "ativa" || s.card !== card || !(s.v > 0)) return false;
+        if (s.freq === "mensal" || !s.freq) return true;
+        if (s.freq === "trimestral") {
+          const refYm = (s.next && s.next.length >= 7) ? s.next.slice(0, 7) : T0.slice(0, 7);
+          const diff = monthDiff(refYm, closeYm);
+          return diff >= 0 && diff % 3 === 0;
+        }
+        if (s.freq === "anual") {
+          if (s.next && s.next.length >= 7) {
+            return s.next.slice(5, 7) === closeYm.slice(5, 7) && closeYm >= s.next.slice(0, 7);
+          }
+          return false;
+        }
+        return false;
+      });
+    }
+
+    /** Data sugerida dentro do ciclo da fatura para lançar uma assinatura */
+    function subDateInInvoice(invc, sub) {
+      const closeYm = invc.close.slice(0, 7);
+      const closeDay = Number(invc.close.slice(8, 10)) || 24;
+      const subDay = Math.min(31, Math.max(1, Number(sub.day) || 1));
+      const targetYm = subDay <= closeDay ? closeYm : addMonthStr(closeYm, -1);
+      const [y, m] = targetYm.split("-").map(Number);
+      const maxD = new Date(y, m, 0).getDate();
+      return `${targetYm}-${String(Math.min(subDay, maxD)).padStart(2, "0")}`;
+    }
+
+    /** Assinaturas ativas previstas para uma fatura aberta que ainda NÃO foram lançadas nela */
+    function pendingSubsForInvoice(invc) {
+      if (!invc || !invc.open) return [];
+      const expected = subsForCardMonth(invc.card, invc.close.slice(0, 7));
+      if (!expected.length) return [];
+      const its = cartoes.items.filter(x => x.inv === invc.id);
+      return expected.filter(s => !its.some(x => itemMatchesSub(x, s)));
+    }
+
     function cardAvulsaAvg(card) {
       const cfg = cardCfg(card);
       if (Number.isFinite(cfg.avul)) return cfg.avul;
+      const activeSubs = (cartoes.subs || []).filter(s => s.st === "ativa" && s.card === card);
       const vals = cartoes.invoices
         .filter(i => i.card === card && !i.open)
         .sort((a, b) => b.close.localeCompare(a.close))
         .slice(0, 3)
-        .map(i => round2(sum(cartoes.items.filter(x => x.inv === i.id && !x.par), x => x.v)))
+        .map(i => round2(sum(
+          cartoes.items.filter(x => x.inv === i.id && !x.par && !activeSubs.some(s => itemMatchesSub(x, s))),
+          x => x.v
+        )))
         .sort((a, b) => a - b);
       return vals.length ? vals[Math.floor(vals.length / 2)] : 0;
     }
 
     function cardInvoicePrediction(card, M, preCom, preAvg) {
       const com = preCom || cardCommitments();
-      const parcels = sum((com[M] ? com[M].rows : []).filter(r => r.card === card), r => r.v);
+      const parcels = sum((com[M] ? com[M].rows : []).filter(r => r.card === card && !r.isSub), r => r.v);
+      const subsTotal = round2(sum(subsForCardMonth(card, M), s => s.v));
       const invc = cartoes.invoices.find(i => i.card === card && i.close.slice(0, 7) === M);
       const soFar = invc ? round2(sum(cartoes.items.filter(x => x.inv === invc.id && !x.par), x => x.v)) : 0;
       const avg = Number.isFinite(preAvg) ? preAvg : cardAvulsaAvg(card);
       const credit = invc && invc.credit ? invc.credit : 0;
       const actualVal = invc ? invPayable(invc) : 0;
       const hasRealInv = !!(invc && (!invc.open || Number.isFinite(invc.realVal) || actualVal > 0));
+      const pendingSubsVal = (invc && invc.open && !Number.isFinite(invc.realVal))
+        ? round2(sum(pendingSubsForInvoice(invc), s => s.v))
+        : 0;
       const est = hasRealInv
-        ? Math.max(0, round2(actualVal))
-        : Math.max(0, round2(parcels + avg - credit));
+        ? Math.max(0, round2(actualVal + pendingSubsVal))
+        : Math.max(0, round2(parcels + subsTotal + avg - credit));
       const ovVal = (cartoes.over || {})[`${card}|${M}`];
       return {
-        card, M, parcels, soFar, avg, credit, est,
+        card, M, parcels, subs: subsTotal, pendingSubs: pendingSubsVal, soFar, avg, credit, est,
         linked: hasRealInv,
         invc: invc || null,
         value: Number.isFinite(ovVal) ? ovVal : est,
@@ -3323,9 +3384,9 @@
 
     function cardCommitments() {
       const out = {};
-      const add = (mon, card, it, par) => {
+      const add = (mon, card, it, par, isSub) => {
         out[mon] = out[mon] || { total: 0, rows: [] };
-        out[mon].rows.push({ card, t: it.t, v: it.v, par });
+        out[mon].rows.push({ card, t: it.t, v: it.v, par, isSub: !!isSub });
         out[mon].total = round2(out[mon].total + it.v);
       };
       const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
@@ -3334,13 +3395,28 @@
         const invc = invById[x.inv];
         if (!invc || !invc.open || !/^\d+\/\d+$/.test(x.par || "")) return;
         const mon = invc.close.slice(0, 7);
-        add(mon, invc.card, x, x.par);
+        add(mon, invc.card, x, x.par, false);
         const [n, m] = x.par.split("/").map(Number);
         const key = [x.card, x.sid || norm(x.t), x.d, m].join("|");
         if (!seriesMap[key] || n > seriesMap[key].n) seriesMap[key] = { n, m, x, mon, card: invc.card };
       });
       Object.values(seriesMap).forEach(s => {
-        for (let k = 1; k <= s.m - s.n; k++) add(addMonthStr(s.mon, k), s.card, s.x, `${s.n + k}/${s.m}`);
+        for (let k = 1; k <= s.m - s.n; k++) add(addMonthStr(s.mon, k), s.card, s.x, `${s.n + k}/${s.m}`, false);
+      });
+      // Replica assinaturas ativas previstas nos próximos 6 meses (sem duplicar se já lançadas na fatura aberta)
+      const cm = T0.slice(0, 7);
+      const subCards = [...new Set((cartoes.subs || []).filter(s => s.st === "ativa" && s.card && s.card !== "Não identificado").map(s => s.card))];
+      subCards.forEach(card => {
+        for (let k = 0; k < 6; k++) {
+          const mon = addMonthStr(cm, k);
+          const invc = cartoes.invoices.find(i => i.card === card && i.close.slice(0, 7) === mon);
+          if (invc && !invc.open) continue;
+          const invItems = invc ? cartoes.items.filter(x => x.inv === invc.id) : [];
+          subsForCardMonth(card, mon).forEach(s => {
+            if (invItems.some(x => itemMatchesSub(x, s))) return;
+            add(mon, card, { t: s.n, v: s.v }, "Assinatura", true);
+          });
+        }
       });
       return out;
     }
@@ -4078,7 +4154,6 @@
               </div>
               <div class="inv-diff-acts">
                 <button type="button" class="bsm primary" data-investigate-inv="${esc(invc.id)}">🔎 Investigar diferença</button>
-                <button type="button" class="bsm" data-ok-inv-diff="${esc(invc.id)}">OK ✓</button>
               </div>
             </div>`;
         } else if (!invc.open && payTx) {
@@ -4101,7 +4176,23 @@
             ${openInfo}
             ${parHintHtml}
             ${outOfCycleHtml}
-            ${expanded ? `<div style="margin-top:8px">${its.map(x => citemRow(x)).join("") || '<div class="mut">Nenhum lançamento nesta fatura.</div>'}</div>` : ""}
+            ${expanded ? (() => {
+              const pendSubs = pendingSubsForInvoice(invc);
+              const pendSubsHtml = pendSubs.length
+                ? `<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1px dashed var(--ac)">
+                     <div class="row" style="margin-bottom:4px">
+                       <span style="font-size:12.5px;font-weight:700;color:var(--acd)">🔁 Assinaturas previstas (${pendSubs.length} · ${esc(R(sum(pendSubs, s => s.v)))})</span>
+                       ${pendSubs.length > 1 ? `<button type="button" class="bsm primary xs" data-launch-all-subs="${esc(invc.id)}">Lançar todas</button>` : ""}
+                     </div>
+                     ${pendSubs.map(s => `
+                       <div class="row" style="padding:4px 0;border-top:1px solid var(--ln)">
+                         <span class="mut">${esc(icon(s.c))} ${esc(s.n)} · <b>${esc(R(s.v))}</b></span>
+                         <button type="button" class="bsm xs" data-launch-sub="${esc(invc.id)}|${esc(s.id)}">+ Lançar</button>
+                       </div>`).join("")}
+                   </div>`
+                : "";
+              return `<div style="margin-top:8px">${its.map(x => citemRow(x)).join("") || '<div class="mut">Nenhum lançamento nesta fatura.</div>'}${pendSubsHtml}</div>`;
+            })() : ""}
             ${canPay && invc.credit ? `<div class="mut" style="margin-top:6px">A pagar ${esc(R(payable))} (crédito de ${esc(R(invc.credit))} abatido)</div>` : ""}
             <div class="row" style="margin-top:8px;justify-content:flex-start;gap:6px;flex-wrap:wrap">
               ${invc.open ? `<button class="bsm" data-real-inv="${esc(invc.id)}">Valor real</button>` : ""}
@@ -4275,9 +4366,9 @@
         ${openHtml}
         ${predHtml}
         <div class="card hero h2">
-          <div class="mut">Parcelas já lançadas, a pagar daqui para frente</div>
+          <div class="mut">Parcelas + assinaturas previstas (próximos meses)</div>
           <div class="big">${esc(R(total))}</div>
-          <div class="mut">Compras novas e recorrências não entram.</div>
+          <div class="mut">Inclui parcelas já lançadas e assinaturas ativas replicadas automaticamente.</div>
         </div>
         ${months.map(m => `
           <div class="card">
@@ -4286,7 +4377,7 @@
               const rs = com[m].rows.filter(r => r.card === card);
               if (!rs.length) return "";
               return `<div class="gh2"><span>${cardDot(card)}${esc(card)}</span><span>${esc(R(sum(rs, r => r.v)))}</span></div>
-                ${rs.map(r => `<div class="row mut" style="padding:4px 0"><span>${esc(r.t)} <span class="badge b-par">${esc(r.par)}</span></span><span>${esc(R(r.v))}</span></div>`).join("")}`;
+                ${rs.map(r => `<div class="row mut" style="padding:4px 0"><span>${esc(r.t)} <span class="badge ${r.isSub ? "b-est" : "b-par"}">${esc(r.par)}</span></span><span>${esc(R(r.v))}</span></div>`).join("")}`;
             }).join("")}
           </div>`).join("")}`;
     }
@@ -5787,6 +5878,7 @@
           ? `<div class="row"><span class="mut">Valor atual na aba Cartões</span><b>${esc(R(p.est))}</b></div>
              <div class="mut" style="margin:2px 0 6px">Vinculada automaticamente à sua fatura (${p.invc && Number.isFinite(p.invc.realVal) ? "valor real informado" : "soma das compras lançadas"}).</div>`
           : `<div class="row"><span class="mut">Parcelas já lançadas</span><b>${esc(R(p.parcels))}</b></div>
+             ${p.subs ? `<div class="row"><span class="mut">Assinaturas ativas previstas</span><b>${esc(R(p.subs))}</b></div>` : ""}
              <div class="row"><span class="mut">Compras avulsas esperadas</span><b>${esc(R(p.avg))}</b></div>`}
         ${p.credit ? `<div class="row"><span class="mut">Crédito anterior</span><b class="pos">−${esc(R(p.credit))}</b></div>` : ""}
         <div class="row" style="border-top:1px dashed var(--ln);margin-top:6px;padding-top:6px"><span>${p.linked ? "Valor vinculado" : "Estimativa"}</span><b>${esc(R(p.est))}</b></div>
@@ -6150,6 +6242,16 @@
         ${same.length ? `<label class="chk"><input type="checkbox" id="fAll" checked><span>Aplicar categoria aos outros ${same.length} lançamento${same.length === 1 ? "" : "s"} deste estabelecimento</span></label>` : ""}
         <label class="chk"><input type="checkbox" id="fRule"><span>Criar regra automática para este estabelecimento (futuras compras)</span></label>
         <button class="sv" data-a="ok">Salvar alterações</button>
+        <button type="button" class="dup" data-a="toggleDup">📋 Duplicar para outra fatura</button>
+        <div id="eDupBox" style="display:none;margin-top:6px;padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--ln)">
+          <div class="mut">Copiar este lançamento para qual fatura?</div>
+          <select id="eDupInv" style="margin:6px 0 8px"></select>
+          <div class="fl sm" style="margin:0">
+            <button type="button" class="on" data-a="dupCopy" style="font-size:12.5px">Copiar compra / fixa</button>
+            <button type="button" data-a="dupPar" style="font-size:12.5px">Copiar como parcela</button>
+          </div>
+        </div>
+        ${!(cartoes.subs || []).some(s => s.st === "ativa" && itemMatchesSub(it, s)) ? '<button type="button" class="link-btn" data-a="makeSub">🔁 Salvar como assinatura recorrente</button>' : ""}
         ${it.sid ? '<label class="chk"><input type="checkbox" id="fDelAll" checked><span>Ao excluir, remover também as outras parcelas desta compra</span></label>' : ""}
         <button type="button" class="dl" data-a="del">Excluir lançamento</button>`);
       const q = (s) => o.querySelector(s);
@@ -6166,6 +6268,20 @@
         }
         q("#eInv").innerHTML = list.map(i => `<option value="${esc(i.id)}"${i.id === selectedInvId ? " selected" : ""}>${esc(invDisplayMonth(i, true))} · fecha ${esc(dmy(i.close))} (${i.open ? "Aberta" : "Fechada"})</option>`).join("");
         q("#eInv").value = selectedInvId;
+        const dupSel = q("#eDupInv");
+        if (dupSel) {
+          const curInvObj = list.find(i => i.id === selectedInvId);
+          const nextMon = curInvObj ? addMonthStr(curInvObj.close.slice(0, 7), 1) : T0.slice(0, 7);
+          const nextInv = list.find(i => i.close.slice(0, 7) === nextMon) || list.find(i => i.open && i.id !== selectedInvId);
+          const opts = list
+            .filter(i => i.id !== selectedInvId)
+            .map(i => `<option value="${esc(i.id)}"${nextInv && i.id === nextInv.id ? " selected" : ""}>${esc(invDisplayMonth(i, true))} · fecha ${esc(dmy(i.close))} (${i.open ? "Aberta" : "Fechada"})</option>`);
+          if (!list.some(i => i.close.slice(0, 7) === nextMon)) {
+            const clNext = closeDateForMonth(card, nextMon);
+            opts.unshift(`<option value="__new__${esc(clNext)}" selected>+ Criar ${esc(closeToDisplayMonth(card, clNext, true))} (fecha ${esc(dmy(clNext))})</option>`);
+          }
+          dupSel.innerHTML = opts.join("");
+        }
       };
       const paintParSug = () => {
         const box = q("#eParSug");
@@ -6228,6 +6344,65 @@
           paintCats();
           const fr = q("#fRule");
           if (fr && cat !== it.c) fr.checked = true;
+          return;
+        }
+        if (b.dataset.a === "toggleDup") {
+          const box = q("#eDupBox");
+          if (box) box.style.display = box.style.display === "none" ? "block" : "none";
+          return;
+        }
+        if (b.dataset.a === "dupCopy" || b.dataset.a === "dupPar") {
+          const destVal = q("#eDupInv") ? q("#eDupInv").value : "";
+          if (!destVal) { showToast("Escolha a fatura de destino"); return; }
+          const targetInv = destVal.startsWith("__new__")
+            ? findOrCreateInvoiceForClose(card, destVal.slice(7))
+            : cartoes.invoices.find(i => i.id === destVal);
+          if (!targetInv) return;
+          const ev = evalMoney(q("#eVal").value);
+          const valNum = Number.isFinite(ev.val) && ev.val > 0 ? round2(ev.val) : it.v;
+          const descNow = q("#eDesc").value.trim() || it.t;
+          if (b.dataset.a === "dupPar") {
+            const srcProxy = { ...it, t: descNow, v: valNum, c: cat, card };
+            const created = copyItemsAsInstallments([srcProxy], targetInv);
+            if (created) {
+              save(true, `Copiou parcela ${descNow} para ${card} · ${invDisplayMonth(targetInv, true)}`);
+              o.remove(); draw();
+              showToast(`📋 Copiada como parcela em ${invDisplayMonth(targetInv, true)} ✓`);
+            } else {
+              showToast("Essa parcela já existe na fatura escolhida");
+            }
+          } else {
+            const origDay = Number((q("#eDate").value || it.d).slice(8, 10)) || 1;
+            const dNew = subDateInInvoice(targetInv, { day: origDay });
+            cartoes.items.push({
+              id: `dup_${Date.now()}`,
+              inv: targetInv.id,
+              card,
+              d: dNew,
+              t: descNow,
+              v: valNum,
+              par: "",
+              c: cat,
+              man: true
+            });
+            recalcClosedInvoiceTotals(new Set([targetInv.id]));
+            save(true, `Duplicou ${descNow} para ${card} · ${invDisplayMonth(targetInv, true)}`);
+            o.remove(); draw();
+            showToast(`📋 ${descNow} duplicada em ${invDisplayMonth(targetInv, true)} ✓`);
+          }
+          return;
+        }
+        if (b.dataset.a === "makeSub") {
+          const ev = evalMoney(q("#eVal").value);
+          const pre = {
+            n: q("#eDesc").value.trim() || it.t,
+            v: Number.isFinite(ev.val) && ev.val > 0 ? round2(ev.val) : it.v,
+            day: Number((q("#eDate").value || it.d).slice(8, 10)) || 1,
+            card,
+            c: cat
+          };
+          o.remove();
+          subModal(null, pre);
           return;
         }
         if (b.dataset.a === "del") {
@@ -7691,7 +7866,15 @@
           ${explainHtml}
           ${bulkReplaceBtn}
           ${cardsHtml}
-          <button class="sv" data-a="doImportAll"${(totalMarked || anyReplace) ? "" : " disabled"}>${anyReplace ? `Substituir e importar ${totalMarked} compra${totalMarked === 1 ? "" : "s"}` : `Importar ${totalMarked} compra${totalMarked === 1 ? "" : "s"}`} (${esc(R(totalMarkedVal))})</button>
+          ${(() => {
+            const canVerifyOnly = !totalMarked && !anyReplace && batches.some(b => !b.needsPass && b.rows.length > 0);
+            const btnTxt = anyReplace
+              ? `Substituir e importar ${totalMarked} compra${totalMarked === 1 ? "" : "s"} (${R(totalMarkedVal)})`
+              : (canVerifyOnly
+                ? "✓ Confirmar conferência com fatura oficial"
+                : `Importar ${totalMarked} compra${totalMarked === 1 ? "" : "s"} (${R(totalMarkedVal)})`);
+            return `<button class="sv" data-a="doImportAll"${(totalMarked || anyReplace || canVerifyOnly) ? "" : " disabled"}>${esc(btnTxt)}</button>`;
+          })()}
         `;
         if (shEl) shEl.scrollTop = prevShTop;
         [...box.querySelectorAll(".csv-list")].forEach((el, idx) => {
@@ -8059,7 +8242,26 @@
             });
           });
 
-          if (!totalAdded && !totalReplaced) { showToast("Marque pelo menos uma compra"); return; }
+          if (!totalAdded && !totalReplaced) {
+            let verifiedCnt = 0;
+            batches.forEach(b => {
+              if (b.needsPass || !b.rows.length) return;
+              const invO = getBatchTargetInvObj(b);
+              if (invO) {
+                invO.official = true;
+                if (Number.isFinite(b.pdfTotal)) invO.pdfTotal = b.pdfTotal;
+                verifiedCnt++;
+              }
+            });
+            if (verifiedCnt) {
+              save(true, `Conferiu ${verifiedCnt} fatura${verifiedCnt === 1 ? "" : "s"} com arquivo oficial`);
+              o.remove(); draw();
+              showToast(`✓ ${verifiedCnt} fatura${verifiedCnt === 1 ? "" : "s"} conferida${verifiedCnt === 1 ? "" : "s"} com o arquivo oficial!`);
+            } else {
+              showToast("Marque pelo menos uma compra");
+            }
+            return;
+          }
           recalcClosedInvoiceTotals(touchedInvIds);
           if (lastCard) { cartoes.cfg = cartoes.cfg || {}; cartoes.cfg._last = lastCard; }
           cardTab = "fat";
@@ -8383,17 +8585,18 @@
 
       const findExactCombos = (pool, targetAbs, maxK) => {
         const targetCents = Math.round(targetAbs * 100);
-        const list = pool.slice(0, 36);
+        const list = pool.slice(0, 120);
         const cents = list.map(x => Math.round(Math.abs(x.v) * 100));
         const hits = [];
-        // 1 item
+        // 1 item (busca ampla em até 120 compras)
         for (let i = 0; i < list.length; i++) {
           if (Math.abs(cents[i] - targetCents) <= 3) hits.push([list[i]]);
         }
-        // 2 itens
+        // 2 itens (até 60 compras)
         if (maxK >= 2) {
-          for (let i = 0; i < list.length && hits.length < 6; i++) {
-            for (let j = i + 1; j < list.length && hits.length < 6; j++) {
+          const lim2 = Math.min(list.length, 60);
+          for (let i = 0; i < lim2 && hits.length < 6; i++) {
+            for (let j = i + 1; j < lim2 && hits.length < 6; j++) {
               if (Math.abs(cents[i] + cents[j] - targetCents) <= 3) hits.push([list[i], list[j]]);
             }
           }
@@ -8727,7 +8930,6 @@
             ${D.hasDiff && D.diff < 0 ? `<button type="button" class="sv" style="margin-top:0" data-inv-add-diff="${esc(absDiff)}">+ Lançar diferença de ${esc(R(absDiff))} nesta fatura</button>` : ""}
             <button type="button" class="bp sec" style="margin:0" data-inv-reimport="1">📄 Reimportar e substituir esta fatura</button>
             <button type="button" class="bp sec" style="margin:0" data-inv-relink="1">🔗 Conferir / trocar pagamento no extrato</button>
-            ${D.hasDiff ? `<button type="button" class="dl" style="color:var(--mut);margin-top:0" data-inv-mark-ok="1">Tudo certo, marcar fatura como OK ✓</button>` : ""}
           </div>
         `;
       };
@@ -8834,14 +9036,7 @@
           return;
         }
 
-        if (e.target.closest("[data-inv-mark-ok]")) {
-          const ok = getAuditOk();
-          if (!ok.inv.includes(invc.id)) ok.inv.push(invc.id);
-          save(true, `Marcou ${invc.card} · ${invDisplayMonth(invc, true)} como OK`);
-          o.remove();
-          draw();
-          showToast("Fatura marcada como OK ✓");
-        }
+
       };
     }
 
@@ -8947,6 +9142,7 @@
                      <div class="mut">compra ${esc(dmy(m.item.d))}/${esc(m.item.d.slice(2, 4))} em <b>${esc(invDisplayMonth(m.inv, true))}</b> → pela data é <b>${esc(closeToDisplayMonth(m.item.card, m.targetClose, true))}</b> · ${esc(R(m.item.v))}</div>
                    </div>
                    <div class="aud-acts">
+                     <button type="button" class="bsm" data-aud-edit="${esc(m.item.id)}" title="Abrir para marcar parcela (ex.: 2/3) ou duplicar">É parcela</button>
                      <button type="button" class="bsm" data-aud-keep-misp="${esc(m.item.id)}">Manter ✓</button>
                      <button type="button" class="bsm primary" data-aud-move="${esc(m.item.id)}">Mover</button>
                    </div>
@@ -8981,7 +9177,6 @@
 
         const issueInvs = A.invChecks.filter(c => c.status === "diff-open" || c.status === "diff-closed");
         const okInvs = A.invChecks.filter(c => c.status === "ok" || c.status === "zero");
-        const oldDiffs = issueInvs.filter(c => !c.inv.open);
         const unlockableOk = A.invChecks.filter(c => !c.inv.open && c.status === "ok" && !c.inv.locked);
 
         const BANK_ORDER = ["Santander", "Itaú", "Nubank"];
@@ -8994,7 +9189,7 @@
           } else if (c.status === "ok") {
             actionBtn = `<span class="pos" style="font-size:12px;font-weight:700">OK ✓</span>`;
           } else {
-            actionBtn = `<button type="button" class="bsm" data-aud-ok-inv="${esc(c.inv.id)}" title="Marcar fatura como conferida">OK ✓</button><button type="button" class="bsm" style="color:var(--neg)" data-aud-open-inv="${esc(c.inv.id)}">Revisar ›</button>`;
+            actionBtn = `<button type="button" class="bsm primary" data-aud-investigate="${esc(c.inv.id)}">🔎 Investigar</button>`;
           }
           return `
             <div class="aud-row">
@@ -9031,7 +9226,6 @@
               <b>${issueInvs.length ? `Faturas para revisar (${issueInvs.length})` : `Todas as faturas conferidas (${A.invChecks.length}) ✓`}</b>
               <div style="display:flex;gap:6px;flex-wrap:wrap">
                 ${unlockableOk.length > 0 ? `<button type="button" class="bsm primary" data-aud-lock-ok="1">🔒 Travar ${unlockableOk.length} conferida${unlockableOk.length === 1 ? "" : "s"}</button>` : ""}
-                ${oldDiffs.length > 1 ? `<button type="button" class="bsm" data-aud-ok-all-old="1">Marcar ${oldDiffs.length} antigas OK ✓</button>` : ""}
               </div>
             </div>
             ${issueInvs.length
@@ -9090,7 +9284,7 @@
           <div class="aud-sec">
             <div class="row" data-aud-toggle-cov="1" style="cursor:pointer">
               <div>
-                <b>📅 Faturas ainda não importadas</b>
+                <b>📅 Conferência com fatura oficial do banco</b>
                 <div class="mut">${covYear}: ${cov.missingTotal ? `${cov.missingTotal} mês${cov.missingTotal === 1 ? "" : "es"} sem arquivo${cov.paidMissTotal ? ` (${cov.paidMissTotal} com pgto no extrato)` : ""}` : "todos os meses cobertos ✓"}</div>
               </div>
               <span class="mut">${showCoverageMap ? "▲" : "▼"}</span>
@@ -9331,25 +9525,10 @@
           return;
         }
 
-        const okAllOldBtn = e.target.closest("[data-aud-ok-all-old]");
-        if (okAllOldBtn) {
-          const A = runCardAudit();
-          const ok = getAuditOk();
-          let cnt = 0;
-          A.invChecks.filter(c => !c.inv.open && (c.status === "diff-open" || c.status === "diff-closed")).forEach(c => {
-            if (!ok.inv.includes(c.inv.id)) { ok.inv.push(c.inv.id); cnt++; }
-          });
-          save(true, `Marcou ${cnt} faturas antigas como OK`);
-          draw(); refresh();
-          showToast(`${cnt} fatura${cnt === 1 ? "" : "s"} antiga${cnt === 1 ? "" : "s"} marcada${cnt === 1 ? "" : "s"} como OK ✓`);
-          return;
-        }
-
-        const okInvAudBtn = e.target.closest("[data-aud-ok-inv]");
-        if (okInvAudBtn) {
-          const ok = getAuditOk();
-          if (!ok.inv.includes(okInvAudBtn.dataset.audOkInv)) ok.inv.push(okInvAudBtn.dataset.audOkInv);
-          save(true); draw(); refresh(); showToast("Fatura marcada como conferida ✓");
+        const invstAudBtn = e.target.closest("[data-aud-investigate]");
+        if (invstAudBtn) {
+          const invc = cartoes.invoices.find(i => i.id === invstAudBtn.dataset.audInvestigate);
+          if (invc) { o.remove(); investigateInvoiceModal(invc); }
           return;
         }
 
@@ -9385,10 +9564,12 @@
       };
     }
 
-    function subModal(id) {
+    function subModal(id, pre) {
       const base = id ? cartoes.subs.find(x => x.id === id) : null;
       if (id && !base) return;
-      const s = base ? { ...base } : { id: "s" + Date.now(), n: "", v: 0, day: 1, card: "Nubank", c: "Assinaturas", freq: "mensal", st: "ativa", g: "a", note: "", next: "" };
+      const s = base
+        ? { ...base }
+        : { id: "s" + Date.now(), n: (pre && pre.n) || "", v: (pre && pre.v) || 0, day: (pre && pre.day) || 1, card: (pre && pre.card) || "Nubank", c: (pre && pre.c) || "Assinaturas", freq: "mensal", st: "ativa", g: "a", note: "", next: "" };
       const o = ov(`
         <b>${id ? "Editar assinatura" : "Nova assinatura"}</b>
         <input id="fName" placeholder="Nome (ex.: Spotify)" maxlength="60">
@@ -9773,16 +9954,57 @@
         return;
       }
 
-      const okInvDiffBtn = e.target.closest("[data-ok-inv-diff]");
-      if (okInvDiffBtn) {
+      const launchSubBtn = e.target.closest("[data-launch-sub]");
+      if (launchSubBtn) {
         e.stopPropagation();
-        const invc = cartoes.invoices.find(i => i.id === okInvDiffBtn.dataset.okInvDiff);
-        if (invc) {
-          const ok = getAuditOk();
-          if (!ok.inv.includes(invc.id)) ok.inv.push(invc.id);
-          save(true, `Marcou ${invc.card} · ${invDisplayMonth(invc, true)} como OK`);
+        const [invId, subId] = launchSubBtn.dataset.launchSub.split("|");
+        const invc = cartoes.invoices.find(i => i.id === invId);
+        const sub = (cartoes.subs || []).find(s => s.id === subId);
+        if (invc && sub) {
+          const dStr = subDateInInvoice(invc, sub);
+          cartoes.items.push({
+            id: `sub_${Date.now()}`,
+            inv: invc.id,
+            card: invc.card,
+            d: dStr,
+            t: sub.n,
+            v: round2(sub.v),
+            par: "",
+            c: sub.c || "Assinaturas",
+            man: true
+          });
+          save(true, `Lançou assinatura ${sub.n} em ${invc.card} · ${invDisplayMonth(invc, true)}`);
           draw();
-          showToast(`Fatura ${invDisplayMonth(invc, true)} marcada como OK ✓`);
+          showToast(`${sub.n} (${R(sub.v)}) lançada em ${invDisplayMonth(invc, true)} ✓`);
+        }
+        return;
+      }
+
+      const launchAllSubsBtn = e.target.closest("[data-launch-all-subs]");
+      if (launchAllSubsBtn) {
+        e.stopPropagation();
+        const invc = cartoes.invoices.find(i => i.id === launchAllSubsBtn.dataset.launchAllSubs);
+        if (invc) {
+          const list = pendingSubsForInvoice(invc);
+          const nowTs = Date.now();
+          list.forEach((sub, idx) => {
+            cartoes.items.push({
+              id: `sub_${nowTs}_${idx}`,
+              inv: invc.id,
+              card: invc.card,
+              d: subDateInInvoice(invc, sub),
+              t: sub.n,
+              v: round2(sub.v),
+              par: "",
+              c: sub.c || "Assinaturas",
+              man: true
+            });
+          });
+          if (list.length) {
+            save(true, `Lançou ${list.length} assinaturas em ${invc.card} · ${invDisplayMonth(invc, true)}`);
+            draw();
+            showToast(`${list.length} assinatura${list.length === 1 ? "" : "s"} lançada${list.length === 1 ? "" : "s"} ✓`);
+          }
         }
         return;
       }
