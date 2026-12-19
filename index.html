@@ -1179,7 +1179,10 @@
     .csv-row.is-dim { opacity: .58; }
     .csv-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ac); flex: none; margin: 0; }
     .csv-row .cm { flex: 1; min-width: 0; }
-    .csv-row .cm > div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .csv-row .cm > div:first-child { white-space: normal; word-break: break-word; line-height: 1.28; font-weight: 600; }
+    .csv-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .csv-badges .badge { margin-left: 0; }
+    .pdf-check-bar { margin-top: 6px; padding: 6px 9px; border-radius: 10px; background: var(--bg); border: 1px solid var(--ln); font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .csv-file-btn {
       display: flex;
       align-items: center;
@@ -2192,17 +2195,18 @@
       return out.sort((a, b) => a.dueInfo.effectiveDue.localeCompare(b.dueInfo.effectiveDue));
     }
 
-    /** Faturas de cartão não pagas vencendo nos próximos 3 dias úteis (ou atrasadas) */
+    /** Faturas de cartão não pagas vencendo nos próximos 3 dias úteis (ignora faturas antigas/históricas > 15 dias) */
     function getUpcomingDueInvoices() {
       const out = [];
       cartoes.invoices.forEach(invc => {
-        if (invc.est) return;
+        if (invc.est || isInvoicePaid(invc)) return;
         const payable = invPayable(invc);
         if (!(payable > 0)) return;
-        if (invPayment(invc)) return;
         const dueStr = dueOf(invc);
         if (!dueStr) return;
         const info = businessDueInfo(dueStr);
+        // Ignora faturas fechadas históricas (vencidas há mais de 15 dias) para não poluir o Início
+        if (!invc.open && info.daysToReal < -15) return;
         if (info.level !== "ok") {
           out.push({ invc, payable, dueStr, dueInfo: info });
         }
@@ -2229,7 +2233,8 @@
                 <div class="mut">${esc(dueInfo.shortMsg)} · <b>${esc(R(payable))}</b></div>
               </div>
               <div class="pend-btns">
-                <button class="bsm ${dueInfo.btnClass}" data-pay-inv="${esc(invc.id)}">Pagar</button>
+                <button class="bsm" data-mark-paid-inv="${esc(invc.id)}" title="Marca como paga sem criar novo lançamento no extrato">Já paguei ✓</button>
+                <button class="bsm ${dueInfo.btnClass}" data-pay-inv="${esc(invc.id)}">Lançar pgto</button>
               </div>
             </div>`).join("")}
           ${bills.map(b => `
@@ -2422,7 +2427,7 @@
     const invPayMonth = (i) => addMonthStr(i.close.slice(0, 7), cardCfg(i.card).off);
 
     function lumpCard(x) {
-      const m = norm(x.t).match(/^cartao\s+(santander|itau|nubank)\b/);
+      const m = norm(x.t).match(/^(?:(?:pgto|pagto|pagamento)\s+)?(?:cartao|fatura)\s+(santander|itau|nubank)\b/);
       return m ? ({ santander: "Santander", itau: "Itaú", nubank: "Nubank" })[m[1]] : null;
     }
 
@@ -2516,6 +2521,7 @@
       const val = invPayable(invc);
       return cand.find(x => Math.abs(-x.v - val) < 0.02) || cand.find(x => x.d.slice(0, 7) === invPayMonth(invc)) || null;
     }
+    const isInvoicePaid = (invc) => !!(invc && (invc.paidManual || invPayment(invc)));
 
     const dueOf = (i) => {
       if (i.due) return i.due;
@@ -3378,11 +3384,14 @@
         const par = sum(its.filter(x => x.par), x => x.v);
         const expanded = openInv === invc.id;
         const payTx = invPayment(invc);
+        const paidFlag = !!(invc.paidManual || payTx);
         const payable = invPayable(invc);
         const payBadge = payTx
           ? (isRealized(payTx) ? ' <span class="badge b-par">Paga</span>' : ' <span class="badge b-sched">Pagamento programado</span>')
-          : (!invc.est && invCurrent(invc) > 0 && payable === 0 ? ' <span class="badge b-pause">Sem valor a pagar</span>' : "");
-        const canPay = !payTx && !invc.est && payable > 0;
+          : (invc.paidManual
+            ? ' <span class="badge b-par">Paga ✓</span>'
+            : (!invc.est && invCurrent(invc) > 0 && payable === 0 ? ' <span class="badge b-pause">Sem valor a pagar</span>' : ""));
+        const canPay = !paidFlag && !invc.est && payable > 0;
         const itemsSum = round2(sum(its, x => x.v));
         const hasReal = invc.open && Number.isFinite(invc.realVal);
         const cur = invCurrent(invc);
@@ -3429,7 +3438,9 @@
              </div>`
           : "";
 
-        const dueInfo = (canPay && dueStr) ? businessDueInfo(dueStr) : { level: "ok" };
+        const rawDueInfo = (canPay && dueStr) ? businessDueInfo(dueStr) : { level: "ok" };
+        const isOldHistorical = !invc.open && rawDueInfo.daysToReal < -15;
+        const dueInfo = isOldHistorical ? { level: "ok" } : rawDueInfo;
         const dueUrgencyBadge = dueInfo.level !== "ok"
           ? ` <span class="badge ${dueInfo.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(dueInfo.badge)}</span>`
           : "";
@@ -3459,7 +3470,7 @@
             <div class="row" style="margin-top:8px;justify-content:flex-start;gap:8px;flex-wrap:wrap">
               ${invc.open ? `<button class="bsm" data-real-inv="${esc(invc.id)}">Valor real</button>` : ""}
               <button class="bsm" data-edit-inv-meta="${esc(invc.id)}">Editar datas</button>
-              ${canPay ? `<button class="bsm ${payBtnClass}" data-pay-inv="${esc(invc.id)}">${esc(payBtnText)}</button>` : ""}
+              ${canPay ? `<button class="bsm" data-mark-paid-inv="${esc(invc.id)}" title="Marca como paga sem lançar no extrato">Já paguei ✓</button><button class="bsm ${payBtnClass}" data-pay-inv="${esc(invc.id)}">${esc(payBtnText)}</button>` : ""}
             </div>
           </div>`;
       };
@@ -5371,6 +5382,7 @@
           <button type="button" data-st="1" class="${isOpen ? "on" : ""}">Aberta</button>
           <button type="button" data-st="0" class="${!isOpen ? "on" : ""}">Fechada</button>
         </div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="iePaid"${invc.paidManual ? " checked" : ""}><span>Fatura já paga (não cobrar no Início nem duplicar no extrato)</span></label>
         <button class="sv" data-a="ok">Salvar alterações</button>
         ${itemCnt ? `<button type="button" class="dl" data-a="clearItems">Limpar os ${itemCnt} lançamentos desta fatura (para reimportar)</button>` : ""}
       `);
@@ -5405,6 +5417,8 @@
           if (du) invc.due = du;
           invc.open = isOpen;
           invc.est = false;
+          const iePaid = o.querySelector("#iePaid");
+          if (iePaid) { if (iePaid.checked) invc.paidManual = true; else delete invc.paidManual; }
           if (!isOpen) {
             const itsSum = round2(sum(cartoes.items.filter(x => x.inv === invc.id), x => x.v));
             invc.total = itsSum > 0 ? itsSum : (Number.isFinite(invc.realVal) ? invc.realVal : 0);
@@ -5633,23 +5647,30 @@
       const fullText = lines.join("\n");
       const fullNorm = norm(fullText);
 
-      // Tenta achar data de fechamento ou vencimento no cabeçalho do PDF
-      let pdfClose = null, pdfDue = null;
+      // Tenta achar data de fechamento, vencimento e valor total no cabeçalho do PDF
+      let pdfClose = null, pdfDue = null, pdfTotal = null;
       const mClose = fullNorm.match(/(?:fechamento|fech\.?\s*da\s*fatura|data\s+de\s+fechamento|corte)[^\d]{0,20}(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
       if (mClose) pdfClose = parseCsvDate(mClose[1], fallbackYear);
       const mDue = fullNorm.match(/(?:vencimento|vence\s+em|data\s+de\s+vencimento)[^\d]{0,20}(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
       if (mDue) pdfDue = parseCsvDate(mDue[1], fallbackYear);
+      const mTot = fullNorm.match(/(?:total\s+a\s+pagar|valor\s+total(?:\s+da\s+fatura)?|total\s+desta\s+fatura|total\s+da\s+fatura|saldo\s+desta\s+fatura)[^\d]{0,24}(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})/);
+      if (mTot) {
+        const tv = parseMoney(mTot[1]);
+        if (Number.isFinite(tv) && tv > 0) pdfTotal = round2(tv);
+      }
 
       const refDate = pdfClose || pdfDue || (detectHintMonthFromFilename(fileName)?.ym ? detectHintMonthFromFilename(fileName).ym + "-15" : T0);
       const refYear = Number(refDate.slice(0, 4));
       const refMonth = Number(refDate.slice(5, 7));
 
       const skipLineRe = /^(total|subtotal|limite|resumo|encargos|juros\s+de|cet\s|valor\s+total|pagamento\s+minimo|fatura\s+anterior|saldo\s+parcelado|opcoes\s+de\s+parcelamento|demonstrativo|detalhamento|data\s+descri)/;
+      const stopPdfRe = /(parcelamentos?\s+futuros?|compras\s+parceladas\s+a\s+vencer|proximas\s+faturas|parcelas\s+a\s+vencer|resumo\s+de\s+parcelas\s+futuras)/;
       const rawRows = [];
 
       for (const rawLine of lines) {
         const line = rawLine.replace(/\s+/g, " ").trim();
         if (line.length < 10) continue;
+        if (stopPdfRe.test(norm(line))) break;
         // Procura data no início da linha (ou logo após número de item): DD/MM ou DD/MM/AAAA
         const dm = line.match(/^(?:\d{1,3}\s+)?(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+(.+?)\s+([-−]?\s*(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}\s*[CD−-]?)$/i);
         if (!dm) continue;
@@ -5701,7 +5722,7 @@
         });
       }
 
-      return { rows: classifyParsedRows(rawRows), pdfClose, pdfDue, fullText };
+      return { rows: classifyParsedRows(rawRows), pdfClose, pdfDue, pdfTotal, fullText };
     }
 
     /** Carrega SheetJS (XLSX) sob demanda (apenas quando a usuária sobe um .xlsx ou .xls, ex.: Itaú) */
@@ -6003,22 +6024,42 @@
         return { cnt, months: [...months] };
       };
 
-      const isDuplicateRow = (batch, row) => {
+      const findDuplicateInfo = (batch, row) => {
         const destClose = computeRowDestClose(batch, row);
         const destYm = destClose.slice(0, 7);
+        const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
         const targetInvObj = cartoes.invoices.find(i => i.card === batch.card && i.close.slice(0, 7) === destYm);
         const targetInv = targetInvObj ? targetInvObj.id : null;
         const rTime = Date.parse(row.d);
-        return cartoes.items.some(ex => {
-          if (ex.card !== batch.card) return false;
-          if (Math.abs(ex.v - row.v) >= 0.01) return false;
+        const rWord = norm(row.t).slice(0, 6);
+        const rPar = String(row.par || "").trim();
+
+        for (const ex of cartoes.items) {
+          if (ex.card !== batch.card) continue;
+          if (Math.abs(ex.v - row.v) >= 0.01) continue;
+          const exPar = String(ex.par || "").trim();
+          const dtDiff = Math.abs(Date.parse(ex.d) - rTime);
+          const sameWord = norm(ex.t).slice(0, 6) === rWord;
+
+          // 1. Dentro da MESMA fatura de destino
           if (targetInv && ex.inv === targetInv) {
-            const dtDiff = Math.abs(Date.parse(ex.d) - rTime);
-            const sameWord = norm(ex.t).slice(0, 6) === norm(row.t).slice(0, 6);
-            if (dtDiff <= 864e5 || sameWord) return true;
+            if (rPar && exPar && rPar !== exPar) continue;
+            if (dtDiff <= 864e5 || sameWord) {
+              return { sameInv: true, label: "Já lançado nesta fatura" };
+            }
           }
-          return Math.abs(Date.parse(ex.d) - rTime) <= 864e5 && norm(ex.t).slice(0, 6) === norm(row.t).slice(0, 6);
-        });
+
+          // 2. Em OUTRA fatura: NUNCA marcar parcela como duplicada de outro mês!
+          if (rPar || exPar) continue;
+          if (dtDiff <= 864e5 && sameWord) {
+            const exInv = invById[ex.inv];
+            // Só considera duplicado entre faturas se for no máximo 1 mês de distância (mesma compra jogada no mês vizinho)
+            if (exInv && Math.abs(monthDiff(exInv.close, destYm)) <= 1) {
+              return { sameInv: false, label: `Já lançado em ${invDisplayMonth(exInv, true)}` };
+            }
+          }
+        }
+        return null;
       };
 
       const refreshBatchChecks = (batch, autoDetectRoute) => {
@@ -6033,7 +6074,9 @@
             if (infPar) { r.par = infPar.par; r.inferredSid = infPar.sid; }
           }
           r.destClose = computeRowDestClose(batch, r);
-          r.dup = isDuplicateRow(batch, r);
+          const dInfo = findDuplicateInfo(batch, r);
+          r.dup = !!dInfo;
+          r.dupLabel = dInfo ? dInfo.label : "";
           r.checked = !r.dup && r.kind === "purchase";
         });
       };
@@ -6114,6 +6157,24 @@
                </label>`
             : "";
 
+          // Conferência ao vivo com o total lido do PDF (somando novas marcadas + já existentes nesta fatura)
+          let pdfCheckHtml = "";
+          if (Number.isFinite(b.pdfTotal) && b.pdfTotal > 0) {
+            const targetInvObj = cartoes.invoices.find(i => i.card === b.card && i.close.slice(0, 7) === mainYm);
+            const alreadyInInv = targetInvObj ? round2(sum(cartoes.items.filter(x => x.inv === targetInvObj.id), x => x.v)) : 0;
+            const addingToMain = round2(sum(b.rows.filter(r => r.checked && (r.destClose || mainClose).slice(0, 7) === mainYm), r => r.v));
+            const finalSum = round2(alreadyInInv + addingToMain);
+            const diffPdf = round2(b.pdfTotal - finalSum);
+            const okPdf = Math.abs(diffPdf) < 0.05;
+            pdfCheckHtml = `
+              <div class="pdf-check-bar">
+                <span>Total no PDF: <b>${esc(R(b.pdfTotal))}</b> · fatura ficará <b>${esc(R(finalSum))}</b></span>
+                ${okPdf
+                  ? '<span class="pos"><b>Bate ✓</b></span>'
+                  : `<span style="color:var(--warn)"><b>Diferença: ${esc(R(Math.abs(diffPdf)))}</b></span>`}
+              </div>`;
+          }
+
           const rowsHtml = !b.rows.length
             ? `<div class="mut neg" style="padding:6px 0">Não encontrei compras válidas neste arquivo.</div>`
             : `
@@ -6126,17 +6187,18 @@
                 ${b.rows.map((r, rIdx) => {
                   const destCl = r.destClose || mainClose;
                   const destDiff = destCl.slice(0, 7) !== mainYm;
-                  const destBadge = destDiff ? ` <span class="badge b-sched">→ ${esc(closeToDisplayMonth(b.card, destCl, true))}</span>` : "";
-                  const badge = r.dup
-                    ? ' <span class="badge b-pause">Já lançado</span>'
-                    : (r.kind === "payment"
-                      ? ' <span class="badge b-pause">Pagamento da fatura</span>'
-                      : (r.kind === "refund" ? ' <span class="badge b-real">Estorno / Crédito</span>' : ""));
+                  const badges = [];
+                  if (r.par) badges.push(`<span class="badge b-par">${esc(r.par)}</span>`);
+                  if (destDiff) badges.push(`<span class="badge b-sched">→ ${esc(closeToDisplayMonth(b.card, destCl, true))}</span>`);
+                  if (r.dup) badges.push(`<span class="badge b-pause">${esc(r.dupLabel || "Já lançado")}</span>`);
+                  else if (r.kind === "payment") badges.push(`<span class="badge b-pause">Pagamento da fatura anterior</span>`);
+                  else if (r.kind === "refund") badges.push(`<span class="badge b-real">Estorno / Crédito</span>`);
                   return `
                     <label class="csv-row${(!r.checked && (r.dup || r.kind !== "purchase")) ? " is-dim" : ""}">
                       <input type="checkbox" data-b="${bIdx}" data-r="${rIdx}"${r.checked ? " checked" : ""}>
                       <div class="cm">
-                        <div>${esc(icon(r.c))} ${esc(r.t)}${r.par ? ` <span class="badge b-par">${esc(r.par)}</span>` : ""}${destBadge}${badge}</div>
+                        <div>${esc(icon(r.c))} ${esc(r.t)}</div>
+                        ${badges.length ? `<div class="csv-badges">${badges.join("")}</div>` : ""}
                         <div class="mut">${esc(dmy(r.d))}/${esc(r.d.slice(2, 4))} · ${esc(cn(r.c))}</div>
                       </div>
                       <b class="${r.v > 0 ? "neg" : "pos"}">${esc(R(r.v))}</b>
@@ -6159,6 +6221,7 @@
                 </select>
               </div>
               ${routeRuleHtml}
+              ${pdfCheckHtml}
               <div class="row" style="margin-top:4px;cursor:pointer" data-toggle-batch="${bIdx}">
                 <span class="mut">${esc(statsBits.join(" · "))}</span>
                 <span><b>${esc(R(selVal))}</b> <span class="mut">${b.expanded ? "▲" : "▼"}</span></span>
@@ -6221,6 +6284,7 @@
               targetInvId: inf.invId,
               newClose: inf.close,
               newDue: inf.due,
+              pdfTotal: parsed.pdfTotal || null,
               routeByDate: true,
               needsPass: false,
               passErr: "",
@@ -6365,7 +6429,7 @@
           paintPreview();
           return;
         }
-               if (btn.dataset.unlockBatch !== undefined) {
+        if (btn.dataset.unlockBatch !== undefined) {
           const idx = Number(btn.dataset.unlockBatch);
           const b = batches[idx];
           const passInp = q(`#pdfPass_${idx}`);
@@ -6381,6 +6445,7 @@
             target.targetInvId = inf.invId;
             target.newClose = inf.close;
             target.newDue = inf.due;
+            target.pdfTotal = parsed.pdfTotal || null;
             target.needsPass = false;
             target.passErr = "";
             refreshBatchChecks(target, true);
@@ -6391,10 +6456,7 @@
             let extraUnlocked = 0;
             for (const other of batches) {
               if (!other.needsPass || other === b) continue;
-              try {
-                await unlockOne(other);
-                extraUnlocked++;
-              } catch (e2) {}
+              try { await unlockOne(other); extraUnlocked++; } catch (e2) {}
             }
             paintPreview();
             if (extraUnlocked) showToast(`+${extraUnlocked} PDF${extraUnlocked === 1 ? "" : "s"} desbloqueado${extraUnlocked === 1 ? "" : "s"} com a mesma senha ✓`);
@@ -6433,6 +6495,9 @@
               if (!invObj) {
                 invObj = findOrCreateInvoiceForClose(b.card, destClose);
                 if (destClose === mainClose && b.newDue) invObj.due = b.newDue;
+              }
+              if (invObj && destClose.slice(0, 7) === mainClose.slice(0, 7) && Number.isFinite(b.pdfTotal) && b.pdfTotal > 0) {
+                invObj.pdfTotal = b.pdfTotal;
               }
               if (!invObj) return;
               touchedInvIds.add(invObj.id);
@@ -6522,9 +6587,14 @@
           const pairKey = [a.id, b.id].sort().join("|");
           if (dupOkSet.has(pairKey)) continue;
           const sameInv = a.inv === b.inv;
+          const aPar = String(a.par || "").trim();
+          const bPar = String(b.par || "").trim();
+          // Parcelas em faturas diferentes (ex.: 1/6 e 2/6) NUNCA são duplicadas!
+          if (!sameInv && (aPar || bPar)) continue;
+          if (sameInv && aPar && bPar && aPar !== bPar) continue;
           const dtDiff = Math.abs(aTime - Date.parse(b.d));
           const sameName = norm(a.t).slice(0, 6) === norm(b.t).slice(0, 6);
-          if ((sameInv && (dtDiff <= 864e5 || sameName)) || (dtDiff <= 864e5 && sameName)) {
+          if ((sameInv && (dtDiff <= 864e5 || sameName)) || (!sameInv && dtDiff <= 864e5 && sameName)) {
             dupPairs.push({ pairKey, keep: a, extra: b, inv: invById[b.inv] });
             seenDupIds.add(b.id);
           }
@@ -6560,18 +6630,22 @@
       });
       misplaced.sort((a, b) => b.item.d.localeCompare(a.item.d));
 
-      // 4. Conferência de cada fatura (faturas zeradas são informativas, nunca erro!)
+      // 4. Conferência de cada fatura cruzando com Valor real, Total do PDF e Pagamento no extrato bancário!
       const invChecks = cartoes.invoices.slice()
         .sort((a, b) => b.close.localeCompare(a.close))
         .map(invc => {
           const its = cartoes.items.filter(x => x.inv === invc.id);
           const itemsSum = round2(sum(its, x => x.v));
           const hasReal = invc.open && Number.isFinite(invc.realVal);
+          const hasPdfTot = Number.isFinite(invc.pdfTotal) && invc.pdfTotal > 0;
+          const payTx = invPayment(invc);
+          const paidVal = payTx ? round2(-payTx.v) : null;
           let status = "ok";
           let note = `${its.length} lanç. · soma ${R(itemsSum)}`;
+
           if (!its.length) {
             status = "zero";
-            note = "Fatura zerada · R$ 0,00";
+            note = paidVal ? `Sem compras importadas · pago no extrato ${R(paidVal)}` : "Fatura zerada · R$ 0,00";
           } else if (hasReal) {
             const diff = round2(invc.realVal - itemsSum);
             if (Math.abs(diff) >= 0.01) {
@@ -6584,7 +6658,23 @@
             }
           } else if (!invc.open && Number.isFinite(invc.total) && Math.abs(itemsSum - invc.total) >= 0.01) {
             status = "diff-closed";
-            note = `Soma das compras ${R(itemsSum)} ≠ total antigo ${R(invc.total)}`;
+            note = `Soma das compras ${R(itemsSum)} ≠ total salvo ${R(invc.total)}${paidVal ? ` · pago no extrato ${R(paidVal)}` : ""}`;
+          } else if (hasPdfTot) {
+            const diffP = round2(invc.pdfTotal - itemsSum);
+            if (Math.abs(diffP) < 0.05) {
+              note = `${its.length} lanç. · bate 100% com o PDF (${R(itemsSum)})`;
+            } else {
+              status = "diff-open";
+              note = `Soma ${R(itemsSum)} · total no PDF ${R(invc.pdfTotal)} (diferença ${R(Math.abs(diffP))})`;
+            }
+          } else if (paidVal) {
+            const diffB = round2(paidVal - itemsSum);
+            if (Math.abs(diffB) < 0.05) {
+              note = `${its.length} lanç. · bate 100% com o extrato (${R(paidVal)})`;
+            } else {
+              status = "diff-open";
+              note = `Soma ${R(itemsSum)} · pago no extrato ${R(paidVal)} (diferença ${R(Math.abs(diffB))})`;
+            }
           }
           return { inv: invc, count: its.length, itemsSum, status, note };
         });
@@ -7302,6 +7392,24 @@
 
       const launchCard = e.target.closest("[data-launch-card]");
       if (launchCard) { e.stopPropagation(); citemNewModal({ card: launchCard.dataset.launchCard }); return; }
+
+      const markPaidInv = e.target.closest("[data-mark-paid-inv]");
+      if (markPaidInv) {
+        e.stopPropagation();
+        const invc = cartoes.invoices.find(i => i.id === markPaidInv.dataset.markPaidInv);
+        if (invc) {
+          invc.paidManual = true;
+          save(true);
+          draw();
+          showToast(`${invc.card} · ${invDisplayMonth(invc, true)} marcada como paga ✓`, () => {
+            delete invc.paidManual;
+            save(true);
+            draw();
+            showToast("Desfeito");
+          });
+        }
+        return;
+      }
 
       const payInv = e.target.closest("[data-pay-inv]");
       if (payInv) {
