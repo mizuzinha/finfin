@@ -2516,10 +2516,19 @@
     }
 
     function invPayment(invc) {
-      const end = `${invPayMonth(invc)}-31`;
-      const cand = tx.filter(x => x.v < 0 && lumpCard(x) === invc.card && x.d > invc.close && x.d <= end);
+      const due = dueOf(invc);
+      const dueMs = Date.parse(due);
       const val = invPayable(invc);
-      return cand.find(x => Math.abs(-x.v - val) < 0.02) || cand.find(x => x.d.slice(0, 7) === invPayMonth(invc)) || null;
+      // Procura "Cartão Nubank/Santander/Itaú" numa janela de 12 dias antes até 15 dias depois do vencimento
+      const cand = tx.filter(x => {
+        if (x.v >= 0 || lumpCard(x) !== invc.card) return false;
+        const diffDays = (Date.parse(x.d) - dueMs) / 864e5;
+        return diffDays >= -12 && diffDays <= 15;
+      });
+      if (!cand.length) return null;
+      const exact = cand.find(x => Math.abs(-x.v - val) < 0.05);
+      if (exact) return exact;
+      return cand.sort((a, b) => Math.abs(Date.parse(a.d) - dueMs) - Math.abs(Date.parse(b.d) - dueMs))[0];
     }
     const isInvoicePaid = (invc) => !!(invc && (invc.paidManual || invPayment(invc)));
 
@@ -3461,6 +3470,17 @@
               <div style="text-align:right"><b style="font-size:18px">${esc(R(cur))}</b><div class="mut">${invc.open ? (hasReal ? "real " : "lançado ") : ""}${expanded ? "▲" : "▼"}</div></div>
             </div>
             ${dueWeekendNote}
+            ${!invc.open && payTx ? (() => {
+              const paidV = round2(-payTx.v);
+              const diffB = round2(itemsSum - paidV);
+              const okB = Math.abs(diffB) < 0.05;
+              return `<div class="mut" style="margin-top:5px">
+                Extrato (${esc(dmy(payTx.d))}): <b>${esc(R(paidV))}</b> ·
+                ${okB
+                  ? '<span class="pos"><b>bate ✓</b></span>'
+                  : `<span class="neg"><b>${diffB > 0 ? esc(R(diffB)) + " a mais na fatura" : "falta lançar " + esc(R(-diffB))}</b></span>`}
+              </div>`;
+            })() : ""}
             ${invc.note ? `<div class="mut" style="margin-top:6px">${esc(invc.note)}</div>` : ""}
             ${openInfo}
             ${parHintHtml}
@@ -5439,7 +5459,7 @@
       out: "10", outubro: "10", nov: "11", novembro: "11", dez: "12", dezembro: "12"
     };
 
-    const BILL_PAY_RE = /pagamento\s+(recebido|efetuado|fatura|online|on\s*line|de\s+fatura|realizado|pix|boleto)|pagto\.?\s*(fatura|efetuado|recebido|cartao|debito)|saldo\s+(anterior|fatura\s+anterior)|credito\s+em\s+fatura|fatura\s+paga|deb\.?\s*aut\.?\s*fatura/;
+    const BILL_PAY_RE = /pagamento\s+(recebido|efetuado|fatura|online|on\s*line|de\s+fatura|realizado|pix|boleto)|pagto\.?\s*(fatura|efetuado|recebido|cartao|debito)|saldo\s+(anterior|fatura\s+anterior)|credito\s+em\s+fatura|fatura\s+paga|deb\.?\s*aut(?:om|omatico)?\.?\s*(?:de\s+)?fatura/;
 
     function splitCsvLine(line, sep) {
       const out = [];
@@ -5615,30 +5635,83 @@
       return pdfJsPromise;
     }
 
+    /** Agrupa itens de texto em linhas (mesma coordenada Y dentro de 3.2pt, ordenados por X) */
+    function bucketPdfItemsToLines(items) {
+      const buckets = [];
+      items.forEach(it => {
+        let b = buckets.find(row => Math.abs(row.y - it.y) <= 3.2);
+        if (!b) { b = { y: it.y, items: [] }; buckets.push(b); }
+        b.items.push(it);
+      });
+      buckets.sort((a, b) => b.y - a.y);
+      return buckets.map(b => {
+        b.items.sort((a, c) => a.x - c.x);
+        return b.items.map(i => i.str).join(" ");
+      });
+    }
+
     async function extractPdfLines(arrayBuffer, password) {
       const pdfjs = await loadPdfJs();
       const params = { data: arrayBuffer.slice(0) };
       if (password) params.password = password;
       const doc = await pdfjs.getDocument(params).promise;
       const allLines = [];
+      const moneyRe = /\d,\d{2}\b/;
+      const dateRe = /\b\d{2}\/\d{2}\b/;
+
       for (let p = 1; p <= doc.numPages; p++) {
         const page = await doc.getPage(p);
+        const vp = page.getViewport({ scale: 1 });
+        const pageW = vp.width || 595;
         const tc = await page.getTextContent();
-        const buckets = [];
+        const items = [];
         tc.items.forEach(it => {
           const str = String(it.str || "").trim();
           if (!str) return;
-          const x = it.transform[4];
-          const y = it.transform[5];
-          let b = buckets.find(row => Math.abs(row.y - y) <= 3.2);
-          if (!b) { b = { y, items: [] }; buckets.push(b); }
-          b.items.push({ x, str });
+          items.push({
+            x: it.transform[4],
+            y: it.transform[5],
+            w: Number(it.width) || 0,
+            str
+          });
         });
-        buckets.sort((a, b) => b.y - a.y);
-        buckets.forEach(b => {
-          b.items.sort((a, c) => a.x - c.x);
-          allLines.push(b.items.map(i => i.str).join(" "));
+        if (!items.length) continue;
+
+        // Detecta layout de 2 colunas (como faturas PDF do Santander):
+        // Em 1 coluna, valores (R$) ficam só à direita; em 2 colunas, AMBAS as metades têm valores e/ou datas!
+        const candidates = [0.46, 0.475, 0.485, 0.495, 0.505, 0.515].map(r => pageW * r);
+        let bestSplit = pageW * 0.49;
+        let minCross = Infinity;
+        candidates.forEach(sx => {
+          const cross = items.filter(it => it.x < sx - 4 && (it.x + it.w) > sx + 4).length;
+          if (cross < minCross) { minCross = cross; bestSplit = sx; }
         });
+
+        const leftItems = [];
+        const rightItems = [];
+        let leftMoney = 0, rightMoney = 0, leftDates = 0, rightDates = 0;
+
+        items.forEach(it => {
+          const centerX = it.x + it.w * 0.5;
+          if (centerX < bestSplit) {
+            leftItems.push(it);
+            if (moneyRe.test(it.str)) leftMoney++;
+            if (dateRe.test(it.str)) leftDates++;
+          } else {
+            rightItems.push(it);
+            if (moneyRe.test(it.str)) rightMoney++;
+            if (dateRe.test(it.str)) rightDates++;
+          }
+        });
+
+        const isTwoCol = (leftMoney >= 2 && rightMoney >= 2) || (leftDates >= 2 && rightDates >= 2);
+        if (isTwoCol) {
+          // Lê toda a coluna esquerda de cima para baixo, depois toda a coluna direita!
+          allLines.push(...bucketPdfItemsToLines(leftItems));
+          allLines.push(...bucketPdfItemsToLines(rightItems));
+        } else {
+          allLines.push(...bucketPdfItemsToLines(items));
+        }
       }
       return allLines;
     }
@@ -5647,13 +5720,34 @@
       const fullText = lines.join("\n");
       const fullNorm = norm(fullText);
 
-      // Tenta achar data de fechamento, vencimento e valor total no cabeçalho do PDF
+      // Tenta achar vencimento, fechamento (incluindo formato Santander "Esta Fatura 28/01/26 a 24/02/26") e total no PDF
       let pdfClose = null, pdfDue = null, pdfTotal = null;
-      const mClose = fullNorm.match(/(?:fechamento|fech\.?\s*da\s*fatura|data\s+de\s+fechamento|corte)[^\d]{0,20}(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
-      if (mClose) pdfClose = parseCsvDate(mClose[1], fallbackYear);
-      const mDue = fullNorm.match(/(?:vencimento|vence\s+em|data\s+de\s+vencimento)[^\d]{0,20}(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
+      const mDue = fullNorm.match(/(?:vencimento|vence\s+em|data\s+de\s+vencimento)[^\d]{0,24}(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
       if (mDue) pdfDue = parseCsvDate(mDue[1], fallbackYear);
-      const mTot = fullNorm.match(/(?:total\s+a\s+pagar|valor\s+total(?:\s+da\s+fatura)?|total\s+desta\s+fatura|total\s+da\s+fatura|saldo\s+desta\s+fatura)[^\d]{0,24}(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})/);
+
+      const refYearHint = pdfDue
+        ? Number(pdfDue.slice(0, 4))
+        : (detectHintMonthFromFilename(fileName)?.ym ? Number(detectHintMonthFromFilename(fileName).ym.slice(0, 4)) : Number(fallbackYear));
+      const refMonthHint = pdfDue ? Number(pdfDue.slice(5, 7)) : null;
+
+      // 1. Santander: "Esta Fatura ... 28/01/26 a 24/02/26"
+      const mEstFat = fullNorm.match(/esta\s+fatura[^\d]{0,30}\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\s*a\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
+      if (mEstFat) pdfClose = parseCsvDate(mEstFat[1], refYearHint);
+
+      // 2. Genérico: "Fechamento: DD/MM/AAAA" ou "Corte: DD/MM/AAAA"
+      if (!pdfClose) {
+        const mClose = fullNorm.match(/(?:fechamento|fech\.?\s*da\s*fatura|data\s+de\s+fechamento|corte)[^\d]{0,20}(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
+        if (mClose) pdfClose = parseCsvDate(mClose[1], refYearHint);
+      }
+
+      // 3. Santander pág. 1: "compras e pagamentos realizados até 24/02"
+      if (!pdfClose) {
+        const mAte = fullNorm.match(/realizados?\s+ate[^\d]{0,12}(\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)/);
+        if (mAte) pdfClose = parseCsvDate(mAte[1], refYearHint, refMonthHint);
+      }
+
+      // Total da fatura no PDF (prioriza "Saldo Desta Fatura" / "Total a Pagar")
+      const mTot = fullNorm.match(/(?:saldo\s+desta\s+fatura|total\s+a\s+pagar|valor\s+total(?:\s+da\s+fatura)?|total\s+desta\s+fatura|total\s+da\s+fatura)[^\d]{0,28}(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})/);
       if (mTot) {
         const tv = parseMoney(mTot[1]);
         if (Number.isFinite(tv) && tv > 0) pdfTotal = round2(tv);
@@ -5663,16 +5757,20 @@
       const refYear = Number(refDate.slice(0, 4));
       const refMonth = Number(refDate.slice(5, 7));
 
-      const skipLineRe = /^(total|subtotal|limite|resumo|encargos|juros\s+de|cet\s|valor\s+total|pagamento\s+minimo|fatura\s+anterior|saldo\s+parcelado|opcoes\s+de\s+parcelamento|demonstrativo|detalhamento|data\s+descri)/;
-      const stopPdfRe = /(parcelamentos?\s+futuros?|compras\s+parceladas\s+a\s+vencer|proximas\s+faturas|parcelas\s+a\s+vencer|resumo\s+de\s+parcelas\s+futuras)/;
+      const skipLineRe = /^(total|subtotal|limite|resumo|encargos|juros\s+de|cet\s|valor\s+total|pagamento\s+minimo|fatura\s+anterior|saldo\s+parcelado|opcoes\s+de\s+parcelamento|demonstrativo|detalhamento|data\s+descri|saldo\s+anterior|saldo\s+desta\s+fatura)/;
+      const stopPdfRe = /(saldo\s+total\s+consolidado\s+de\s+obrigacoes\s+futuras|parcelamentos?\s+futuros?|compras\s+parceladas\s+a\s+vencer|proximas\s+faturas|parcelas\s+a\s+vencer|resumo\s+de\s+parcelas\s+futuras)/;
       const rawRows = [];
 
       for (const rawLine of lines) {
         const line = rawLine.replace(/\s+/g, " ").trim();
         if (line.length < 10) continue;
         if (stopPdfRe.test(norm(line))) break;
-        // Procura data no início da linha (ou logo após número de item): DD/MM ou DD/MM/AAAA
-        const dm = line.match(/^(?:\d{1,3}\s+)?(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+(.+?)\s+([-−]?\s*(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}\s*[CD−-]?)$/i);
+
+        // Remove ícones/símbolos que o Santander coloca antes da data (ex.: "@ ", "))) ", número da linha)
+        const cleanLine = line.replace(/^(?:[^\d\w\s]{1,6}\s*|\d{1,3}\s+)/, "").trim();
+
+        // Data DD/MM ou DD/MM/AAAA + descrição (+ parcela) + valor R$ (+ opcional US$ no fim)
+        const dm = cleanLine.match(/^(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+(.+?)\s+([-−]?\s*(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}\s*[CD−-]?)(?:\s+(?:US\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2})?$/i);
         if (!dm) continue;
 
         const rawD = dm[1];
@@ -5692,14 +5790,14 @@
         } else {
           const [dd, mm] = rawD.split("/").map(Number);
           if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
-            // Se fatura fecha em Jan/Fev e compra é de Nov/Dez, é do ano anterior
+            // Se fatura fecha em Jan/Fev/Mar e compra/parcela é de mês posterior (ex.: 31/08, 10/06), é do ano anterior
             const yr = (mm > refMonth + 1) ? (refYear - 1) : refYear;
             dStr = `${yr}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
           }
         }
         if (!dStr) continue;
 
-        // Extrai parcela (ex.: "02/06" ou "2/6")
+        // Extrai parcela (ex.: "06/10", "02/02", "2/6")
         let par = "";
         const pm = desc.match(/(?:parcela\s*|parc\.?\s*)?(\d{1,2})\s*(?:\/|\bde\b|-)\s*(\d{1,2})\b/i);
         if (pm) {
@@ -6659,27 +6757,31 @@
           } else if (!invc.open && Number.isFinite(invc.total) && Math.abs(itemsSum - invc.total) >= 0.01) {
             status = "diff-closed";
             note = `Soma das compras ${R(itemsSum)} ≠ total salvo ${R(invc.total)}${paidVal ? ` · pago no extrato ${R(paidVal)}` : ""}`;
+          } else if (paidVal) {
+            const diffB = round2(itemsSum - paidVal);
+            if (Math.abs(diffB) < 0.05) {
+              note = `${its.length} lanç. · bate 100% com o extrato (${R(paidVal)} em ${dmy(payTx.d)})`;
+            } else {
+              status = "diff-open";
+              note = `Fatura ${R(itemsSum)} ≠ Extrato ${R(paidVal)} (${dmy(payTx.d)}) · ${diffB > 0 ? R(diffB) + " a mais" : "falta " + R(-diffB)}`;
+            }
           } else if (hasPdfTot) {
-            const diffP = round2(invc.pdfTotal - itemsSum);
+            const diffP = round2(itemsSum - invc.pdfTotal);
             if (Math.abs(diffP) < 0.05) {
               note = `${its.length} lanç. · bate 100% com o PDF (${R(itemsSum)})`;
             } else {
               status = "diff-open";
               note = `Soma ${R(itemsSum)} · total no PDF ${R(invc.pdfTotal)} (diferença ${R(Math.abs(diffP))})`;
             }
-          } else if (paidVal) {
-            const diffB = round2(paidVal - itemsSum);
-            if (Math.abs(diffB) < 0.05) {
-              note = `${its.length} lanç. · bate 100% com o extrato (${R(paidVal)})`;
-            } else {
-              status = "diff-open";
-              note = `Soma ${R(itemsSum)} · pago no extrato ${R(paidVal)} (diferença ${R(Math.abs(diffB))})`;
-            }
           }
           return { inv: invc, count: its.length, itemsSum, status, note };
         });
 
-      const diffClosed = invChecks.filter(x => x.status === "diff-closed");
+      // Ordena colocando faturas que NÃO batem com o extrato lá no topo da conferência
+      const prio = { "diff-open": 0, "diff-closed": 1, "ok": 2, "zero": 3 };
+      invChecks.sort((a, b) => (prio[a.status] - prio[b.status]) || b.inv.close.localeCompare(a.inv.close));
+
+      const diffClosed = invChecks.filter(x => x.status === "diff-closed" || x.status === "diff-open");
       const totalIssues = dupPairs.length + billPayments.length + missingPars.length + misplaced.length + diffClosed.length;
       const hasDismissed = (ok.dup.length + ok.pay.length + ok.misp.length) > 0;
 
