@@ -1584,7 +1584,7 @@
       ["^(presente )?mamis?\\b", "Mami"],
       ["pc gamer", "Mimos"],
       ["13°|13º|adiantam", "Salário"],
-      ["amazon\\s*prime|spotify|youtube\\s*premium|youtubepremium|apple\\.com\\/bill|netflix|disney\\+|disney\\s*plus|hbo|max\\.com|globoplay|icloud|google\\s*one|chatgpt|openai|claude\\.ai|canva|adobe|audible|kindle\\s*unlim|meli\\+|clube\\s*ifood|rappi\\s*prime|gympass|wellhub|totalpass", "Assinaturas"],
+      ["amazon\\s*prime|spotify|youtube\\s*premium|youtubepremium|apple\\.com\\/bill|netflix|disney\\+|disney\\s*plus|hbo|max\\.com|globoplay|icloud|google\\s*one|chatgpt|openai|claude\\.ai|canva|adobe|audible|kindle\\s*unlim|meli\\+|clube\\s*ifood|rappi\\s*prime|gympass|wellhub|totalpass|allugator", "Assinaturas"],
       ["\\b(iof|juros|multa|encargos?|anuidade|rotativo|mora|atraso|aval\\s+emerg|seguro\\s+(?:cartao|fatura|prestamista|perda|roubo|protegido|ita)|tarifa\\s+(?:de\\s+)?(?:manutencao|cesta|pacote|bancaria|cartao|saque|emissao)|taxa\\s+(?:de\\s+)?(?:saque|parcelamento|emissao|juros|mora|operacao))\\b", "Juros e multas"],
       ["ubatuba|guaruja|\\bguaru\\b|\\bcunha\\b|airbnb|booking|decolar|\\bhotel\\b|pousada|hospedag|gol\\s+linhas|latam|azul\\s+linhas|passagem\\s+aerea|buser|clickbus|viagem", "Viagens"],
       ["caixinha|resgate|amortiza|retirada invest|stip|dolares|irrf|cor ir|c6|liberacao|dindin|privilege|invest", "Investimento"],
@@ -1599,7 +1599,7 @@
       ["english|curso|udemy|alura|coursera|livro|livraria|faculdade|escola|duolingo", "Educação"],
       ["madeira|tinta|leroy|telhanorte|dicico|ferragens|decora|movel|moveis|colchao|lencol|toalha|casas\\s*bahia|tok\\s*&?\\s*stok|camicado|westwing|\\betna\\b|eletrodomest|utilidade|cozinha|cama\\s*mesa", "Casa"],
       ["99food|ifood|rappi|uber\\s*eats|restaurante|lamen|kazu|pizza|hamburg|burger|mcdonald|sushi|japa|gelato|sorvete|cafe|cafeteria|starbucks|padaria|lanchonete|churrasc|\\bbar\\b|\\bpub\\b|boteco|esfiha|tapioca|acai|caldo|bao|drink|cerveja|chopp|almoco|jantar|bistro|outback|madero", "Delivery e rolê"],
-      ["mercado\\s*livre|mercadolivre|mercado\\*|puff|whey|amz|\\bml\\b|presente|amazon|shopee|shein|aliexpress|magalu|magazine\\s*luiza|americanas|kabum|renner|zara|c&a|riachuelo|hering|nike|adidas|corset|roupa|gucci|calca|tattoo|allugator", "Compras"],
+      ["mercado\\s*livre|mercadolivre|mercado\\*|puff|whey|amz|\\bml\\b|presente|amazon|shopee|shein|aliexpress|magalu|magazine\\s*luiza|americanas|kabum|renner|zara|c&a|riachuelo|hering|nike|adidas|corset|roupa|gucci|calca|tattoo", "Compras"],
       ["feira|mercado|supermerc|hipermerc|atacad|assai|carrefour|pao\\s*de\\s*acucar|hortifruti|sacolao|acougue|peixaria|ovos|salada|fruta|macarr|trufa|chocolate|coco|frango|bolachinha|bebida|carnes|aveia|energetico|morango|comida|zaffari|st\\s*marche|oxxo|hirota|sonda|nagumo", "Mercado"],
       ["uber|99\\s*ride|99app|99\\s*pop|cabify|carona|gasolina|combustivel|posto\\s|shell|ipiranga|petrobras|estacionamento|estapar|zona\\s*azul|bilhete|metro|onibus|pedagio|sem\\s*parar|veloe|transfer|^ida sp|^volta", "Transporte"],
       ["role|karoke|karaoke|ingresso|sympla|eventim|cinema|cinemark|\\buci\\b|kinoplex|teatro|\\bshow\\b|jogo|steam|playstation|xbox|nintendo|velas|jardim|chacara|passaporte|parque|museu", "Lazer"]
@@ -2210,11 +2210,34 @@
     /** Um lançamento é considerado realizado apenas se não estiver pendente e tiver data <= hoje */
     const isRealized = (t) => !t.pend && t.d <= T0;
 
+    /** Normaliza nome do estabelecimento ignorando números de pedido, asteriscos e parênteses */
+    function merchantKey(raw) {
+      return norm(raw || "")
+        .replace(/\s*\(.*?\)\s*/g, " ")
+        .replace(/\b(?:order|or|pedido|cod|ref|id|nf|nfe)[#:\s\-]*\d+\b/g, " ")
+        .replace(/[*#\-]+/g, " ")
+        .replace(/\b\d{4,}\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function upsertUserRule(rawDesc, catId) {
+      const kw = merchantKey(rawDesc) || norm(rawDesc);
+      if (!kw || kw.length < 3 || !cats.some(x => x.id === catId)) return false;
+      userRules = userRules.filter(([k]) => (merchantKey(k) || norm(k)) !== kw);
+      userRules.unshift([kw, catId]);
+      return true;
+    }
+
     function guess(text) {
       const s = norm(text);
       if (!s) return "Outros";
+      const mk = merchantKey(text);
       for (const [kw, catId] of userRules) {
-        if (kw && s.includes(norm(kw)) && cats.some(x => x.id === catId)) return catId;
+        if (!kw || !cats.some(x => x.id === catId)) continue;
+        const nkw = norm(kw);
+        const mkw = merchantKey(kw);
+        if ((nkw && s.includes(nkw)) || (mkw && mkw.length >= 3 && mk.includes(mkw))) return catId;
       }
       for (let i = 0; i < RULES.length; i++) {
         if (disabledRules.includes(i)) continue;
@@ -3575,24 +3598,62 @@
 
     function renderCatDetail() {
       const L = (ca ? tx : tx.filter(x => x.d.slice(0, 7) === mo))
-        .filter(x => x.c === cd && isRealized(x))
-        .sort((a, b) => b.d.localeCompare(a.d) || (TXI[b.id] ?? 0) - (TXI[a.id] ?? 0));
-      const tot = sum(L, x => x.v);
+        .filter(x => x.c === cd && isRealized(x));
+      const ci = cardItemsFor(cd, ca ? null : mo);
+      const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
+
+      const unified = [
+        ...L.map(x => ({
+          kind: "tx",
+          d: x.d,
+          sortD: x.d,
+          month: x.d.slice(0, 7),
+          signedV: x.v,
+          ord: TXI[x.id] ?? 0,
+          item: x
+        })),
+        ...ci.map(x => {
+          const invc = invById[x.inv];
+          const payM = invc ? invPayMonth(invc) : x.d.slice(0, 7);
+          const parM = String(x.par || "").trim().match(/^(\d+)\/(\d+)$/);
+          const isLaterPar = !!(parM && Number(parM[1]) >= 2 && invc && payM > x.d.slice(0, 7));
+          const grpM = isLaterPar ? payM : x.d.slice(0, 7);
+          let sortD = x.d;
+          if (isLaterPar) {
+            const [y, m] = grpM.split("-").map(Number);
+            const maxD = new Date(y, m, 0).getDate();
+            const dayNum = Math.min(Number(x.d.slice(8)) || 1, maxD);
+            sortD = `${grpM}-${String(dayNum).padStart(2, "0")}`;
+          }
+          return {
+            kind: "card",
+            d: x.d,
+            sortD,
+            month: grpM,
+            signedV: round2(-x.v),
+            ord: -1,
+            item: x
+          };
+        })
+      ].sort((a, b) => b.sortD.localeCompare(a.sortD) || b.ord - a.ord || String(b.item.id).localeCompare(String(a.item.id)));
+
       let body = "";
       let cur = "";
-
-      L.forEach(x => {
-        const m = x.d.slice(0, 7);
-        if (ca && m !== cur) {
-          cur = m;
-          const mSum = sum(L.filter(y => y.d.slice(0, 7) === m), y => y.v);
-          body += `<div class="gh"><b>${esc(mname(m))}</b><span>${esc(R(Math.abs(mSum)))}</span></div>`;
+      unified.forEach(entry => {
+        if (ca && entry.month !== cur) {
+          cur = entry.month;
+          const mSum = sum(unified.filter(y => y.month === cur), y => y.signedV);
+          body += `<div class="gh"><b>${esc(mname(cur))}</b><span class="${mSum < 0 ? "neg" : "pos"}">${esc(R(Math.abs(mSum)))}</span></div>`;
         }
-        body += li(x);
+        body += entry.kind === "tx" ? li(entry.item) : citemRow(entry.item, true);
       });
-      const ci = cardItemsFor(cd, ca ? null : mo).sort((a, b) => b.d.localeCompare(a.d));
-      if (ci.length) body += `<div class="gh"><b>No cartão</b><span>${esc(R(sum(ci, x => x.v)))}</span></div>` + ci.map(x => citemRow(x, true)).join("");
-      const tot2 = round2(tot - sum(ci, x => x.v));
+
+      const tot2 = round2(sum(unified, e => e.signedV));
+      const totalCnt = unified.length;
+      const cntParts = [];
+      if (L.length) cntParts.push(`${L.length} na conta`);
+      if (ci.length) cntParts.push(`${ci.length} no cartão`);
+      const cntDetail = cntParts.length > 1 ? ` (${cntParts.join(" · ")})` : "";
 
       return `
         ${ca ? topHeader(cn(cd)) : topHeader()}
@@ -3609,7 +3670,7 @@
             <div class="row" style="justify-content:flex-start;gap:10px">${ib(cd)}<b style="font-size:18px">${esc(cn(cd))}</b></div>
             <b class="${tot2 < 0 ? "neg" : "pos"}" style="font-size:20px">${esc(R(Math.abs(tot2)))}</b>
           </div>
-          <div class="mut" style="margin-top:6px">${L.length} lançamento${L.length === 1 ? "" : "s"} realizado${L.length === 1 ? "" : "s"} · ${ca ? "mais recentes primeiro" : esc(mname(mo))}</div>
+          <div class="mut" style="margin-top:6px">${totalCnt} lançamento${totalCnt === 1 ? "" : "s"}${cntDetail} · ${ca ? "mais recentes primeiro" : esc(mname(mo))}</div>
         </div>
         <div class="card">${body || '<div class="mut">Sem lançamentos realizados por aqui.</div>'}</div>`;
     }
@@ -5345,6 +5406,7 @@
         .join("");
 
       let scope = "all"; // "all" | "outros" | "comida" | "novas"
+      let saveRules = true;
       const filtered = () => items.filter(it => {
         if (scope === "outros") return it.from === "Outros";
         if (scope === "comida") return it.from === "Comida";
@@ -5394,6 +5456,7 @@
                 <b>${esc(R(it.v))}</b>
               </div>`).join("") || '<div class="mut" style="padding:8px 0">Nada neste filtro.</div>'}
           </div>
+          <label class="chk" style="margin:8px 2px 2px"><input type="checkbox" id="rcSaveRules"${saveRules ? " checked" : ""}><span>Salvar regra automática para categorias que eu trocar (ex.: Allugator → Assinaturas)</span></label>
           <button type="button" class="sv" id="rcApplyBtn" data-rc-apply="1"${marked ? "" : " disabled"}>Aplicar em ${marked} lançamento${marked === 1 ? "" : "s"}</button>
         `;
       };
@@ -5431,19 +5494,58 @@
           }
           return;
         }
+        if (e.target.id === "rcSaveRules") {
+          saveRules = e.target.checked;
+          return;
+        }
         const catSel = e.target.closest("select[data-rc-cat]");
         if (catSel) {
           const found = items.find(x => x.key === catSel.dataset.rcCat);
           if (found) {
-            found.to = catSel.value;
+            const syncRowDom = (it) => {
+              const rEl = sh.querySelector(`[data-rc-row="${CSS.escape(it.key)}"]`);
+              if (!rEl) return;
+              rEl.classList.toggle("is-dim", !it.checked);
+              const rCb = rEl.querySelector("input[type='checkbox'][data-rc-key]");
+              if (rCb) rCb.checked = it.checked;
+              const rSel = rEl.querySelector("select[data-rc-cat]");
+              if (rSel) {
+                rSel.value = it.to;
+                rSel.classList.toggle("is-custom", it.custom);
+              }
+            };
+
+            const newCat = catSel.value;
+            found.to = newCat;
             found.custom = found.to !== found.suggested;
-            catSel.classList.toggle("is-custom", found.custom);
             found.checked = found.to !== found.from;
-            const row = catSel.closest(".csv-row");
-            if (row) {
-              row.classList.toggle("is-dim", !found.checked);
-              const rowCb = row.querySelector("input[type='checkbox'][data-rc-key]");
-              if (rowCb) rowCb.checked = found.checked;
+            syncRowDom(found);
+
+            // Propaga automaticamente para todos os outros lançamentos do mesmo estabelecimento na lista
+            const mk = merchantKey(found.t);
+            if (mk && mk.length >= 3) {
+              const siblings = items.filter(x => x.key !== found.key && merchantKey(x.t) === mk && x.to !== newCat);
+              if (siblings.length) {
+                const prevStates = siblings.map(s => ({ it: s, to: s.to, custom: s.custom, checked: s.checked }));
+                siblings.forEach(s => {
+                  s.to = newCat;
+                  s.custom = s.to !== s.suggested;
+                  s.checked = s.to !== s.from;
+                  syncRowDom(s);
+                });
+                showToast(
+                  `Aplicado também a mais ${siblings.length} de "${found.t}" → ${cn(newCat)}`,
+                  () => {
+                    prevStates.forEach(p => {
+                      p.it.to = p.to;
+                      p.it.custom = p.custom;
+                      p.it.checked = p.checked;
+                      syncRowDom(p.it);
+                    });
+                    updateApplyBtn();
+                  }
+                );
+              }
             }
             updateApplyBtn();
           }
@@ -5479,11 +5581,23 @@
         if (e.target.closest("[data-rc-apply]")) {
           const toApply = items.filter(x => x.checked && x.to !== x.from);
           if (!toApply.length) return;
-          toApply.forEach(x => { x.obj.c = x.to; });
+          let rulesCreated = 0;
+          const seenRuleKeys = new Set();
+          toApply.forEach(x => {
+            x.obj.c = x.to;
+            if (saveRules && x.custom) {
+              const mk = merchantKey(x.t);
+              if (mk && mk.length >= 3 && !seenRuleKeys.has(mk)) {
+                seenRuleKeys.add(mk);
+                if (upsertUserRule(x.t, x.to)) rulesCreated++;
+              }
+            }
+          });
           save(true, `Reclassificou ${toApply.length} lançamento${toApply.length === 1 ? "" : "s"}`);
           o.remove();
           draw();
-          showToast(`✨ ${toApply.length} lançamento${toApply.length === 1 ? "" : "s"} recategorizado${toApply.length === 1 ? "" : "s"} ✓`);
+          const rMsg = rulesCreated ? ` · ${rulesCreated} regra${rulesCreated === 1 ? "" : "s"} salva${rulesCreated === 1 ? "" : "s"}` : "";
+          showToast(`✨ ${toApply.length} lançamento${toApply.length === 1 ? "" : "s"} recategorizado${toApply.length === 1 ? "" : "s"}${rMsg} ✓`);
         }
       };
     }
@@ -5969,8 +6083,10 @@
       let armedDel = false;
       let rememberedExpr = it.expr || "";
       let rememberedVal = it.v;
-      const key = (s) => norm(s).replace(/\s*\(.*?\)\s*/g, "");
-      const same = cartoes.items.filter(x => x.id !== id && key(x.t) === key(it.t));
+      const itMk = merchantKey(it.t);
+      const same = itMk && itMk.length >= 3
+        ? cartoes.items.filter(x => x.id !== id && merchantKey(x.t) === itMk)
+        : cartoes.items.filter(x => x.id !== id && norm(x.t) === norm(it.t));
       const activeCat = ct(cat);
       const savedExprNote = rememberedExpr ? `🧮 calculado de: ${esc(rememberedExpr)}` : "";
 
@@ -6004,6 +6120,7 @@
         <div class="cat-grid" id="ch"></div>
 
         ${same.length ? `<label class="chk"><input type="checkbox" id="fAll" checked><span>Aplicar categoria aos outros ${same.length} lançamento${same.length === 1 ? "" : "s"} deste estabelecimento</span></label>` : ""}
+        <label class="chk"><input type="checkbox" id="fRule"><span>Criar regra automática para este estabelecimento (futuras compras)</span></label>
         <button class="sv" data-a="ok">Salvar alterações</button>
         ${it.sid ? '<label class="chk"><input type="checkbox" id="fDelAll" checked><span>Ao excluir, remover também as outras parcelas desta compra</span></label>' : ""}
         <button type="button" class="dl" data-a="del">Excluir lançamento</button>`);
@@ -6078,7 +6195,13 @@
           return;
         }
         if (b.dataset.k) { card = b.dataset.k; paintCards(); paintInvs(); paintParSug(); return; }
-        if (b.dataset.c) { cat = b.dataset.c; paintCats(); return; }
+        if (b.dataset.c) {
+          cat = b.dataset.c;
+          paintCats();
+          const fr = q("#fRule");
+          if (fr && cat !== it.c) fr.checked = true;
+          return;
+        }
         if (b.dataset.a === "del") {
           if (!armedDel) { armedDel = true; b.classList.add("arm"); b.textContent = "Toque de novo para excluir"; return; }
           const all = q("#fDelAll");
@@ -6116,9 +6239,17 @@
             if (!ok.misp.includes(it.id)) ok.misp.push(it.id);
           }
           const all = q("#fAll");
-          if (all && all.checked) same.forEach(x => { x.c = cat; });
+          let extraUpdated = 0;
+          if (all && all.checked) { same.forEach(x => { x.c = cat; extraUpdated++; }); }
+          const fr = q("#fRule");
+          let ruleSaved = false;
+          if (fr && fr.checked && newDesc) { ruleSaved = upsertUserRule(newDesc, cat); }
           recalcClosedInvoiceTotals(touched);
-          save(); o.remove(); draw(); showToast("Lançamento atualizado ✓");
+          save(); o.remove(); draw();
+          const bits = ["Atualizado"];
+          if (extraUpdated) bits.push(`+${extraUpdated} iguais`);
+          if (ruleSaved) bits.push("regra salva");
+          showToast(bits.join(" · ") + " ✓");
         }
       };
     }
