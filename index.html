@@ -1180,8 +1180,28 @@
     .csv-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ac); flex: none; margin: 0; }
     .csv-row .cm { flex: 1; min-width: 0; }
     .csv-row .cm > div:first-child { white-space: normal; word-break: break-word; line-height: 1.28; font-weight: 600; }
-    .csv-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .csv-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; }
     .csv-badges .badge { margin-left: 0; }
+    .rc-cat-sel {
+      width: auto !important;
+      max-width: 100%;
+      display: inline-block !important;
+      margin: 0 !important;
+      padding: 2px 8px !important;
+      font-size: 12px !important;
+      font-weight: 700;
+      border-radius: 999px !important;
+      border: 1px solid var(--ac) !important;
+      background: var(--ac2) !important;
+      color: var(--acd) !important;
+      line-height: 1.35;
+      min-height: 24px;
+      cursor: pointer;
+    }
+    .rc-cat-sel.is-custom {
+      background: var(--ac) !important;
+      color: var(--on-ac) !important;
+    }
     .pdf-check-bar { margin-top: 6px; padding: 6px 9px; border-radius: 10px; background: var(--bg); border: 1px solid var(--ln); font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .csv-file-btn {
       display: flex;
@@ -5306,7 +5326,9 @@
           t: obj.t,
           v: kind === "card" ? obj.v : Math.abs(obj.v),
           from: obj.c,
+          suggested,
           to: suggested,
+          custom: false,
           sub: kind === "card"
             ? `${obj.card}${invObj ? " · " + invDisplayMonth(invObj, true) : ""}`
             : "Extrato",
@@ -5318,6 +5340,10 @@
       tx.forEach(x => consider("tx", x));
       items.sort((a, b) => b.d.localeCompare(a.d));
 
+      const catOptsHtml = (selectedId) => cats
+        .map(c => `<option value="${esc(c.id)}"${c.id === selectedId ? " selected" : ""}>${esc(c.e)} ${esc(c.n)}</option>`)
+        .join("");
+
       let scope = "all"; // "all" | "outros" | "comida" | "novas"
       const filtered = () => items.filter(it => {
         if (scope === "outros") return it.from === "Outros";
@@ -5328,7 +5354,7 @@
 
       const renderBody = () => {
         const list = filtered();
-        const marked = items.filter(x => x.checked).length;
+        const marked = items.filter(x => x.checked && x.to !== x.from).length;
         const cntOut = items.filter(x => x.from === "Outros").length;
         const cntCom = items.filter(x => x.from === "Comida").length;
         const cntNov = items.filter(x => x.from !== "Outros" && x.from !== "Comida").length;
@@ -5341,7 +5367,7 @@
 
         return `
           <b style="font-size:18px">✨ Reclassificar antigos (${items.length})</b>
-          <div class="mut" style="margin:3px 0 8px">Revise e desmarque qualquer item que preferir manter como está. <b>Mimos</b> e <b>Acessórios</b> nunca são alterados.</div>
+          <div class="mut" style="margin:3px 0 8px">Desmarque o que quiser manter como está ou <b>toque na categoria da direita</b> para escolher outra (ex.: 🌿 Acessórios). <b>Mimos</b> e <b>Acessórios</b> nunca entram automaticamente.</div>
           <div class="fl sm" style="margin-bottom:6px">
             <button type="button" class="${scope === "all" ? "on" : ""}" data-rc-scope="all">Todos (${items.length})</button>
             ${cntOut ? `<button type="button" class="${scope === "outros" ? "on" : ""}" data-rc-scope="outros">Outros (${cntOut})</button>` : ""}
@@ -5352,52 +5378,106 @@
             <button type="button" data-rc-sel="all">Marcar visíveis</button>
             <button type="button" data-rc-sel="none">Desmarcar visíveis</button>
           </div>
-          <div class="csv-list" style="max-height:330px">
+          <div class="csv-list" id="rcList" style="max-height:360px">
             ${list.map(it => `
-              <label class="csv-row${!it.checked ? " is-dim" : ""}">
+              <div class="csv-row${!it.checked ? " is-dim" : ""}" data-rc-row="${esc(it.key)}" style="cursor:pointer">
                 <input type="checkbox" data-rc-key="${esc(it.key)}"${it.checked ? " checked" : ""}>
                 <div class="cm">
                   <div>${esc(it.t)}</div>
                   <div class="csv-badges">
                     <span class="badge b-pause">${esc(icon(it.from))} ${esc(cn(it.from))}</span>
                     <span class="mut" style="font-size:12px">→</span>
-                    <span class="badge b-real">${esc(icon(it.to))} ${esc(cn(it.to))}</span>
+                    <select class="rc-cat-sel${it.custom ? " is-custom" : ""}" data-rc-cat="${esc(it.key)}" aria-label="Escolher categoria destino">${catOptsHtml(it.to)}</select>
                   </div>
                   <div class="mut">${esc(dmy(it.d))}/${esc(it.d.slice(2, 4))} · ${esc(it.sub)}</div>
                 </div>
                 <b>${esc(R(it.v))}</b>
-              </label>`).join("") || '<div class="mut" style="padding:8px 0">Nada neste filtro.</div>'}
+              </div>`).join("") || '<div class="mut" style="padding:8px 0">Nada neste filtro.</div>'}
           </div>
-          <button type="button" class="sv" data-rc-apply="1"${marked ? "" : " disabled"}>Aplicar em ${marked} lançamento${marked === 1 ? "" : "s"}</button>
+          <button type="button" class="sv" id="rcApplyBtn" data-rc-apply="1"${marked ? "" : " disabled"}>Aplicar em ${marked} lançamento${marked === 1 ? "" : "s"}</button>
         `;
       };
 
       const o = ov(renderBody());
       const sh = o.querySelector(".sh");
-      const refresh = () => {
+
+      const updateApplyBtn = () => {
+        const btn = sh.querySelector("#rcApplyBtn");
+        if (!btn) return;
+        const marked = items.filter(x => x.checked && x.to !== x.from).length;
+        btn.disabled = !marked;
+        btn.textContent = `Aplicar em ${marked} lançamento${marked === 1 ? "" : "s"}`;
+      };
+
+      const refresh = (resetListScroll) => {
+        const shTop = sh.scrollTop;
+        const oldList = sh.querySelector("#rcList");
+        const listTop = oldList ? oldList.scrollTop : 0;
         sh.innerHTML = `<button type="button" class="ov-x" aria-label="Fechar">×</button>` + renderBody();
+        sh.scrollTop = shTop;
+        const newList = sh.querySelector("#rcList");
+        if (newList) newList.scrollTop = resetListScroll ? 0 : listTop;
       };
 
       o.onchange = (e) => {
         const cb = e.target.closest("input[type='checkbox'][data-rc-key]");
-        if (!cb) return;
-        const found = items.find(x => x.key === cb.dataset.rcKey);
-        if (found) { found.checked = cb.checked; refresh(); }
+        if (cb) {
+          const found = items.find(x => x.key === cb.dataset.rcKey);
+          if (found) {
+            found.checked = cb.checked;
+            const row = cb.closest(".csv-row");
+            if (row) row.classList.toggle("is-dim", !found.checked);
+            updateApplyBtn();
+          }
+          return;
+        }
+        const catSel = e.target.closest("select[data-rc-cat]");
+        if (catSel) {
+          const found = items.find(x => x.key === catSel.dataset.rcCat);
+          if (found) {
+            found.to = catSel.value;
+            found.custom = found.to !== found.suggested;
+            catSel.classList.toggle("is-custom", found.custom);
+            found.checked = found.to !== found.from;
+            const row = catSel.closest(".csv-row");
+            if (row) {
+              row.classList.toggle("is-dim", !found.checked);
+              const rowCb = row.querySelector("input[type='checkbox'][data-rc-key]");
+              if (rowCb) rowCb.checked = found.checked;
+            }
+            updateApplyBtn();
+          }
+        }
       };
 
       o.onclick = (e) => {
         if (e.target === o) { o.remove(); return; }
+        // Permite tocar na linha para marcar/desmarcar sem atrapalhar o dropdown <select>
+        if (!e.target.closest("select, option, input, button")) {
+          const row = e.target.closest("[data-rc-row]");
+          if (row) {
+            const found = items.find(x => x.key === row.dataset.rcRow);
+            if (found) {
+              found.checked = !found.checked;
+              row.classList.toggle("is-dim", !found.checked);
+              const rowCb = row.querySelector("input[type='checkbox'][data-rc-key]");
+              if (rowCb) rowCb.checked = found.checked;
+              updateApplyBtn();
+            }
+            return;
+          }
+        }
         const sc = e.target.closest("[data-rc-scope]");
-        if (sc) { scope = sc.dataset.rcScope; refresh(); return; }
+        if (sc) { scope = sc.dataset.rcScope; refresh(true); return; }
         const sel = e.target.closest("[data-rc-sel]");
         if (sel) {
           const v = sel.dataset.rcSel === "all";
-          filtered().forEach(x => { x.checked = v; });
-          refresh();
+          filtered().forEach(x => { x.checked = v && x.to !== x.from; });
+          refresh(false);
           return;
         }
         if (e.target.closest("[data-rc-apply]")) {
-          const toApply = items.filter(x => x.checked);
+          const toApply = items.filter(x => x.checked && x.to !== x.from);
           if (!toApply.length) return;
           toApply.forEach(x => { x.obj.c = x.to; });
           save(true, `Reclassificou ${toApply.length} lançamento${toApply.length === 1 ? "" : "s"}`);
@@ -7426,12 +7506,19 @@
           ? `<label class="chk" style="margin:6px 0 4px;padding:9px 11px;border-radius:12px;background:var(--bg);border:1.5px solid ${allReplaced ? "var(--ac)" : "var(--ln)"}"><input type="checkbox" data-b-replace-all="1"${allReplaced ? " checked" : ""}><span><b>Substituir lançamentos antigos</b> nas ${replaceableCount} faturas existentes (mantém suas categorias!)</span></label>`
           : "";
 
+        const shEl = o.querySelector(".sh");
+        const prevShTop = shEl ? shEl.scrollTop : 0;
+        const prevListTops = [...box.querySelectorAll(".csv-list")].map(el => el.scrollTop);
         box.innerHTML = `
           ${explainHtml}
           ${bulkReplaceBtn}
           ${cardsHtml}
           <button class="sv" data-a="doImportAll"${(totalMarked || anyReplace) ? "" : " disabled"}>${anyReplace ? `Substituir e importar ${totalMarked} compra${totalMarked === 1 ? "" : "s"}` : `Importar ${totalMarked} compra${totalMarked === 1 ? "" : "s"}`} (${esc(R(totalMarkedVal))})</button>
         `;
+        if (shEl) shEl.scrollTop = prevShTop;
+        [...box.querySelectorAll(".csv-list")].forEach((el, idx) => {
+          if (prevListTops[idx]) el.scrollTop = prevListTops[idx];
+        });
       };
 
       const processSingleFile = async (file) => {
