@@ -7,87 +7,87 @@
   <meta name="apple-mobile-web-app-title" content="Financeiro">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#15803d" id="metaTheme">
+  <meta name="theme-color" content="#007a8c" id="metaTheme">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
-  <link rel="icon" type="image/png" href="./favicon.png?v=2">
-  <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=2">
+  <link rel="icon" type="image/png" href="./favicon.png?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=3">
   <style>
     /* =========================================================================
        1. DESIGN TOKENS (LIGHT / DARK)
        ========================================================================= */
     :root {
-      --bg: #eaf7f1;
-      --bg2: #f4fcf8;
+      --bg: #e4f8fa;
+      --bg2: #f1fcfd;
       --card: #ffffff;
-      --tx: #0f2922;
-      --mut: #426158;
-      --ln: #c4e5d6;
-      --ac: #15803d;
-      --acd: #116230;
-      --ac2: #daf7e4;
-      --blue: #1565d8;
-      --pink: #d63a72;
-      --neg: #c8285b;
-      --pos: #15803d;
-      --warn: #c8285b;
-      --warn-bg: rgba(255, 228, 238, .86);
-      --shd: 0 4px 16px rgba(14, 96, 62, .10);
-      --hb: linear-gradient(135deg, rgba(196, 244, 214, .88), rgba(196, 232, 255, .86) 65%, rgba(215, 248, 235, .86));
-      --hb2: linear-gradient(135deg, rgba(196, 228, 255, .88), rgba(198, 245, 218, .86));
-      --ht: #0c2c22;
-      --hm: #245042;
+      --tx: #072936;
+      --mut: #3c6573;
+      --ln: #bae8f0;
+      --ac: #007a8c;
+      --acd: #055666;
+      --ac2: #d8f8fa;
+      --blue: #0277a8;
+      --pink: #c9356b;
+      --neg: #c9356b;
+      --pos: #0a7c72;
+      --warn: #c9356b;
+      --warn-bg: rgba(255, 228, 240, .88);
+      --shd: 0 4px 18px rgba(0, 114, 138, .12);
+      --hb: linear-gradient(135deg, rgba(176, 245, 244, .88), rgba(182, 232, 255, .86) 58%, rgba(208, 252, 238, .88));
+      --hb2: linear-gradient(135deg, rgba(180, 230, 255, .88), rgba(182, 246, 240, .88));
+      --ht: #062a38;
+      --hm: #1d5768;
       --on-ac: #ffffff;
       box-sizing: border-box;
     }
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #08181c;
-        --bg2: #0d2229;
-        --card: #102833;
-        --tx: #edf9f4;
-        --mut: #9bc0b8;
-        --ln: rgba(74, 222, 128, .20);
-        --ac: #4ade80;
-        --acd: #86efac;
-        --ac2: rgba(34, 197, 94, .20);
-        --blue: #38bdf8;
-        --pink: #ff8fb8;
-        --neg: #ff8fb8;
-        --pos: #4ade80;
-        --warn: #ff8fb8;
-        --warn-bg: rgba(94, 28, 56, .64);
-        --shd: 0 6px 20px rgba(3, 12, 18, .40);
-        --hb: linear-gradient(135deg, rgba(12, 60, 42, .84), rgba(14, 52, 92, .82) 65%, rgba(14, 66, 60, .82));
-        --hb2: linear-gradient(135deg, rgba(14, 50, 92, .84), rgba(12, 60, 42, .82));
-        --ht: #f0fdf7;
-        --hm: #b4dcd0;
-        --on-ac: #052012;
+        --bg: #041320;
+        --bg2: #081e30;
+        --card: #0b263b;
+        --tx: #ebfbff;
+        --mut: #94c4d4;
+        --ln: rgba(56, 217, 245, .20);
+        --ac: #2ee6d6;
+        --acd: #7ef7ec;
+        --ac2: rgba(46, 230, 214, .18);
+        --blue: #38d9f5;
+        --pink: #ff8eb8;
+        --neg: #ff8eb8;
+        --pos: #52f2b8;
+        --warn: #ff8eb8;
+        --warn-bg: rgba(94, 28, 58, .64);
+        --shd: 0 6px 22px rgba(2, 10, 20, .44);
+        --hb: linear-gradient(135deg, rgba(6, 58, 82, .86), rgba(10, 48, 92, .84) 60%, rgba(10, 76, 80, .84));
+        --hb2: linear-gradient(135deg, rgba(10, 48, 92, .86), rgba(8, 66, 80, .84));
+        --ht: #f0fdff;
+        --hm: #aee4ee;
+        --on-ac: #032128;
       }
     }
 
     :root[data-theme="dark"] {
-      --bg: #08181c;
-      --bg2: #0d2229;
-      --card: #102833;
-      --tx: #edf9f4;
-      --mut: #9bc0b8;
-      --ln: rgba(74, 222, 128, .20);
-      --ac: #4ade80;
-      --acd: #86efac;
-      --ac2: rgba(34, 197, 94, .20);
-      --blue: #38bdf8;
-      --pink: #ff8fb8;
-      --neg: #ff8fb8;
-      --pos: #4ade80;
-      --warn: #ff8fb8;
-      --warn-bg: rgba(94, 28, 56, .64);
-      --shd: 0 6px 20px rgba(3, 12, 18, .40);
-      --hb: linear-gradient(135deg, rgba(12, 60, 42, .84), rgba(14, 52, 92, .82) 65%, rgba(14, 66, 60, .82));
-      --hb2: linear-gradient(135deg, rgba(14, 50, 92, .84), rgba(12, 60, 42, .82));
-      --ht: #f0fdf7;
-      --hm: #b4dcd0;
-      --on-ac: #052012;
+      --bg: #041320;
+      --bg2: #081e30;
+      --card: #0b263b;
+      --tx: #ebfbff;
+      --mut: #94c4d4;
+      --ln: rgba(56, 217, 245, .20);
+      --ac: #2ee6d6;
+      --acd: #7ef7ec;
+      --ac2: rgba(46, 230, 214, .18);
+      --blue: #38d9f5;
+      --pink: #ff8eb8;
+      --neg: #ff8eb8;
+      --pos: #52f2b8;
+      --warn: #ff8eb8;
+      --warn-bg: rgba(94, 28, 58, .64);
+      --shd: 0 6px 22px rgba(2, 10, 20, .44);
+      --hb: linear-gradient(135deg, rgba(6, 58, 82, .86), rgba(10, 48, 92, .84) 60%, rgba(10, 76, 80, .84));
+      --hb2: linear-gradient(135deg, rgba(10, 48, 92, .86), rgba(8, 66, 80, .84));
+      --ht: #f0fdff;
+      --hm: #aee4ee;
+      --on-ac: #032128;
     }
 
     /* =========================================================================
@@ -168,16 +168,17 @@
     }
     .bp {
       display: block;
-      background: #1565d8;
+      background: linear-gradient(135deg, var(--ac), var(--blue));
       padding: 11px 14px;
       border: 0;
-      border-radius: 12px;
-      color: #fff;
+      border-radius: 13px;
+      color: var(--on-ac);
       font-weight: 700;
       width: 100%;
       margin: 12px 0 8px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 3px 10px rgba(0, 114, 138, .18);
     }
-    .bp.sec { background: var(--ac2); color: var(--acd); }
+    .bp.sec { background: var(--ac2); color: var(--acd); box-shadow: none; }
     .bp + .fl, .bp + .card, .fl + .bp { margin-top: 12px; }
 
     .bsm {
@@ -432,7 +433,7 @@
     .chips button { border: 1px solid var(--ln); background: var(--bg); border-radius: 20px; padding: 8px 12px; font-size: 14px; }
     .chips button.on { background: var(--ac); color: var(--on-ac); border-color: var(--ac); }
 
-    .sv { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: var(--ac); color: var(--on-ac); font-weight: 700; margin-top: 8px; }
+    .sv { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: linear-gradient(135deg, var(--ac), var(--blue)); color: var(--on-ac); font-weight: 700; margin-top: 8px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 3px 10px rgba(0, 114, 138, .18); }
     .dl { width: 100%; padding: 12px; border: 0; background: none; color: var(--neg); margin-top: 4px; border-radius: 12px; font-weight: 600; }
     .dl.arm { background: var(--neg); color: #fff; }
     .dup { width: 100%; padding: 11px; border: 1px solid var(--ln); background: var(--bg); color: var(--tx); margin-top: 8px; border-radius: 12px; font-weight: 600; font-size: 14px; }
@@ -1828,8 +1829,7 @@
     let cardSearch = "";
     let cd = null;
     let ca = 1;
-    let vm = 0;
-    let rg = 0;
+    let rg = 0; // 0 = Atual + 2, 1 = Tudo (histórico completo + 5 meses)
     let ir = 3;
     let cardTab = "fat";
     let cardFilter = "all";
@@ -2210,7 +2210,7 @@
         lsDel(THEME_KEY);
       }
       const meta = document.getElementById("metaTheme");
-      if (meta) meta.setAttribute("content", isDarkActive() ? "#08181c" : "#15803d");
+      if (meta) meta.setAttribute("content", isDarkActive() ? "#041320" : "#007a8c");
       updateNavThemeLabel();
     }
 
@@ -2231,15 +2231,15 @@
     function initManifest() {
       try {
         const iconSvg = "data:image/svg+xml," + encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15803d"/><stop offset="100%" stop-color="#1565d8"/></linearGradient></defs><rect width="128" height="128" rx="30" fill="url(#g)"/><path d="M32 82l20-20 14 14 30-30" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 46h18v18" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#008fa6"/><stop offset="100%" stop-color="#0277a8"/></linearGradient></defs><rect width="128" height="128" rx="30" fill="url(#g)"/><circle cx="64" cy="64" r="36" fill="rgba(255,255,255,.18)" stroke="#ffffff" stroke-width="4"/><path d="M38 72c10-16 26-16 36 0s20 10 26 2" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/><circle cx="88" cy="36" r="8" fill="rgba(255,255,255,.55)"/></svg>`
         );
         const manifest = {
           name: "Meu Financeiro",
           short_name: "Financeiro",
           start_url: "./",
           display: "standalone",
-          background_color: "#e8f8f7",
-          theme_color: "#15803d",
+          background_color: "#e4f8fa",
+          theme_color: "#007a8c",
           icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml" }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
@@ -2774,15 +2774,23 @@
       return { ms, ev, avg, spent, end, cv };
     }
 
-    function series(P, useVarAvg, rangeIdx) {
+    function series(P, rangeIdx) {
       const a0 = Date.parse(T0);
-      const ps = [1, 0, 1][rangeIdx];
-      const ei = [1, 2, 5][rangeIdx];
+      const isAll = rangeIdx === 1;
+      const ei = isAll ? (P.ms.length - 1) : Math.min(2, P.ms.length - 1);
       const y0 = +P.ms[0].slice(0, 4);
       const m0 = +P.ms[0].slice(5);
-      const a = Date.UTC(y0, m0 - 1 - ps, 1);
+      let a = Date.UTC(y0, m0 - 1, 1);
+      if (isAll) {
+        const firstPast = P.ev.find(e => e.past && e.d);
+        if (firstPast) {
+          const fy = +firstPast.d.slice(0, 4);
+          const fm = +firstPast.d.slice(5, 7);
+          const fa = Date.UTC(fy, fm - 1, 1);
+          if (fa < a) a = fa;
+        }
+      }
       const b = Date.UTC(+P.ms[ei].slice(0, 4), +P.ms[ei].slice(5), 0);
-      const A = P.ms.map((m, i) => round2(P.cv(m) - (i ? P.cv(P.ms[i - 1]) : 0)));
       const S = [];
       let k = 0;
       let bal = 0;
@@ -2790,17 +2798,7 @@
       for (let q = a; q <= b; q += 864e5) {
         const ds = new Date(q).toISOString().slice(0, 10);
         while (k < P.ev.length && P.ev[k].d <= ds) { bal = P.ev[k].bal; k++; }
-        let v = bal;
-        if (useVarAvg) {
-          P.ms.forEach((m, i) => {
-            const y = +m.slice(0, 4);
-            const o = +m.slice(5);
-            const s = i ? Date.UTC(y, o - 1, 1) : a0;
-            const e = Date.UTC(y, o, 0) + 864e5;
-            v = round2(v - A[i] * Math.min(1, Math.max(0, (q - s) / (e - s))));
-          });
-        }
-        S.push([q, v]);
+        S.push([q, bal]);
       }
 
       const mn = S.filter(p => p[0] >= a0).reduce((x, p) => (p[1] < x[1] ? p : x), [a0, Infinity]);
@@ -3745,14 +3743,24 @@
       let g = `<text x="2" y="9" font-size="9.5" fill="var(--mut)">R$</text>` +
         tk.map(v => `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${X0 - 4}" y="${y(v) + 3.5}" text-anchor="end" font-size="9.5" fill="var(--mut)">${esc(kf(v))}</text>`).join("");
 
-      g += `<text x="${X0 + 3}" y="${H - 8}" font-size="10" fill="var(--mut)">${esc(m3(new Date(a)))}</text>`;
+      const mTicks = [new Date(a)];
       for (let d = new Date(a); ; ) {
         d.setUTCDate(1);
         d.setUTCMonth(d.getUTCMonth() + 1);
-        const q = d.getTime();
-        if (q > b) break;
-        g += `<line x1="${x(q)}" x2="${x(q)}" y1="${T}" y2="${H - B}" stroke="var(--ln)" stroke-dasharray="2 3"/><text x="${x(q) + 3}" y="${H - 8}" font-size="10" fill="var(--mut)">${esc(m3(d))}</text>`;
+        if (d.getTime() > b) break;
+        mTicks.push(new Date(d.getTime()));
       }
+      const lblStep = mTicks.length > 14 ? 3 : (mTicks.length > 8 ? 2 : 1);
+      const lblFs = mTicks.length > 8 ? 8.5 : 10;
+      mTicks.forEach((d, idx) => {
+        const q = d.getTime();
+        const xq = idx === 0 ? X0 : x(q);
+        if (idx > 0) g += `<line x1="${xq}" x2="${xq}" y1="${T}" y2="${H - B}" stroke="var(--ln)" stroke-dasharray="2 3"/>`;
+        if (idx % lblStep === 0 && (X1 - xq) > 18) {
+          const yrTag = d.getUTCMonth() === 0 && mTicks.length > 8 ? "/" + String(d.getUTCFullYear()).slice(2) : "";
+          g += `<text x="${xq + 2}" y="${H - 8}" font-size="${lblFs}" fill="var(--mut)">${esc(m3(d) + yrTag)}</text>`;
+        }
+      });
 
       const z = lo < 0 && hi > 0;
       if (z) g += `<rect x="${X0}" y="${y(0)}" width="${X1 - X0}" height="${H - B - y(0)}" fill="var(--neg)" opacity=".1"/><line x1="${X0}" x2="${X1}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mut)" stroke-dasharray="4 3"/>`;
@@ -4850,7 +4858,9 @@
           const E = Object.entries(yBd).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
           const totalOutY = round2(sum(E, x => x[1]));
           const totalInY = round2(sum(tx.filter(t => t.d.startsWith(yStr) && isRealized(t) && t.v > 0 && !NEUT.includes(t.c)), t => t.v));
+          const invNetY = round2(sum(tx.filter(t => t.d.startsWith(yStr) && isRealized(t) && t.c === "Investimento"), t => -t.v));
           const netY = round2(totalInY - totalOutY);
+          const cashNetY = round2(netY - invNetY);
           const mx = E[0] ? E[0][1] : 1;
 
           h = `
@@ -4871,9 +4881,10 @@
               <div class="row" style="margin-top:6px">
                 <div><div class="mut">Entradas</div><b class="pos" style="font-size:18px">${esc(R(totalInY))}</b></div>
                 <div><div class="mut">Saídas</div><b class="neg" style="font-size:18px">${esc(R(totalOutY))}</b></div>
-                <div style="text-align:right"><div class="mut">Saldo líquido</div><b class="${netY < 0 ? "neg" : "pos"}" style="font-size:18px">${esc(R(netY))}</b></div>
+                <div style="text-align:right"><div class="mut">Sobrou no ano</div><b class="${netY < 0 ? "neg" : "pos"}" style="font-size:18px">${esc(R(netY))}</b></div>
               </div>
-              <div class="mut" style="margin-top:8px">Média mensal: <b>${esc(R(round2(totalOutY / divM)))}/mês</b> de saídas · <b>${esc(R(round2(totalInY / divM)))}/mês</b> de entradas</div>
+              ${Math.abs(invNetY) >= 1 ? `<div class="mut" style="margin-top:8px">Investimentos (aportes − resgates): <b>${esc(R(invNetY))}</b> · Na conta no ano: <b>${esc(R(cashNetY))}</b></div>` : ""}
+              <div class="mut" style="margin-top:4px">Média mensal: <b>${esc(R(round2(totalOutY / divM)))}/mês</b> de saídas · <b>${esc(R(round2(totalInY / divM)))}/mês</b> de entradas</div>
             </div>
             <div class="card">
               <div class="row" style="margin-bottom:4px"><b>Ranking das categorias em ${esc(yStr)}</b><span class="mut">${esc(R(totalOutY))}</span></div>
@@ -4930,7 +4941,7 @@
         }
       } else if (tab === "prev") {
         const P = proj();
-        const Q = series(P, vm, rg);
+        const Q = series(P, rg);
         const cm = T0.slice(0, 7);
         const prevMonths = [addMonthStr(cm, -1), ...P.ms];
         if (!prevMonths.includes(prevMonth)) prevMonth = cm;
@@ -4945,7 +4956,6 @@
 
         const E = P.ev.filter(e => e.d.slice(0, 7) === prevMonth);
         const endSel = P.end(prevMonth);
-        const cvSel = P.cv(prevMonth);
         let tdSel = 0;
 
         h = `
@@ -4953,17 +4963,13 @@
           <div class="card hero">
             <div class="mut">Menor saldo previsto até ${esc(mname(Q.end))}</div>
             <div class="big">${esc(R(Q.mn[1]))}</div>
-            <div class="mut">${mnd === T0 ? "é o saldo de hoje" : "em " + mnd.slice(8) + "/" + mnd.slice(5, 7)}${vm ? " · já descontando a média de variáveis" : ""}</div>
+            <div class="mut">${mnd === T0 ? "é o saldo de hoje" : "em " + mnd.slice(8) + "/" + mnd.slice(5, 7)}</div>
           </div>
           <div class="card">
             <b>Saldo ao longo do tempo</b>
-            <div class="mut" style="margin:2px 0 8px">Linha cinza = realizado; colorida = pendente, programado e contas fixas estimadas.</div>
+            <div class="mut" style="margin:2px 0 8px">Linha cinza = realizado; colorida = previsto e contas fixas.</div>
             <div class="fl">
-              ${[[0, "3 meses"], [1, "Atual + 2"], [2, "Tudo"]].map(([v, l]) => `<button class="${rg === v ? "on" : ""}" data-action="prev-rg" data-val="${v}">${l}</button>`).join("")}
-            </div>
-            <div class="fl sm">
-              <button class="${vm ? "" : "on"}" data-action="prev-vm" data-val="0">Só o previsto</button>
-              <button class="${vm ? "on" : ""}" data-action="prev-vm" data-val="1">Com média de variáveis</button>
+              ${[[0, "Atual + 2"], [1, "Tudo"]].map(([v, l]) => `<button class="${rg === v ? "on" : ""}" data-action="prev-rg" data-val="${v}">${l}</button>`).join("")}
             </div>
             ${chart(Q, "p")}
           </div>
@@ -4989,7 +4995,6 @@
                 <b class="${endSel < 0 ? "neg" : ""}">${esc(R(endSel))}</b>
               </div>
             </div>
-            ${prevMonth < cm ? "" : `<div class="mut" style="padding:0 14px 8px">com variáveis pela média: <b>${esc(R(round2(endSel - cvSel)))}</b></div>`}
             <div class="flow-list">
               ${E.map(e => {
                 let sep = "";
@@ -6155,24 +6160,41 @@
 
     function goalsModal() {
       const cand = cats.filter(c => !NEUT.includes(c.id) && !["Salário", "Mami", "Cartão"].includes(c.id));
+      const skipSug = new Set(["Moradia", "Contas", "Saúde", "Pets", "Educação", "Juros e multas", "Outros", "Comida"]);
       const cm = T0.slice(0, 7);
       const bds3 = [1, 2, 3].map(i => monthBreakdown(addMonthStr(cm, -i), true));
-      const avg3Of = (id) => round2(sum(bds3, bd => bd[id] || 0) / 3);
+      const stat3Of = (id) => {
+        const vals = bds3.map(bd => bd[id] || 0);
+        const nz = vals.filter(v => v > 0);
+        return {
+          avgAll: round2(sum(vals, v => v) / 3),
+          avgActive: nz.length ? round2(sum(nz, v => v) / nz.length) : 0,
+          nActive: nz.length
+        };
+      };
       const o = ov(`
         <b>Metas por categoria</b>
-        <div class="mut" style="margin:2px 0 8px">Defina um teto só onde faz sentido controlar (deixe vazio nas fixas e saúde/pets).</div>
+        <div class="mut" style="margin:2px 0 8px">Defina um teto só onde faz sentido controlar (deixe vazio nas fixas, saúde, pets e educação).</div>
         ${cand.map(c => {
-          const avg3 = avg3Of(c.id);
+          const st = stat3Of(c.id);
+          const info = st.nActive === 0
+            ? "sem gastos nos últimos 3 meses"
+            : (st.nActive < 3
+              ? `média quando gasta: ${esc(R(st.avgActive))} (${st.nActive} de 3 meses)`
+              : `média 3 meses: ${esc(R(st.avgAll))}`);
           return `<div class="row" style="padding:5px 0;border-bottom:1px solid var(--ln)">
             <div style="min-width:0">
               <div>${esc(c.e)} ${esc(c.n)}</div>
-              <div class="mut" style="font-size:11.5px">${avg3 > 0 ? `média 3 meses: ${esc(R(avg3))}` : "sem gastos nos últimos 3 meses"}</div>
+              <div class="mut" style="font-size:11.5px">${info}</div>
             </div>
             <input class="glim" data-c="${esc(c.id)}" inputmode="decimal" placeholder="sem meta" style="max-width:118px;margin:0">
           </div>`;
         }).join("")}
         <div class="row" style="margin-top:10px"><span class="mut">Avisar a partir de (%)</span><input id="gWarn" type="number" min="50" max="100" style="max-width:90px;margin:0"></div>
-        <button class="bp sec" data-a="sug">Sugerir pela média dos últimos 3 meses</button>
+        <div class="row" style="margin-top:10px">
+          <button class="bsm" data-a="sug" style="flex:1">Sugerir só variáveis</button>
+          <button class="bsm ghost" data-a="clr">Limpar tudo</button>
+        </div>
         <button class="sv" data-a="ok">Salvar</button>`);
       o.querySelectorAll(".glim").forEach(el => { const v = (goals.limits || {})[el.dataset.c]; if (v) el.value = String(v).replace(".", ","); });
       o.querySelector("#gWarn").value = goals.warn || 80;
@@ -6180,15 +6202,19 @@
         if (e.target === o) { o.remove(); return; }
         const b = e.target.closest("button");
         if (!b) return;
+        if (b.dataset.a === "clr") {
+          o.querySelectorAll(".glim").forEach(el => { el.value = ""; });
+          showToast("Campos limpos — toque em Salvar para confirmar");
+          return;
+        }
         if (b.dataset.a === "sug") {
-          const cm = T0.slice(0, 7);
-          const bds = [1, 2, 3].map(i => monthBreakdown(addMonthStr(cm, -i), true));
           o.querySelectorAll(".glim").forEach(el => {
-            if (el.value.trim()) return;
-            const avg = sum(bds, bd => bd[el.dataset.c] || 0) / 3;
-            if (avg >= 20) el.value = String(Math.ceil(avg / 10) * 10);
+            if (el.value.trim() || skipSug.has(el.dataset.c)) return;
+            const st = stat3Of(el.dataset.c);
+            const base = st.nActive > 0 ? st.avgActive : 0;
+            if (base >= 20) el.value = String(Math.ceil((base * 1.05) / 10) * 10);
           });
-          showToast("Sugestões preenchidas");
+          showToast("Sugestões preenchidas só nas variáveis");
           return;
         }
         if (b.dataset.a === "ok") {
@@ -10292,7 +10318,6 @@
         if (act === "edit-cat") { catEd(actEl.dataset.cat); return; }
         if (act === "cat-scope") { ca = Number(actEl.dataset.val); draw(); return; }
         if (act === "prev-rg") { rg = Number(actEl.dataset.val); draw(); return; }
-        if (act === "prev-vm") { vm = Number(actEl.dataset.val); draw(); return; }
         if (act === "add-rec") { sheet({ v: -0.0001, t: "", c: "Contas" }, true); const fv = document.querySelector(".ov #fv"); if (fv) fv.value = ""; return; }
         if (act === "inv-ir") { ir = Number(actEl.dataset.val); draw(); return; }
         if (act === "new-inv") { invEdModal(null); return; }
