@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#007a8c" id="metaTheme">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
-  <link rel="icon" type="image/png" href="./favicon.png?v=3">
-  <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=3">
+  <link rel="icon" type="image/png" href="./favicon.png?v=4">
+  <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=4">
   <style>
     /* =========================================================================
        1. DESIGN TOKENS (LIGHT / DARK)
@@ -1502,6 +1502,74 @@
     .par-col.on .par-col-bar { opacity: 1; background: var(--blue); }
     .par-col-lbl { font-size: 11px; font-weight: 700; text-transform: capitalize; color: var(--hm); }
     .badge.b-last { background: var(--ac); color: var(--on-ac); }
+
+    /* Linhas de metas / categorias sem quebra feia e Raio-X anual responsivo */
+    .goal-row {
+      padding: 4px 0;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .goal-row .gr-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .goal-row .gr-val {
+      flex: none;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    .cat .row {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    .cat .row > span:first-child {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cat .row > span:last-child {
+      flex: none;
+      white-space: nowrap;
+      font-size: 13.5px;
+    }
+    .year-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .year-stats b {
+      display: block;
+      font-size: 17px;
+      white-space: nowrap;
+    }
+
+    /* Escala tipográfica unificada e confortável no celular */
+    @media (max-width: 520px) {
+      body { font-size: 14.5px; line-height: 1.38; }
+      .w { padding: 12px 11px; }
+      .card { padding: 14px; border-radius: 16px; margin-bottom: 12px; }
+      .card > b, .card > .row > b { font-size: 14.5px; }
+      .big { font-size: 27px; }
+      .mut { font-size: 12px; }
+      .fl button { font-size: 13px; padding: 8px 6px; }
+      .fl.sm button { font-size: 12.5px; padding: 6px 5px; }
+      .li { padding: 9px 0; gap: 8px; }
+      .ic { width: 34px; height: 34px; font-size: 16px; border-radius: 10px; }
+      .pr { padding: 8px 10px; gap: 7px; }
+      .pr .m, .rv { font-size: 13.5px; }
+      .bsm { font-size: 12px; padding: 5px 9px; }
+      .goal-row .gr-val { font-size: 12.5px; }
+      .cat .row > span:last-child { font-size: 13px; }
+      .year-stats { gap: 6px; }
+      .year-stats b { font-size: 14px; }
+      .cmp { font-size: 10.5px; padding: 1px 5px; margin-left: 4px; }
+    }
   </style>
 </head>
 <body>
@@ -4006,8 +4074,11 @@
         .slice(0, 3);
       if (!hot.length) return "";
       return `<div class="card pend-card" data-action="go-cats" style="cursor:pointer">
-        <div class="row"><b>Metas em atenção</b><span class="mut">ver categorias ›</span></div>
-        ${hot.map(x => `<div class="row" style="padding:3px 0"><span>${esc(icon(x.k))} ${esc(cn(x.k))}</span><span><b>${esc(R(x.spent))}</b> <span class="mut">de ${esc(R(x.lim))} · ${Math.round(x.spent / x.lim * 100)}%</span></span></div>`).join("")}
+        <div class="row" style="margin-bottom:4px"><b>Metas em atenção</b><span class="mut">ver categorias ›</span></div>
+        ${hot.map(x => {
+          const pct = Math.round(x.spent / x.lim * 100);
+          return `<div class="row goal-row"><span class="gr-name">${esc(icon(x.k))} ${esc(cn(x.k))}</span><span class="gr-val"><b>${esc(R(x.spent))}</b> <span class="mut">/ ${esc(R(x.lim).replace(",00", ""))} · </span><b class="${pct >= 100 ? "neg" : ""}">${pct}%</b></span></div>`;
+        }).join("")}
       </div>`;
     }
 
@@ -4813,7 +4884,7 @@
       } else if (tab === "cats") {
         const subSeg = `
           <div class="fl">
-            <button class="${catTab === "resumo" ? "on" : ""}" data-action="cat-tab" data-val="resumo">Resumo do mês</button>
+            <button class="${catTab === "resumo" ? "on" : ""}" data-action="cat-tab" data-val="resumo">Mês e Ano</button>
             <button class="${catTab === "gerenciar" ? "on" : ""}" data-action="cat-tab" data-val="gerenciar">Gerenciar e regras</button>
           </div>`;
 
@@ -4858,17 +4929,15 @@
           const E = Object.entries(yBd).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
           const totalOutY = round2(sum(E, x => x[1]));
           const totalInY = round2(sum(tx.filter(t => t.d.startsWith(yStr) && isRealized(t) && t.v > 0 && !NEUT.includes(t.c)), t => t.v));
-          const invNetY = round2(sum(tx.filter(t => t.d.startsWith(yStr) && isRealized(t) && t.c === "Investimento"), t => -t.v));
           const netY = round2(totalInY - totalOutY);
-          const cashNetY = round2(netY - invNetY);
           const mx = E[0] ? E[0][1] : 1;
 
           h = `
             ${topHeader(`Raio-X ${yStr}`)}
             ${subSeg}
             <div class="fl sm">
-              <button data-action="cat-period" data-val="month">Mês</button>
-              <button class="on" data-action="cat-period" data-val="year">Ano (${esc(yStr)})</button>
+              <button data-action="cat-period" data-val="month">Este mês</button>
+              <button class="on" data-action="cat-period" data-val="year">📊 Raio-X ${esc(yStr)}</button>
             </div>
             <div class="card hero">
               <div class="card-hero-top">
@@ -4878,13 +4947,12 @@
                   <button type="button" data-action="cat-year-shift" data-dir="1" aria-label="Próximo ano">›</button>
                 </div>
               </div>
-              <div class="row" style="margin-top:6px">
-                <div><div class="mut">Entradas</div><b class="pos" style="font-size:18px">${esc(R(totalInY))}</b></div>
-                <div><div class="mut">Saídas</div><b class="neg" style="font-size:18px">${esc(R(totalOutY))}</b></div>
-                <div style="text-align:right"><div class="mut">Sobrou no ano</div><b class="${netY < 0 ? "neg" : "pos"}" style="font-size:18px">${esc(R(netY))}</b></div>
+              <div class="year-stats">
+                <div><div class="mut">Entradas</div><b class="pos">${esc(R(totalInY))}</b></div>
+                <div><div class="mut">Saídas</div><b class="neg">${esc(R(totalOutY))}</b></div>
+                <div style="text-align:right"><div class="mut">Sobrou no ano</div><b class="${netY < 0 ? "neg" : "pos"}">${esc(R(netY))}</b></div>
               </div>
-              ${Math.abs(invNetY) >= 1 ? `<div class="mut" style="margin-top:8px">Investimentos (aportes − resgates): <b>${esc(R(invNetY))}</b> · Na conta no ano: <b>${esc(R(cashNetY))}</b></div>` : ""}
-              <div class="mut" style="margin-top:4px">Média mensal: <b>${esc(R(round2(totalOutY / divM)))}/mês</b> de saídas · <b>${esc(R(round2(totalInY / divM)))}/mês</b> de entradas</div>
+              <div class="mut" style="margin-top:8px">Média mensal: <b>${esc(R(round2(totalOutY / divM)))}/mês</b> de saídas · <b>${esc(R(round2(totalInY / divM)))}/mês</b> de entradas</div>
             </div>
             <div class="card">
               <div class="row" style="margin-bottom:4px"><b>Ranking das categorias em ${esc(yStr)}</b><span class="mut">${esc(R(totalOutY))}</span></div>
@@ -4920,8 +4988,8 @@
             ${topHeader()}
             ${subSeg}
             <div class="fl sm">
-              <button class="on" data-action="cat-period" data-val="month">Mês</button>
-              <button data-action="cat-period" data-val="year">Ano (${esc(String(catYear))})</button>
+              <button class="on" data-action="cat-period" data-val="month">Este mês</button>
+              <button data-action="cat-period" data-val="year">📊 Raio-X ${esc(String(catYear))}</button>
             </div>
             ${goalsCardHtml(bd)}
             <div class="card">
