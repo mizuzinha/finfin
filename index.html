@@ -101,7 +101,7 @@
       touch-action: manipulation;
     }
     html {
-      scroll-padding-top: env(safe-area-inset-top, 0px);
+      scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
       background-color: var(--bg);
       background-image: var(--bg-img);
       background-size: cover;
@@ -1351,6 +1351,26 @@
     }
     .ptr-pill.show { opacity: 1; }
     .ptr-pill.ready { background: var(--ac); color: var(--on-ac); }
+    .back-edge-pill {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translate(-110%, -50%);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--tx);
+      color: var(--card);
+      padding: 8px 14px 8px 10px;
+      border-radius: 0 999px 999px 0;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .22);
+      z-index: 45;
+      transition: transform 140ms ease, opacity 140ms ease, background-color 140ms ease;
+      white-space: nowrap;
+    }
+    .back-edge-pill.show { opacity: 1; }
+    .back-edge-pill.ready { background: var(--ac); color: var(--on-ac); }
 
     /* Campo de data no padrão brasileiro (DD/MM/AAAA) com botão de calendário nativo */
     .date-br-wrap {
@@ -1694,7 +1714,7 @@
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       align-items: center;
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      padding: 5px 8px max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px));
       background: var(--bnav-bg);
       border-top: 1px solid var(--bnav-ln);
       box-shadow: 0 -4px 18px rgba(0, 96, 102, .16);
@@ -1702,12 +1722,12 @@
     .bnav button {
       background: none;
       border: 0;
-      padding: 6px 0 4px;
+      padding: 5px 0 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       color: var(--bnav-ic);
       opacity: .76;
       position: relative;
@@ -1745,9 +1765,12 @@
     .hero-chart .rd b.neg { color: var(--neg); }
 
     @media (max-width: 819px) {
-      body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
-      .fab { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); right: 16px; }
-      .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+      body {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
+        padding-bottom: calc(68px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px)));
+      }
+      .fab { bottom: calc(62px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px))); right: 16px; }
+      .toast { bottom: calc(64px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px))); }
       .tabs button[data-t]:not([data-t="cats"]) { display: none; }
     }
     @media (min-width: 820px) {
@@ -1918,6 +1941,7 @@
 <body>
   <div class="sea-bg" aria-hidden="true"></div>
   <div class="ptr-pill" id="ptrPill" aria-hidden="true">↓ Puxe para atualizar</div>
+  <div class="back-edge-pill" id="backEdgePill" aria-hidden="true">‹ Voltar</div>
   <div class="w" id="app"></div>
 
   <button class="fab" id="fab" aria-label="Novo lançamento">+</button>
@@ -2314,6 +2338,7 @@
     let catYear = Number(T0.slice(0, 4));
     let openParMonth = null;
     let showParPreds = false;
+    const navHistory = [];
     const CHS = {};
 
     // Estado da sincronização Google Sheets
@@ -3619,12 +3644,36 @@
       return out.sort((a, b) => a.d.localeCompare(b.d));
     }
 
+    /** Mês-calendário real (YYYY-MM) de um lançamento do cartão para Categorias e Metas */
+    function cardItemMonth(x, invById) {
+      if (!x || !x.d) return "";
+      const buyYm = x.d.slice(0, 7);
+      const parM = String(x.par || "").trim().match(/^(\d+)\/(\d+)$/);
+      const parN = parM ? Number(parM[1]) : 1;
+      if (parN >= 2) {
+        const invc = invById ? invById[x.inv] : cartoes.invoices.find(i => i.id === x.inv);
+        const estYm = addMonthStr(buyYm, parN - 1);
+        if (invc && invc.close) {
+          const payYm = invPayMonth(invc);
+          if (estYm > payYm) return buyYm;
+        }
+        return estYm;
+      }
+      return buyYm;
+    }
+
     function monthBreakdown(mon, detail) {
       const out = {};
       const add = (c, v) => { out[c] = round2((out[c] || 0) + v); };
       const cm = T0.slice(0, 7);
-      const invs = detail ? cartoes.invoices.filter(i => invPayMonth(i) === mon && mon <= cm) : [];
-      const cardsWithDetail = new Set(invs.filter(i => cartoes.items.some(x => x.inv === i.id)).map(i => i.card));
+      const invById = detail ? Object.fromEntries(cartoes.invoices.map(i => [i.id, i])) : {};
+      const monthCardItems = (detail && mon <= cm)
+        ? cartoes.items.filter(x => cardItemMonth(x, invById) === mon)
+        : [];
+      const cardsWithDetail = new Set([
+        ...monthCardItems.map(x => x.card),
+        ...(detail ? cartoes.invoices.filter(i => invPayMonth(i) === mon && cartoes.items.some(x => x.inv === i.id)).map(i => i.card) : [])
+      ]);
       const linkedPayIds = detail
         ? new Set(cartoes.invoices.filter(i => i.payTxId && i.payTxId !== "__none__" && cartoes.items.some(x => x.inv === i.id)).map(i => i.payTxId))
         : new Set();
@@ -3635,15 +3684,18 @@
         if (detail && lc && cardsWithDetail.has(lc)) return;
         add(x.c, -x.v);
       });
-      invs.forEach(i => cartoes.items.filter(x => x.inv === i.id).forEach(x => add(x.c, x.v)));
+      monthCardItems.forEach(x => add(x.c, x.v));
       return out;
     }
 
     function cardItemsFor(c, mon) {
       const cm = T0.slice(0, 7);
-      return cartoes.invoices
-        .filter(i => { const pm = invPayMonth(i); return mon ? pm === mon && pm <= cm : pm <= cm; })
-        .flatMap(i => cartoes.items.filter(x => x.inv === i.id && x.c === c));
+      const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
+      return cartoes.items.filter(x => {
+        if (x.c !== c) return false;
+        const m = cardItemMonth(x, invById);
+        return mon ? (m === mon && m <= cm) : (m <= cm);
+      });
     }
 
     const invTotal = (i) => i.open ? round2(sum(cartoes.items.filter(x => x.inv === i.id), x => x.v)) : i.total;
@@ -4109,7 +4161,7 @@
     const undoBtn = () => undoStack.length ? `<button class="ib" data-action="open-undo" aria-label="Desfazer ações" title="Desfazer (${undoStack.length})">↩</button>` : "";
 
     function topHeader(titleOnly) {
-      const left = `<div class="topbar-left">${undoBtn()}<span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
+      const left = `<div class="topbar-left"><span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
       const right = `<div class="topbar-right">${menuBtn()}</div>`;
       if (titleOnly) {
         return `<div class="topbar">${left}<div class="topbar-center"><span class="topbar-title">${esc(titleOnly)}</span></div>${right}</div>`;
@@ -4445,13 +4497,9 @@
           item: x
         })),
         ...ci.map(x => {
-          const invc = invById[x.inv];
-          const payM = invc ? invPayMonth(invc) : x.d.slice(0, 7);
-          const parM = String(x.par || "").trim().match(/^(\d+)\/(\d+)$/);
-          const isLaterPar = !!(parM && Number(parM[1]) >= 2 && invc && payM > x.d.slice(0, 7));
-          const grpM = isLaterPar ? payM : x.d.slice(0, 7);
+          const grpM = cardItemMonth(x, invById);
           let sortD = x.d;
-          if (isLaterPar) {
+          if (grpM && grpM !== x.d.slice(0, 7)) {
             const [y, m] = grpM.split("-").map(Number);
             const maxD = new Date(y, m, 0).getDate();
             const dayNum = Math.min(Number(x.d.slice(8)) || 1, maxD);
@@ -5370,16 +5418,10 @@
           </div>
           <div id="listResults">${renderListContent()}</div>`;
       } else if (tab === "cats") {
-        const subSeg = `
-          <div class="fl">
-            <button class="${catTab === "resumo" ? "on" : ""}" data-action="cat-tab" data-val="resumo">Mês e Ano</button>
-            <button class="${catTab === "gerenciar" ? "on" : ""}" data-action="cat-tab" data-val="gerenciar">Gerenciar e regras</button>
-          </div>`;
-
         if (catTab === "gerenciar") {
           h = `
-            ${topHeader("Categorias")}
-            ${subSeg}
+            ${topHeader("Categorias e regras")}
+            <button class="bk" data-action="cat-tab" data-val="resumo">‹ Categorias</button>
             <div class="card">
               <div class="row" style="margin-bottom:4px"><b>Suas categorias</b></div>
               ${cats.map(c => `<div class="li" data-ed-cat="${esc(c.id)}">${ib(c.id)}<div class="m"><div>${esc(c.n)}</div></div><span class="dotc" style="background:${esc(c.c)}"></span></div>`).join("")}
@@ -5422,11 +5464,7 @@
 
           h = `
             ${topHeader(`Raio-X ${yStr}`)}
-            ${subSeg}
-            <div class="fl sm">
-              <button data-action="cat-period" data-val="month">Este mês</button>
-              <button class="on" data-action="cat-period" data-val="year">📊 Raio-X ${esc(yStr)}</button>
-            </div>
+            <button class="bk" data-action="cat-period" data-val="month">‹ Categorias</button>
             <div class="card hero">
               <div class="card-hero-top">
                 <span class="mut" style="text-transform:none">Resumo de ${esc(yStr)} (${activeMonths} ${activeMonths === 1 ? "mês" : "meses"} com dados)</span>
@@ -5474,11 +5512,6 @@
 
           h = `
             ${topHeader()}
-            ${subSeg}
-            <div class="fl sm">
-              <button class="on" data-action="cat-period" data-val="month">Este mês</button>
-              <button data-action="cat-period" data-val="year">📊 Raio-X ${esc(String(catYear))}</button>
-            </div>
             ${goalsCardHtml(bd)}
             <div class="card">
               <div class="mut">Total de saídas realizadas</div>
@@ -5493,7 +5526,9 @@
                   </div>
                   <div class="bar"><i style="width:${v / mx * 100}%;background:${esc(cc(c))}"></i></div>
                 </div>`).join("") || '<div class="mut">Sem saídas realizadas neste mês.</div>'}
-            </div>`;
+            </div>
+            <button type="button" class="bp sec bp-inline-ic" data-action="cat-period" data-val="year" style="margin-top:4px">${pictoSvg("chart").replace('class="picto"', 'class="act-ic"')}<span>Raio-X ${esc(String(catYear))}</span></button>
+            <button type="button" class="bp sec bp-inline-ic" data-action="cat-tab" data-val="gerenciar" style="margin-top:8px">${ACT_IC_GEAR}<span>Gerenciar categorias e regras</span></button>`;
         }
       } else if (tab === "prev") {
         const P = proj();
@@ -7811,7 +7846,7 @@
           save(true, `Limpou ${itemCnt} itens de ${invc.card} · ${invDisplayMonth(invc, true)}`);
           o.remove();
           draw();
-          showToast(`Fatura zerada (${itemCnt} itens removidos) · toque em ↩ no topo para desfazer`);
+          showToast(`Fatura zerada (${itemCnt} itens removidos)`, () => undoToIndex(0));
           return;
         }
         if (b.dataset.a === "ok") {
@@ -11019,7 +11054,7 @@
         if (act === "list-type") { ltype = actEl.dataset.val; draw(); return; }
         if (act === "clear-search") { searchQ = ""; draw(); return; }
         if (act === "clear-card-search") { cardSearch = ""; draw(); return; }
-        if (act === "cat-tab") { catTab = actEl.dataset.val === "gerenciar" ? "gerenciar" : "resumo"; draw(); return; }
+        if (act === "cat-tab") { const nxt = actEl.dataset.val === "gerenciar" ? "gerenciar" : "resumo"; if (nxt === "gerenciar" && catTab !== "gerenciar") pushNavState(); catTab = nxt; window.scrollTo(0, 0); draw(); return; }
         if (act === "new-cat-inline") { catEd(null); return; }
         if (act === "reclassify-cats") { reclassifyModal(); return; }
         if (act === "toggle-builtin-rules") { showBuiltInRules = !showBuiltInRules; draw(); return; }
@@ -11055,11 +11090,11 @@
         if (act === "goals-edit") { goalsModal(); return; }
         if (act === "emg-edit") { emgModal(); return; }
         if (act === "check-bank-bal") { bankBalanceCheckModal(); return; }
-        if (act === "cat-period") { catPeriod = actEl.dataset.val === "year" ? "year" : "month"; if (catPeriod === "year") catYear = Number(mo.slice(0, 4)); draw(); return; }
+        if (act === "cat-period") { const nxt = actEl.dataset.val === "year" ? "year" : "month"; if (nxt === "year" && catPeriod !== "year") { pushNavState(); catYear = Number(mo.slice(0, 4)); } catPeriod = nxt; window.scrollTo(0, 0); draw(); return; }
         if (act === "cat-year-shift") { catYear = Math.max(2024, Math.min(Number(T0.slice(0, 4)) + 1, catYear + Number(actEl.dataset.dir))); draw(); return; }
         if (act === "par-open") { const mVal = actEl.dataset.val; openParMonth = openParMonth === mVal ? null : mVal; draw(); return; }
         if (act === "toggle-par-preds") { showParPreds = !showParPreds; draw(); return; }
-        if (act === "go-cats") { tab = "cats"; catTab = "resumo"; cd = null; window.scrollTo(0, 0); draw(); return; }
+        if (act === "go-cats") { pushNavState(); tab = "cats"; catTab = "resumo"; catPeriod = "month"; cd = null; window.scrollTo(0, 0); draw(); return; }
       }
 
       const edCatInline = e.target.closest("[data-ed-cat]");
@@ -11126,7 +11161,7 @@
       if (editTx) { const item = tx.find(t => t.id === editTx.dataset.editTx); if (item) sheet(item, false); return; }
 
       const openCardCat = e.target.closest("[data-open-card-cat]");
-      if (openCardCat) { cardCat = openCardCat.dataset.openCardCat; window.scrollTo(0, 0); draw(); return; }
+      if (openCardCat) { pushNavState(); cardCat = openCardCat.dataset.openCardCat; window.scrollTo(0, 0); draw(); return; }
 
       const realInv = e.target.closest("[data-real-inv]");
       if (realInv) { e.stopPropagation(); const invc = cartoes.invoices.find(i => i.id === realInv.dataset.realInv); if (invc) realValModal(invc); return; }
@@ -11275,6 +11310,7 @@
 
       const goInv = e.target.closest("[data-go-inv]");
       if (goInv) {
+        pushNavState();
         tab = "cards"; cardTab = "fat"; cardCat = null;
         cardFilter = goInv.dataset.goCard || "all";
         cardMonth = goInv.dataset.goMonth || "atual";
@@ -11292,7 +11328,7 @@
       if (editRec) { const item = rec.find(r => r.id === editRec.dataset.editRec); if (item) sheet(item, true); return; }
 
       const openCatEl = e.target.closest("[data-open-cat]");
-      if (openCatEl) { cd = openCatEl.dataset.openCat; ca = 1; window.scrollTo(0, 0); draw(); return; }
+      if (openCatEl) { pushNavState(); cd = openCatEl.dataset.openCat; ca = (catPeriod === "year") ? 1 : 0; window.scrollTo(0, 0); draw(); return; }
 
       const moveInvEl = e.target.closest("[data-inv-move]");
       if (moveInvEl) { const [k, dir] = moveInvEl.dataset.invMove.split("|"); moveInv(k, Number(dir)); return; }
@@ -11350,9 +11386,47 @@
 
     const closeNav = () => document.body.classList.remove("nav-open");
 
+    const snapNavState = () => ({
+      tab, catTab, catPeriod, cd, ca, cardTab, cardCat, cardFilter, cardMonth, openInv
+    });
+
+    const pushNavState = () => {
+      const cur = snapNavState();
+      const prev = navHistory[navHistory.length - 1];
+      if (prev && JSON.stringify(prev) === JSON.stringify(cur)) return;
+      navHistory.push(cur);
+      if (navHistory.length > 25) navHistory.shift();
+    };
+
+    const goBackNav = () => {
+      const ovs = document.querySelectorAll(".ov");
+      if (ovs.length) { ovs[ovs.length - 1].remove(); return true; }
+      if (tab === "cats" && cd) { cd = null; window.scrollTo(0, 0); draw(); return true; }
+      if (tab === "cats" && (catTab === "gerenciar" || catPeriod === "year")) {
+        catTab = "resumo"; catPeriod = "month"; window.scrollTo(0, 0); draw(); return true;
+      }
+      if (tab === "cards" && cardTab === "fat" && cardCat) {
+        cardCat = null; window.scrollTo(0, 0); draw(); return true;
+      }
+      if (navHistory.length) {
+        const s = navHistory.pop();
+        tab = s.tab; catTab = s.catTab; catPeriod = s.catPeriod; cd = s.cd; ca = s.ca;
+        cardTab = s.cardTab; cardCat = s.cardCat; cardFilter = s.cardFilter; cardMonth = s.cardMonth; openInv = s.openInv;
+        prevInit = false;
+        window.scrollTo(0, 0);
+        draw();
+        return true;
+      }
+      return false;
+    };
+
     const switchTab = (nextTab) => {
+      if (nextTab !== tab || cd || cardCat || (tab === "cats" && (catTab !== "resumo" || catPeriod !== "month"))) {
+        pushNavState();
+      }
       tab = nextTab;
       cd = null; cardCat = null; prevInit = false;
+      if (nextTab === "cats") { catTab = "resumo"; catPeriod = "month"; }
       closeNav();
       window.scrollTo(0, 0);
       draw();
@@ -11434,24 +11508,36 @@
       const fabEl = document.getElementById("fab");
       if (fabEl) fabEl.addEventListener("click", () => newEntryModal());
 
-      // Gestos mobile: Pull-to-refresh, menu lateral pela borda direita e troca de mês só no bloco do mês
+      // Gestos mobile: Pull-to-refresh, voltar pela borda esquerda (estilo iOS), menu pela borda direita e troca de mês
       (() => {
         const ptrEl = document.getElementById("ptrPill");
+        const backEl = document.getElementById("backEdgePill");
         let touchCtx = null;
+
+        const canGoBack = () => !!(
+          document.querySelector(".ov") ||
+          (tab === "cats" && (cd || catTab === "gerenciar" || catPeriod === "year")) ||
+          (tab === "cards" && cardTab === "fat" && cardCat) ||
+          navHistory.length > 0
+        );
 
         document.addEventListener("touchstart", (e) => {
           if (!e.touches || e.touches.length !== 1) return;
-          if (document.querySelector(".ov") || dragState) return;
+          if (dragState) return;
           const t = e.touches[0];
           const target = e.target;
           if (target && target.closest && target.closest("input, textarea, select, [data-drag-tx], [data-drag-est], [data-drag-inv]")) return;
 
+          const hasOv = !!document.querySelector(".ov");
           const navOpen = document.body.classList.contains("nav-open");
-          const onMonthBlock = !!(target && target.closest && target.closest(".topbar .mon"));
-          const onCardHero = !!(tab === "cards" && target && target.closest && target.closest(".card.hero"));
-          const onHorizontalScroll = !!(target && target.closest && target.closest(".m-strip, .hs"));
-          const fromRightEdge = !navOpen && t.clientX >= (window.innerWidth - 36);
-          const atTop = !navOpen && (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
+          const fromLeftEdge = !navOpen && t.clientX <= 44 && canGoBack();
+          if (hasOv && !fromLeftEdge) return;
+
+          const onMonthBlock = !hasOv && !!(target && target.closest && target.closest(".topbar .mon"));
+          const onCardHero = !hasOv && !!(tab === "cards" && target && target.closest && target.closest(".card.hero"));
+          const onHorizontalScroll = !hasOv && !!(target && target.closest && target.closest(".m-strip, .hs"));
+          const fromRightEdge = !hasOv && !navOpen && t.clientX >= (window.innerWidth - 36);
+          const atTop = !hasOv && !navOpen && (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
 
           touchCtx = {
             x0: t.clientX,
@@ -11461,9 +11547,12 @@
             onCardHero,
             onHorizontalScroll,
             fromRightEdge,
+            fromLeftEdge,
             atTop,
             ptrReady: false,
-            ptrActive: false
+            ptrActive: false,
+            backReady: false,
+            backActive: false
           };
         }, { passive: true });
 
@@ -11472,6 +11561,23 @@
           const t = e.touches[0];
           const dx = t.clientX - touchCtx.x0;
           const dy = t.clientY - touchCtx.y0;
+
+          if (touchCtx.fromLeftEdge && !touchCtx.onHorizontalScroll && dx > 14 && dx > Math.abs(dy) * 1.35) {
+            touchCtx.backActive = true;
+            const ready = dx >= 54;
+            touchCtx.backReady = ready;
+            if (backEl) {
+              backEl.classList.add("show");
+              backEl.classList.toggle("ready", ready);
+              backEl.style.transform = `translate(${Math.min(10, Math.round(dx * 0.25 - 12))}px, -50%)`;
+            }
+            return;
+          } else if (touchCtx.backActive && backEl) {
+            backEl.classList.remove("show", "ready");
+            backEl.style.transform = "";
+            touchCtx.backActive = false;
+            touchCtx.backReady = false;
+          }
 
           if (touchCtx.atTop && !touchCtx.onHorizontalScroll && dy > 14 && dy > Math.abs(dx) * 1.4 && (window.scrollY || 0) <= 2) {
             touchCtx.ptrActive = true;
@@ -11496,6 +11602,17 @@
           if (!touchCtx) return;
           const ctx = touchCtx;
           touchCtx = null;
+
+          if (backEl) {
+            backEl.classList.remove("show", "ready");
+            backEl.style.transform = "";
+          }
+
+          // 0. Voltar deslizando da borda esquerda para a direita (estilo iPhone)
+          if (ctx.backActive && ctx.backReady) {
+            goBackNav();
+            return;
+          }
 
           // 1. Pull-to-refresh
           if (ctx.ptrActive && ptrEl) {
