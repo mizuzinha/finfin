@@ -3304,7 +3304,8 @@
           .forEach(r => {
             let d = `${m}-${String(Math.min(r.day, lastDay)).padStart(2, "0")}`;
             if (d < T0) d = T0;
-            ev.push({ d, t: r.t, v: recEffectiveVal(r), c: r.c, rid: r.id, est: 1, nc: r.nc ? 1 : 0, ord: 99999 });
+            const rv = recEffectiveVal(r);
+            ev.push({ d, t: r.t, v: rv, c: r.c, rid: r.id, est: 1, nc: r.nc ? 1 : 0, ord: rv > 0 ? 99990 : 99999 });
           });
       });
 
@@ -4299,6 +4300,7 @@
     function li(t, opts) {
       const showBal = opts === true && BAL[t.id] !== undefined;
       const pend = !isRealized(t);
+      const isDueNow = pend && t.d <= T0;
       const badge = pend
         ? (t.d > T0 ? `<span class="badge b-sched">Programado</span>` : `<span class="badge b-pend">Pendente</span>`)
         : "";
@@ -4311,7 +4313,7 @@
           </div>
           <div class="rv">
             <b class="${t.v < 0 ? "neg" : "pos"}">${esc(R(t.v))}</b>
-            ${pend ? `<button class="bsm primary xs" data-confirm-tx="${esc(t.id)}">Confirmar</button>` : ""}
+            ${isDueNow ? `<button class="bsm primary xs" data-confirm-tx="${esc(t.id)}">Confirmar</button>` : ""}
           </div>
         </div>`;
     }
@@ -4334,6 +4336,7 @@
       const isTx = !!e.id;
       const isEstRec = !!(e.est && e.rid && !e.inv);
       const isPend = isTx && !e.past;
+      const isDueNow = isPend && e.d <= T0;
       const cls = (e.past ? " pp" : (e.est ? " es" : (e.sched ? " sc" : " pd"))) + (e.nc ? " nc" : "");
       const attr = e.inv
         ? `data-pred-inv="${esc(e.inv)}" data-flow-row="inv" data-flow-date="${esc(e.d)}"`
@@ -4366,7 +4369,7 @@
           <div class="rv">
             <b class="${e.v < 0 ? "neg" : "pos"}">${esc(R(e.v))}</b>
             <span class="mut">saldo <span class="${e.bal < 0 ? "neg" : ""}">${esc(R(e.bal))}</span></span>
-            ${isPend ? `<button class="bsm primary xs" data-confirm-tx="${esc(e.id)}">Confirmar</button>` : ""}
+            ${isDueNow ? `<button class="bsm primary xs" data-confirm-tx="${esc(e.id)}">Confirmar</button>` : ""}
           </div>
         </div>`;
     }
@@ -5654,7 +5657,7 @@
           ${topHeader("Previsão")}
           ${Q.firstNeg
             ? `<div class="card hero" data-action="prev-month" data-val="${esc(Q.firstNeg.d.slice(0, 7))}" style="cursor:pointer" title="Toque para ver o fluxo deste mês">
-                <div class="mut">Primeiro aperto previsto até ${esc(mname(Q.end))}</div>
+                <div class="mut">Primeiro aperto</div>
                 <div class="big neg">${esc(R(Q.firstNeg.v))}</div>
                 <div class="mut">${Q.firstNeg.d === T0 ? "já hoje" : "em " + esc(dmy(Q.firstNeg.d))}${Q.firstNeg.t ? " · " + esc(Q.firstNeg.t) : ""}</div>
                 ${Q.mn[1] < Q.firstNeg.v - 0.01 ? `<div class="mut" style="margin-top:4px;opacity:.9">Menor saldo no período: <b class="neg">${esc(R(Q.mn[1]))}</b> em ${esc(dmy(mnd))}</div>` : ""}
@@ -6272,10 +6275,10 @@
                 <label class="chk"><input type="checkbox" id="fauto"${t.auto ? " checked" : ""}><span>Calcular valor automaticamente pela mediana dos últimos meses${medInfo ? ` (hoje: <b>${esc(R(Math.abs(medInfo.val)))}</b> · ${medInfo.n} meses)` : " (ideal p/ salário, Enel)"}</span></label>
                 <label class="chk"><input type="checkbox" id="fnc"${t.nc ? " checked" : ""}><span>Paga no cartão ou débito automático (só informativa)</span></label>`;
             })()
-          : `<button type="button" class="more-btn" id="moreBtn">${showMore ? "▾" : "▸"} Mais opções${initPend ? " · pendente" : ""}</button>
+          : `<button type="button" class="more-btn" id="moreBtn">${showMore ? "▾" : "▸"} Mais opções${initPend ? (initDate > T0 ? " · programado" : " · pendente") : ""}</button>
              ${sameTx.length ? `<label class="chk" style="margin:4px 2px"><input type="checkbox" id="fAllTx" checked><span>Aplicar categoria aos outros ${sameTx.length} lançamento${sameTx.length === 1 ? "" : "s"} iguais</span></label>` : ""}
              <div class="more-box" id="moreBox" style="display:${showMore ? "block" : "none"}">
-               <label class="chk" style="margin:4px 0"><input type="checkbox" id="fpend"${initPend ? " checked" : ""}><span>Ainda não caiu (deixar pendente / programado)</span></label>
+               <label class="chk" style="margin:4px 0"><input type="checkbox" id="fpend"${initPend ? " checked" : ""}><span id="fpendLbl">${initDate > T0 ? "Programado (só entra na previsão; não soma no saldo de hoje)" : "Ainda não caiu na conta (deixar como pendente)"}</span></label>
                <label class="chk" style="margin:4px 0"><input type="checkbox" id="frule"><span>Criar regra automática para esta descrição</span></label>
                <div id="invWrap" style="display:${cat === "Investimento" ? "block" : "none"};margin-top:6px">
                  <div class="mut">Vincular a uma caixinha (opcional)</div>
@@ -6285,6 +6288,7 @@
 
         <button class="sv">Salvar</button>
         ${!ed && !isRec ? '<button type="button" class="link-btn" data-a="again">+ Salvar e lançar outro</button>' : ""}
+        ${ed && !isRec && !isRealized(t) && initDate > T0 ? '<button type="button" class="bp sec" data-a="hitToday">✓ Já caiu na conta hoje</button>' : ""}
         ${matchedRec ? '<button type="button" class="est-back" data-a="toEst">↩ Voltar para estimado (desfazer alteração)</button>' : ""}
         ${ed && !isRec ? '<button type="button" class="dup" data-a="dup">Duplicar lançamento para hoje</button>' : ""}
         ${isRec && ed && (t.sk || []).length ? '<button type="button" class="bp sec" data-a="rs">Voltar a prever nos meses pulados</button>' : ""}
@@ -6300,7 +6304,15 @@
       const updateMoreLabel = () => {
         const mb = q("#moreBtn");
         const fp = q("#fpend");
-        if (mb) mb.textContent = `${showMore ? "▾" : "▸"} Mais opções${fp && fp.checked ? " · pendente" : ""}`;
+        const fxEl = q("#fx");
+        const fpl = q("#fpendLbl");
+        const isFut = !!(fxEl && fxEl.value && fxEl.value > T0);
+        if (fpl) {
+          fpl.textContent = isFut
+            ? "Programado (só entra na previsão; não soma no saldo de hoje)"
+            : "Ainda não caiu na conta (deixar como pendente)";
+        }
+        if (mb) mb.textContent = `${showMore ? "▾" : "▸"} Mais opções${fp && fp.checked ? (isFut ? " · programado" : " · pendente") : ""}`;
       };
       const renderCats = () => {
         q("#ch").innerHTML = renderCatGridHtml(cat);
@@ -6352,8 +6364,11 @@
       if (!isRec) {
         const fx = q("#fx");
         const fp = q("#fpend");
-        if (fx && fp && !ed) {
-          fx.onchange = () => { fp.checked = fx.value > T0; updateMoreLabel(); };
+        if (fx && fp) {
+          fx.onchange = () => {
+            if (!ed || fx.value > T0) fp.checked = fx.value > T0;
+            updateMoreLabel();
+          };
         }
         if (fp) fp.onchange = updateMoreLabel;
       }
@@ -6371,6 +6386,16 @@
           const mb = q("#moreBox");
           if (mb) mb.style.display = showMore ? "block" : "none";
           updateMoreLabel();
+          return;
+        }
+        if (b.dataset.a === "hitToday") {
+          const item = tx.find(x => x.id === t.id);
+          if (item) {
+            item.pend = false;
+            item.d = T0;
+            save(); closeIt(); draw();
+            showToast(`${item.t} confirmado hoje ✓`);
+          }
           return;
         }
         if (b.dataset.a === "toEst") {
