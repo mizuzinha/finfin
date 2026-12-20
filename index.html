@@ -2337,6 +2337,9 @@
     }
 
     const isApplePay = (x) => String((x && x.id) || "").startsWith("ap_");
+    const isBankNotif = (x) => String((x && x.id) || "").startsWith("nt_");
+    const isAutoEntry = (x) => isApplePay(x) || isBankNotif(x);
+    const autoBadgeHtml = (x) => isApplePay(x) ? ' <span class="badge b-ap">Apple Pay</span>' : (isBankNotif(x) ? ' <span class="badge b-real">🔔 Auto</span>' : "");
 
     /** Calcula o dia útil anterior caso a data de vencimento caia em sábado ou domingo, e a urgência em relação a hoje */
     function businessDueInfo(dueDateStr) {
@@ -2562,20 +2565,25 @@
         </div>`;
     }
 
-    /** Revisão rápida de compras vindas do Apple Pay que caíram em "Outros" */
+    /** Revisão rápida de lançamentos automáticos (Apple Pay / Notificações do banco) que caíram em "Outros" */
     function applePayReviewHtml(onlyCards) {
       const cardHits = cartoes.items
-        .filter(x => isApplePay(x) && x.c === "Outros")
-        .map(x => ({ kind: "card", item: x, d: x.d, t: x.t, v: x.v }));
+        .filter(x => isAutoEntry(x) && x.c === "Outros")
+        .map(x => ({ kind: "card", item: x, d: x.d, t: x.t, v: -x.v }));
       const txHits = onlyCards ? [] : tx
-        .filter(x => isApplePay(x) && x.c === "Outros")
-        .map(x => ({ kind: "tx", item: x, d: x.d, t: x.t, v: Math.abs(x.v) }));
+        .filter(x => isAutoEntry(x) && x.c === "Outros")
+        .map(x => ({ kind: "tx", item: x, d: x.d, t: x.t, v: x.v }));
       const list = cardHits.concat(txHits).sort((a, b) => b.d.localeCompare(a.d));
       if (!list.length) return "";
+      const hasNotif = list.some(x => isBankNotif(x.item));
+      const hasAp = list.some(x => isApplePay(x.item));
+      const headBadge = (hasAp && !hasNotif)
+        ? '<span class="badge b-ap" style="margin-left:0;margin-right:6px">Apple Pay</span>'
+        : '<span class="badge b-real" style="margin-left:0;margin-right:6px">🔔 Auto</span>';
       return `
         <div class="card" style="border-left:4px solid var(--ac)">
           <div class="row">
-            <b><span class="badge b-ap" style="margin-left:0;margin-right:6px">Apple Pay</span>Categorizar (${list.length})</b>
+            <b>${headBadge}Categorizar (${list.length})</b>
             <span class="mut">caíram em Outros</span>
           </div>
           <div class="mut" style="margin:2px 0 4px">Toque para escolher o emoji e criar a regra automática:</div>
@@ -2583,10 +2591,10 @@
             <div class="li" ${x.kind === "card" ? `data-edit-citem="${esc(x.item.id)}"` : `data-edit-tx="${esc(x.item.id)}"`}>
               ${ib("Outros")}
               <div class="m">
-                <div>${esc(x.t)} <span class="badge b-ap">Apple Pay</span></div>
-                <div class="mut">${esc(dmy(x.d))}${x.kind === "card" ? ` · ${cardDot(x.item.card)}${esc(x.item.card)}` : " · Débito"}</div>
+                <div>${esc(x.t)}${autoBadgeHtml(x.item)}</div>
+                <div class="mut">${esc(dmy(x.d))}${x.kind === "card" ? ` · ${cardDot(x.item.card)}${esc(x.item.card)}` : (isBankNotif(x.item) ? " · Pix / Conta" : " · Débito")}</div>
               </div>
-              <b class="neg">${esc(R(-x.v))}</b>
+              <b class="${x.v < 0 ? "neg" : "pos"}">${esc(R(x.v))}</b>
             </div>`).join("")}
         </div>`;
     }
@@ -3543,7 +3551,7 @@
         <div class="li${pend ? " sched" : ""}" data-edit-tx="${esc(t.id)}">
           ${ib(t.c)}
           <div class="m">
-            <div>${esc(t.t)}${isApplePay(t) ? ' <span class="badge b-ap">Apple Pay</span>' : ""}${badge}</div>
+            <div>${esc(t.t)}${autoBadgeHtml(t)}${badge}</div>
             <div class="mut">${esc(t.d.slice(8))}/${esc(t.d.slice(5, 7))} · ${esc(cn(t.c))}${showBal ? ` · saldo <span class="${BAL[t.id] < 0 ? "neg" : ""}">${esc(R(BAL[t.id]))}</span>` : ""}</div>
           </div>
           <div class="rv">
@@ -3559,7 +3567,7 @@
         <div class="li" data-edit-citem="${esc(x.id)}">
           ${ib(x.c)}
           <div class="m">
-            <div>${esc(x.t)}${isApplePay(x) ? ' <span class="badge b-ap">Apple Pay</span>' : ""}${parBadge}</div>
+            <div>${esc(x.t)}${autoBadgeHtml(x)}${parBadge}</div>
             <div class="mut">${esc(dmy(x.d))} · ${esc(cn(x.c))}${showCard ? ` · ${cardDot(x.card)}${esc(x.card)}` : ""}</div>
           </div>
           <b class="${x.v > 0 ? "neg" : "pos"}">${esc(R(-x.v))}</b>
@@ -3597,7 +3605,7 @@
           ${dragHandle}
           <span class="dy">${esc(e.d.slice(8))}</span>
           <div class="m">
-            <div>${esc(e.t)}${isApplePay(e) ? ' <span class="badge b-ap">Apple Pay</span>' : ""}${tag}</div>
+            <div>${esc(e.t)}${autoBadgeHtml(e)}${tag}</div>
             <div class="mut">${esc(cn(e.c))}</div>
           </div>
           <div class="rv">
@@ -4140,7 +4148,7 @@
         const mispOkSet = new Set(getAuditOk().misp);
         const reconciledOk = hasReal && Math.abs(invc.realVal - itemsSum) < 0.01;
         const unlinkedParCnt = its.filter(x => !x.par && inferInstallmentFromHistory(x.card, x.d, x.t, x.v, invc.close, x.id)).length;
-        const outOfCycleCnt = reconciledOk ? 0 : its.filter(x => !mispOkSet.has(x.id) && checkItemCycleMismatch(x, invc)).length;
+        const outOfCycleCnt = (reconciledOk || invc.locked) ? 0 : its.filter(x => !mispOkSet.has(x.id) && checkItemCycleMismatch(x, invc)).length;
         const outOfCycleHtml = outOfCycleCnt
           ? `<div style="margin-top:6px;padding:7px 9px;border-radius:10px;background:var(--bg);border:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
                <span class="mut">${outOfCycleCnt} ${outOfCycleCnt === 1 ? "item com data de outro mês" : "itens com data de outros meses"}</span>
@@ -4304,7 +4312,7 @@
               <div class="li" data-edit-citem="${esc(x.id)}">
                 ${ib(x.c)}
                 <div class="m">
-                  <div>${esc(x.t)}${isApplePay(x) ? ' <span class="badge b-ap">Apple Pay</span>' : ""}${parBadge}</div>
+                  <div>${esc(x.t)}${autoBadgeHtml(x)}${parBadge}</div>
                   <div class="mut">${esc(dmy(x.d))} · ${esc(cn(x.c))} · ${cardDot(x.card)}${esc(x.card)}${invc ? ` · ${esc(invDisplayMonth(invc, true))}` : ""}</div>
                 </div>
                 <b class="${x.v > 0 ? "neg" : "pos"}">${esc(R(-x.v))}</b>
@@ -6414,6 +6422,10 @@
             ? findOrCreateInvoiceForClose(card, destVal.slice(7))
             : cartoes.invoices.find(i => i.id === destVal);
           if (!targetInv) return;
+          if (targetInv.locked) {
+            showToast(`🔒 ${targetInv.card} · ${invDisplayMonth(targetInv, true)} está travada — destrave antes de adicionar`);
+            return;
+          }
           const ev = evalMoney(q("#eVal").value);
           const valNum = Number.isFinite(ev.val) && ev.val > 0 ? round2(ev.val) : it.v;
           const descNow = q("#eDesc").value.trim() || it.t;
@@ -6482,10 +6494,14 @@
           return;
         }
         if (b.dataset.a === "del") {
-          if (!armedDel) { armedDel = true; b.classList.add("arm"); b.textContent = "Toque de novo para excluir"; return; }
           const all = q("#fDelAll");
           const ids = new Set(it.sid && all && all.checked ? cartoes.items.filter(x => x.sid === it.sid).map(x => x.id) : [id]);
           const touched = new Set(cartoes.items.filter(x => ids.has(x.id)).map(x => x.inv));
+          if ([...touched].some(isInvoiceLockedById)) {
+            showToast("🔒 Fatura travada — destrave a fatura antes de excluir este lançamento");
+            return;
+          }
+          if (!armedDel) { armedDel = true; b.classList.add("arm"); b.textContent = "Toque de novo para excluir"; return; }
           cartoes.items = cartoes.items.filter(x => !ids.has(x.id));
           recalcClosedInvoiceTotals(touched);
           cartoes.invoices = cartoes.invoices.filter(i => !(i.est && !cartoes.items.some(x => x.inv === i.id)));
@@ -6500,6 +6516,11 @@
           const newPar = q("#ePar").value.trim().replace(/\s*de\s*/i, "/");
           const newInvId = q("#eInv").value || it.inv;
           if (!Number.isFinite(newVal)) { showToast("Informe um valor válido"); q("#eVal").focus(); return; }
+          const changedInvOrVal = (newInvId !== it.inv) || (Math.abs(round2(newVal) - it.v) >= 0.01);
+          if (changedInvOrVal && (isInvoiceLockedById(it.inv) || isInvoiceLockedById(newInvId))) {
+            showToast("🔒 Fatura travada — destrave antes de mudar o valor ou mover de fatura (trocar categoria continua liberado)");
+            return;
+          }
           const touched = new Set([it.inv, newInvId]);
           it.card = card;
           it.inv = newInvId;
@@ -8410,14 +8431,25 @@
       return { year: yearNum, byBank, missingTotal, paidMissTotal };
     }
 
-    /** Reorganiza uma lista de compras para a fatura correta pela data de cada uma */
+    /** Verifica se uma fatura está travada com o cadeado 🔒 Conferida */
+    function isInvoiceLockedById(invId) {
+      const invc = cartoes.invoices.find(i => i.id === invId);
+      return !!(invc && invc.locked);
+    }
+
+    /** Reorganiza uma lista de compras para a fatura correta pela data, respeitando faturas travadas 🔒 */
     function reallocateItemsByDate(items) {
       const touched = new Set();
       let moved = 0;
+      let skippedLocked = 0;
       items.forEach(it => {
         const oldInvId = it.inv;
+        if (isInvoiceLockedById(oldInvId)) { skippedLocked++; return; }
         const targetClose = closeDateForPurchase(it.card, it.d);
-        const targetInv = findOrCreateInvoiceForClose(it.card, targetClose);
+        const targetYm = targetClose.slice(0, 7);
+        const existingTarget = cartoes.invoices.find(i => i.card === it.card && i.close.slice(0, 7) === targetYm);
+        if (existingTarget && existingTarget.locked) { skippedLocked++; return; }
+        const targetInv = existingTarget || findOrCreateInvoiceForClose(it.card, targetClose);
         if (targetInv.id !== oldInvId) {
           touched.add(oldInvId);
           touched.add(targetInv.id);
@@ -8426,7 +8458,7 @@
         }
       });
       if (moved) recalcClosedInvoiceTotals(touched);
-      return moved;
+      return { moved, skippedLocked };
     }
 
     /** Copia uma compra existente de outra fatura como parcela para targetInv e numera toda a série (1/N, 2/N, ...) sem remover das faturas originais */
@@ -8583,7 +8615,7 @@
       cartoes.items.forEach(x => {
         if (mispOkSet.has(x.id)) return;
         const invc = invById[x.inv];
-        if (isInvoiceReconciledOk(invc)) return;
+        if (!invc || invc.locked || isInvoiceReconciledOk(invc)) return;
         const m = checkItemCycleMismatch(x, invc);
         if (m) {
           misplaced.push({ item: x, inv: invc, kind: m.kind, targetClose: m.targetClose });
@@ -9030,6 +9062,10 @@
         if (delEl) {
           const ids = new Set(delEl.dataset.invDelIds.split(",").filter(Boolean));
           const touched = new Set(cartoes.items.filter(x => ids.has(x.id)).map(x => x.inv));
+          if ([...touched].some(isInvoiceLockedById)) {
+            showToast("🔒 Fatura travada — destrave antes de remover lançamentos");
+            return;
+          }
           cartoes.items = cartoes.items.filter(x => !ids.has(x.id));
           recalcClosedInvoiceTotals(touched);
           save(true, `Removeu ${ids.size} ite${ids.size === 1 ? "m" : "ns"} em ${invc.card} · ${invDisplayMonth(invc, true)}`);
@@ -9042,15 +9078,23 @@
         if (moveEl) {
           const ids = new Set(moveEl.dataset.invMoveIds.split(",").filter(Boolean));
           const toMove = cartoes.items.filter(x => ids.has(x.id));
-          const moved = reallocateItemsByDate(toMove);
-          save(true, `Moveu ${moved} ite${moved === 1 ? "m" : "ns"} de ${invc.card} · ${invDisplayMonth(invc, true)}`);
-          draw(); refresh();
-          showToast(moved ? `${moved} lançamento${moved === 1 ? "" : "s"} movido${moved === 1 ? "" : "s"} para o mês certo ✓` : "Nenhum item precisou mudar");
+          const res = reallocateItemsByDate(toMove);
+          if (res.moved) {
+            save(true, `Moveu ${res.moved} ite${res.moved === 1 ? "m" : "ns"} de ${invc.card} · ${invDisplayMonth(invc, true)}`);
+            draw(); refresh();
+          }
+          if (res.skippedLocked && !res.moved) showToast("🔒 Fatura travada — destrave antes de mover este lançamento");
+          else if (res.skippedLocked) showToast(`${res.moved} movido${res.moved === 1 ? "" : "s"} · ${res.skippedLocked} protegido${res.skippedLocked === 1 ? "" : "s"} por cadeado 🔒`);
+          else showToast(res.moved ? `${res.moved} lançamento${res.moved === 1 ? "" : "s"} movido${res.moved === 1 ? "" : "s"} para o mês certo ✓` : "Nenhum item precisou mudar");
           return;
         }
 
         const copyEl = e.target.closest("[data-inv-copy-ids]");
         if (copyEl) {
+          if (invc.locked) {
+            showToast(`🔒 ${invc.card} · ${invDisplayMonth(invc, true)} está travada — destrave antes de adicionar`);
+            return;
+          }
           const ids = new Set(copyEl.dataset.invCopyIds.split(",").filter(Boolean));
           const srcList = cartoes.items.filter(x => ids.has(x.id));
           const created = copyItemsAsInstallments(srcList, invc);
@@ -9066,7 +9110,17 @@
 
         const bringEl = e.target.closest("[data-inv-bring-ids]");
         if (bringEl) {
+          if (invc.locked) {
+            showToast(`🔒 ${invc.card} · ${invDisplayMonth(invc, true)} está travada — destrave antes de alterar`);
+            return;
+          }
           const ids = new Set(bringEl.dataset.invBringIds.split(",").filter(Boolean));
+          const lockedSrc = cartoes.items.find(x => ids.has(x.id) && isInvoiceLockedById(x.inv));
+          if (lockedSrc) {
+            const srcInv = cartoes.invoices.find(i => i.id === lockedSrc.inv);
+            showToast(`🔒 ${srcInv ? invDisplayMonth(srcInv, true) : "Fatura de origem"} está travada — use "📋 Copiar como parcela" ou destrave lá primeiro`);
+            return;
+          }
           const touched = new Set([invc.id]);
           let cnt = 0;
           cartoes.items.forEach(x => {
@@ -9476,6 +9530,10 @@
           const id = delBtn.dataset.audDel;
           const it = cartoes.items.find(x => x.id === id);
           const oldInvId = it ? it.inv : null;
+          if (oldInvId && isInvoiceLockedById(oldInvId)) {
+            showToast("🔒 Fatura travada — destrave antes de remover este item");
+            return;
+          }
           cartoes.items = cartoes.items.filter(x => x.id !== id);
           if (oldInvId) recalcClosedInvoiceTotals(new Set([oldInvId]));
           save(true); draw(); refresh(); showToast("Item removido ✓");
@@ -9485,12 +9543,18 @@
         const delAllDups = e.target.closest("[data-aud-del-all-dups]");
         if (delAllDups) {
           const A = runCardAudit();
-          const rmIds = new Set(A.dupPairs.map(p => p.extra.id));
-          const touched = new Set(A.dupPairs.map(p => p.extra.inv));
+          const unlockedDups = A.dupPairs.filter(p => !isInvoiceLockedById(p.extra.inv));
+          const skipped = A.dupPairs.length - unlockedDups.length;
+          if (!unlockedDups.length) {
+            showToast("🔒 Fatura(s) travada(s) — destrave antes de remover duplicados");
+            return;
+          }
+          const rmIds = new Set(unlockedDups.map(p => p.extra.id));
+          const touched = new Set(unlockedDups.map(p => p.extra.inv));
           cartoes.items = cartoes.items.filter(x => !rmIds.has(x.id));
           recalcClosedInvoiceTotals(touched);
           save(true); draw(); refresh();
-          showToast(`${rmIds.size} cópia${rmIds.size === 1 ? "" : "s"} duplicada${rmIds.size === 1 ? "" : "s"} removida${rmIds.size === 1 ? "" : "s"} ✓`);
+          showToast(`${rmIds.size} cópia${rmIds.size === 1 ? "" : "s"} removida${rmIds.size === 1 ? "" : "s"}${skipped ? ` · ${skipped} em fatura travada 🔒` : " ✓"}`);
           return;
         }
 
@@ -9563,9 +9627,11 @@
         const moveAllBtn = e.target.closest("[data-aud-move-all]");
         if (moveAllBtn) {
           const A = runCardAudit();
-          const moved = reallocateItemsByDate(A.misplaced.map(m => m.item));
-          save(true); draw(); refresh();
-          showToast(`${moved} compra${moved === 1 ? "" : "s"} organizada${moved === 1 ? "" : "s"} pela data ✓`);
+          const res = reallocateItemsByDate(A.misplaced.map(m => m.item));
+          if (res.moved) { save(true); draw(); refresh(); }
+          if (res.skippedLocked && !res.moved) showToast("🔒 Faturas travadas — destrave antes de mover");
+          else if (res.skippedLocked) showToast(`${res.moved} organizada${res.moved === 1 ? "" : "s"} · ${res.skippedLocked} protegida${res.skippedLocked === 1 ? "" : "s"} por cadeado 🔒`);
+          else showToast(`${res.moved} compra${res.moved === 1 ? "" : "s"} organizada${res.moved === 1 ? "" : "s"} pela data ✓`);
           return;
         }
 
@@ -9574,9 +9640,15 @@
           const it = cartoes.items.find(x => x.id === moveBtn.dataset.audMove);
           if (it) {
             const targetClose = closeDateForPurchase(it.card, it.d);
-            reallocateItemsByDate([it]);
-            save(true); draw(); refresh();
-            showToast(`Movido para ${it.card} · ${closeToDisplayMonth(it.card, targetClose, true)} ✓`);
+            const res = reallocateItemsByDate([it]);
+            if (res.skippedLocked) {
+              showToast("🔒 Fatura travada (origem ou destino) — destrave antes de mover");
+              return;
+            }
+            if (res.moved) {
+              save(true); draw(); refresh();
+              showToast(`Movido para ${it.card} · ${closeToDisplayMonth(it.card, targetClose, true)} ✓`);
+            }
           }
           return;
         }
@@ -10181,10 +10253,11 @@
         if (invc) {
           const mispOkSet = new Set(getAuditOk().misp);
           const toMove = cartoes.items.filter(x => x.inv === invc.id && !mispOkSet.has(x.id) && checkItemCycleMismatch(x, invc));
-          const moved = reallocateItemsByDate(toMove);
-          save(true);
-          draw();
-          showToast(moved ? `${moved} lançamento${moved === 1 ? "" : "s"} movido${moved === 1 ? "" : "s"} para o mês certo ✓` : "Nenhum item precisou mudar");
+          const res = reallocateItemsByDate(toMove);
+          if (res.moved) { save(true); draw(); }
+          if (res.skippedLocked && !res.moved) showToast("🔒 Fatura travada — destrave antes de organizar");
+          else if (res.skippedLocked) showToast(`${res.moved} movido${res.moved === 1 ? "" : "s"} · ${res.skippedLocked} protegido${res.skippedLocked === 1 ? "" : "s"} por cadeado 🔒`);
+          else showToast(res.moved ? `${res.moved} lançamento${res.moved === 1 ? "" : "s"} movido${res.moved === 1 ? "" : "s"} para o mês certo ✓` : "Nenhum item precisou mudar");
         }
         return;
       }
