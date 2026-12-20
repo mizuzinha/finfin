@@ -1506,6 +1506,29 @@
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) .hero-safe { border-top-color: rgba(255, 255, 255, .14); }
     }
+    .hero-proj {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .hero-proj button {
+      text-align: left;
+      background: rgba(255, 255, 255, .36);
+      border: 1px solid rgba(15, 45, 36, .08);
+      border-radius: 12px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .hero-proj button span { font-size: 11.5px; color: var(--hm); font-weight: 500; }
+    .hero-proj button b { font-size: 15px; color: var(--ht); }
+    .hero-proj button b.neg { color: var(--neg); }
+    :root[data-theme="dark"] .hero-proj button { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .10); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .hero-proj button { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .10); }
+    }
     .bal-tap {
       display: inline-flex;
       align-items: baseline;
@@ -3102,9 +3125,13 @@
         ? `${daysLeft}d`
         : `${weeksLeft.toFixed(1).replace(".0", "").replace(".", ",")} sem.`;
 
-      const detail = outBefore > 0
-        ? `já descontando ${R(outBefore)} até ${dmy(nextDate)}`
-        : `sem contas pendentes até ${dmy(nextDate)}`;
+      const detail = payIdx >= 0
+        ? (outBefore > 0
+          ? `já descontando ${R(outBefore)} antes do salário (${dmy(nextDate)})`
+          : `sem contas antes do salário (${dmy(nextDate)})`)
+        : (outBefore > 0
+          ? `já descontando ${R(outBefore)} até ${dmy(nextDate)}`
+          : `sem contas pendentes até ${dmy(nextDate)}`);
 
       return `
         <div class="hero-safe">
@@ -3355,6 +3382,7 @@
       ? `<button class="bank-pill${on ? " on" : ""}" data-bank="${esc(c)}" ${attrs} aria-label="${esc(c)}" title="${esc(c)}">${BANK_ICONS[c]}</button>`
       : `<button class="${on ? "on" : ""}" ${attrs}>${esc(c)}</button>`;
     const dmy = (d) => `${d.slice(8)}/${d.slice(5, 7)}`;
+    const monthEndDm = (ym) => { const [y, m] = ym.split("-").map(Number); return `${String(new Date(y, m, 0).getDate()).padStart(2, "0")}/${String(m).padStart(2, "0")}`; };
     const isoToBrDate = (iso) => {
       const m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
       return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
@@ -4475,11 +4503,31 @@
         : "";
 
       const bm = monthBalances(mo);
+      const cmList = T0.slice(0, 7);
+      let startValList = bm.start;
+      let startLblList = "Saldo no início do mês";
+      let endValList = bm.end;
+      let endLblList = "Saldo no fim do mês";
+      if (mo >= cmList) {
+        const Plist = proj();
+        if (Plist.ms.includes(mo)) {
+          endValList = Plist.end(mo);
+          endLblList = `Previsto no fim do mês (${monthEndDm(mo)})`;
+          if (mo > cmList) {
+            startValList = Plist.end(addMonthStr(mo, -1));
+            startLblList = "Previsto no início do mês";
+          }
+        } else if (bm.hasSched) {
+          endLblList = "Saldo no fim do mês (com pendentes)";
+        }
+      } else if (bm.hasSched) {
+        endLblList = "Saldo no fim do mês (com pendentes)";
+      }
       const balCard = listScope === "month"
         ? `<div class="card" style="padding:12px 14px">
-            <div class="row"><span class="mut">Saldo no início do mês</span><b class="${bm.start < 0 ? "neg" : ""}">${esc(R(bm.start))}</b></div>
-            ${bm.today !== null ? `<div class="row"><span class="mut">Saldo realizado hoje</span><b class="${bm.today < 0 ? "neg" : ""}">${esc(R(bm.today))}</b></div>` : ""}
-            <div class="row"><span class="mut">Saldo no fim do mês${bm.hasSched ? " (com pendentes/programados)" : ""}</span><b class="${bm.end < 0 ? "neg" : ""}">${esc(R(bm.end))}</b></div>
+            <div class="row"><span class="mut">${esc(startLblList)}</span><b class="${startValList < 0 ? "neg" : ""}">${esc(R(startValList))}</b></div>
+            ${bm.today !== null ? `<div class="row"><span class="mut">Saldo hoje</span><b class="${bm.today < 0 ? "neg" : ""}">${esc(R(bm.today))}</b></div>` : ""}
+            <div class="row"><span class="mut">${esc(endLblList)}</span><b class="${endValList < 0 ? "neg" : ""}">${esc(R(endValList))}</b></div>
           </div>`
         : "";
 
@@ -5383,16 +5431,27 @@
              </div>`
           : "";
 
+        const endCur = P.end(P.ms[0]);
+        const endNxt = P.end(P.ms[1]);
         const heroTodayHtml = isHomeCurMonth
           ? `<div class="card hero">
               <div class="row">
-                <span class="mut">Em conta</span>
+                <span class="mut">Em conta hoje</span>
                 <button type="button" class="bsm ghost" style="padding:2px 6px;font-size:11.5px" data-action="check-bank-bal">Conferir</button>
               </div>
               <button type="button" class="bal-tap" data-action="check-bank-bal" title="Conferir com o saldo do banco">
                 <div class="big">${esc(R(tot))}</div>
               </button>
-              <div class="mut">Fim do mês: <b>${esc(R(P.end(P.ms[0])))}</b> · ${esc(new Date(P.ms[1] + "-15").toLocaleDateString("pt-BR", { month: "long" }))}: <b>${esc(R(P.end(P.ms[1])))}</b></div>
+              <div class="hero-proj">
+                <button type="button" data-action="go-prev-month" data-val="${esc(P.ms[0])}" title="Abrir fluxo detalhado na Previsão">
+                  <span>Previsto em ${esc(monthEndDm(P.ms[0]))}</span>
+                  <b class="${endCur < 0 ? "neg" : ""}">${esc(R(endCur))}</b>
+                </button>
+                <button type="button" data-action="go-prev-month" data-val="${esc(P.ms[1])}" title="Abrir fluxo detalhado de ${esc(mname(P.ms[1]))}">
+                  <span>Previsto em ${esc(monthEndDm(P.ms[1]))}</span>
+                  <b class="${endNxt < 0 ? "neg" : ""}">${esc(R(endNxt))}</b>
+                </button>
+              </div>
               ${safeToSpendInlineHtml(P, tot)}
             </div>`
           : "";
@@ -11253,6 +11312,7 @@
         if (act === "par-open") { const mVal = actEl.dataset.val; openParMonth = openParMonth === mVal ? null : mVal; draw(); return; }
         if (act === "toggle-par-preds") { showParPreds = !showParPreds; draw(); return; }
         if (act === "go-cats") { pushNavState(); tab = "cats"; catTab = "resumo"; catPeriod = "month"; cd = null; window.scrollTo(0, 0); draw(); return; }
+        if (act === "go-prev-month") { pushNavState(); tab = "prev"; prevMonth = actEl.dataset.val || T0.slice(0, 7); prevInit = false; window.scrollTo(0, 0); draw(); return; }
       }
 
       const edCatInline = e.target.closest("[data-ed-cat]");
