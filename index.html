@@ -3497,11 +3497,15 @@
     function itemMatchesSub(item, sub, requireSameCard = true) {
       if (!item || !sub) return false;
       if (requireSameCard && item.card && sub.card && item.card !== sub.card) return false;
-      if (isSameMerchant(item.t, sub.n)) return true;
-      const diffV = Math.abs(item.v - sub.v);
-      if (diffV <= 0.50) {
-        const wSub = merchantKey(sub.n).split(" ").filter(w => w.length >= 4);
-        const mIt = merchantKey(item.t);
+      const diffV = Math.abs((Number(item.v) || 0) - (Number(sub.v) || 0));
+      const mIt = merchantKey(item.t);
+      const mSub = merchantKey(sub.n);
+      const sharedHub = /(apple|google)/.test(mIt) || /(apple|google)/.test(mSub);
+      if (isSameMerchant(item.t, sub.n)) {
+        return sharedHub ? diffV <= 2.00 : true;
+      }
+      if (diffV <= 1.00) {
+        const wSub = mSub.split(" ").filter(w => w.length >= 4);
         if (wSub.some(w => mIt.includes(w))) return true;
       }
       return false;
@@ -3587,8 +3591,9 @@
 
     function cardInvoicePrediction(card, M, preCom, preAvg) {
       const com = preCom || cardCommitments();
-      const parcels = sum((com[M] ? com[M].rows : []).filter(r => r.card === card && !r.isSub), r => r.v);
-      const subsTotal = round2(sum(subsForCardMonth(card, M), s => s.v));
+      const parcelRows = (com[M] ? com[M].rows : []).filter(r => r.card === card && !r.isSub);
+      const parcels = sum(parcelRows, r => r.v);
+      const subsTotal = round2(sum(subsForCardMonth(card, M).filter(s => !parcelRows.some(r => itemMatchesSub(r, s))), s => s.v));
       const invc = cartoes.invoices.find(i => i.card === card && i.close.slice(0, 7) === M);
       const soFar = invc ? round2(sum(cartoes.items.filter(x => x.inv === invc.id && !x.par), x => x.v)) : 0;
       const avg = Number.isFinite(preAvg) ? preAvg : cardAvulsaAvg(card);
@@ -4139,8 +4144,10 @@
           const invc = cartoes.invoices.find(i => i.card === card && i.close.slice(0, 7) === mon);
           if (invc && !invc.open) continue;
           const invItems = invc ? cartoes.items.filter(x => x.inv === invc.id) : [];
+          const monthCardRows = (out[mon] ? out[mon].rows : []).filter(r => r.card === card);
           subsForCardMonth(card, mon).forEach(s => {
             if (invItems.some(x => itemMatchesSub(x, s))) return;
+            if (monthCardRows.some(r => itemMatchesSub(r, s))) return;
             add(mon, card, { t: s.n, v: s.v }, "Assinatura", true);
           });
         }
@@ -5054,7 +5061,8 @@
       };
       const group = (title, g) => {
         const list = subs.filter(s => s.g === g).sort((a, b) => (isLiveNow(a) ? 0 : 1) - (isLiveNow(b) ? 0 : 1) || monthlyOf(b) - monthlyOf(a));
-        return `<div class="card"><b>${title}</b>${list.map(row).join("") || '<div class="mut" style="padding:8px 0">Nada por aqui.</div>'}</div>`;
+        const gTot = sum(active(g), monthlyOf);
+        return `<div class="card"><div class="row" style="margin-bottom:2px"><b>${title}</b><span class="mut"><b>${esc(R(gTot))}</b>/mês</span></div>${list.map(row).join("") || '<div class="mut" style="padding:8px 0">Nada por aqui.</div>'}</div>`;
       };
 
       return `
