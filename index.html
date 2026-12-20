@@ -236,6 +236,14 @@
       margin-left: -4px;
       border-radius: 4px;
     }
+    .li.est {
+      opacity: 1;
+      border-left: 3px dashed #9a7ee8;
+      background: linear-gradient(90deg, rgba(154, 126, 232, .12), transparent);
+      padding-left: 8px;
+      margin-left: -4px;
+      border-radius: 4px;
+    }
     .li.is-off { opacity: .6; }
     .li .mut.note { font-size: 12px; white-space: normal; }
 
@@ -268,6 +276,7 @@
       :root:not([data-theme="light"]) .b-est { background: transparent; color: #fbbf6a; border-color: #fbbf6a; }
       :root:not([data-theme="light"]) .li.sched,
       :root:not([data-theme="light"]) .sc { border-left-color: #3b82f6; background: linear-gradient(90deg, rgba(59, 130, 246, .14), transparent); }
+      :root:not([data-theme="light"]) .li.est,
       :root:not([data-theme="light"]) .es { border-left-color: #e08a1e; background: linear-gradient(90deg, rgba(224, 138, 30, .14), transparent); }
       :root:not([data-theme="light"]) .pd { border-left-color: #d97706; background: linear-gradient(90deg, rgba(217, 119, 6, .14), transparent); }
     }
@@ -276,6 +285,7 @@
     :root[data-theme="dark"] .b-est { background: transparent; color: #fbbf6a; border-color: #fbbf6a; }
     :root[data-theme="dark"] .li.sched,
     :root[data-theme="dark"] .sc { border-left-color: #3b82f6; background: linear-gradient(90deg, rgba(59, 130, 246, .14), transparent); }
+    :root[data-theme="dark"] .li.est,
     :root[data-theme="dark"] .es { border-left-color: #e08a1e; background: linear-gradient(90deg, rgba(224, 138, 30, .14), transparent); }
     :root[data-theme="dark"] .pd { border-left-color: #d97706; background: linear-gradient(90deg, rgba(217, 119, 6, .14), transparent); }
 
@@ -3299,12 +3309,16 @@
         sum([1, 2, 3], i => -sum(tx.filter(t => t.d.slice(0, 7) === sh(-i) && isRealized(t) && isV(t)), t => t.v)) / 3
       );
 
-      const ev = sortTxChrono(tx).map(t => ({
-        d: t.d, t: t.t, v: t.v, c: t.c, id: t.id, ord: TXI[t.id] ?? 0,
-        past: isRealized(t) ? 1 : 0,
-        pend: t.pend ? 1 : 0,
-        sched: (!isRealized(t) && t.d > T0) ? 1 : 0
-      }));
+      const ev = sortTxChrono(tx).map(t => {
+        const real = isRealized(t);
+        return {
+          d: t.d, t: t.t, v: t.v, c: t.c, id: t.id, ord: TXI[t.id] ?? 0,
+          past: real ? 1 : 0,
+          pend: t.pend ? 1 : 0,
+          est: (!real && t.est) ? 1 : 0,
+          sched: (!real && !t.est && t.d > T0) ? 1 : 0
+        };
+      });
 
       ms.forEach(m => {
         const mt = tx.filter(t => t.d.slice(0, 7) === m);
@@ -3317,7 +3331,8 @@
             let d = `${m}-${String(Math.min(r.day, lastDay)).padStart(2, "0")}`;
             if (d < T0) d = T0;
             const rv = recEffectiveVal(r);
-            ev.push({ d, t: r.t, v: rv, c: r.c, rid: r.id, est: 1, nc: r.nc ? 1 : 0, ord: rv > 0 ? 99990 : 99999 });
+            const isFixedSched = !!(r.sched && !r.auto);
+            ev.push({ d, t: r.t, v: rv, c: r.c, rid: r.id, est: isFixedSched ? 0 : 1, sched: isFixedSched ? 1 : 0, nc: r.nc ? 1 : 0, ord: rv > 0 ? 99990 : 99999 });
           });
       });
 
@@ -4321,12 +4336,15 @@
     function li(t, opts) {
       const showBal = opts === true && BAL[t.id] !== undefined;
       const pend = !isRealized(t);
+      const isEst = pend && !!t.est;
       const isDueNow = pend && t.d <= T0;
       const badge = pend
-        ? (t.d > T0 ? `<span class="badge b-sched">Programado</span>` : `<span class="badge b-pend">Pendente</span>`)
+        ? (isEst
+          ? `<span class="badge b-est">Estimado</span>`
+          : (t.d > T0 ? `<span class="badge b-sched">Programado</span>` : `<span class="badge b-pend">Pendente</span>`))
         : "";
       return `
-        <div class="li${pend ? " sched" : ""}" data-edit-tx="${esc(t.id)}">
+        <div class="li${pend ? (isEst ? " est" : " sched") : ""}" data-edit-tx="${esc(t.id)}">
           ${ib(t.c)}
           <div class="m">
             <div>${esc(t.t)}${autoBadgeHtml(t)}${badge}</div>
@@ -4355,7 +4373,7 @@
     /** Linha de fluxo do mês (Início e Previsão), com alça ⋮⋮ de arrastar e botão Confirmar */
     function flowRowHtml(e) {
       const isTx = !!e.id;
-      const isEstRec = !!(e.est && e.rid && !e.inv);
+      const isEstRec = !!(e.rid && !e.inv && !e.id);
       const isPend = isTx && !e.past;
       const isDueNow = isPend && e.d <= T0;
       const cls = (e.past ? " pp" : (e.est ? " es" : (e.sched ? " sc" : " pd"))) + (e.nc ? " nc" : "");
@@ -5727,7 +5745,7 @@
               <div class="li" data-edit-rec="${esc(r.id)}">
                 ${ib(r.c)}
                 <div class="m">
-                  <div>${esc(r.t)}${r.auto ? ' <span class="badge b-real">mediana</span>' : ""}${r.nc ? ' <span class="badge b-card">No cartão</span>' : ""}</div>
+                  <div>${esc(r.t)}${r.auto ? ' <span class="badge b-real">mediana</span>' : (r.sched ? ' <span class="badge b-sched">programado</span>' : "")}${r.nc ? ' <span class="badge b-card">No cartão</span>' : ""}</div>
                   <div class="mut">todo dia ${r.day}${(r.sk || []).length ? " · pulado: " + esc(r.sk.map(mname).join(", ")) : ""}</div>
                 </div>
                 <b class="${effV < 0 ? "neg" : "pos"}">${esc(R(effV))}</b>
@@ -6232,6 +6250,7 @@
       let delArmed = false;
       const initDate = t.d || T0;
       const initPend = t.pend !== undefined ? !!t.pend : (initDate > T0);
+      let isEst = !isRec && !!t.est && initPend;
       let showMore = !isRec && (initPend || (ed && cat === "Investimento" && !!invId));
       let rememberedExpr = t.expr || "";
       let rememberedVal = t.v ? Math.abs(t.v) : NaN;
@@ -6253,7 +6272,7 @@
       const savedExprNote = rememberedExpr ? `🧮 calculado de: ${esc(rememberedExpr)}` : "";
       const statusHint = isRec
         ? (ed ? "Conta fixa" : "Nova conta fixa")
-        : (ed ? (isRealized(t) ? "Realizado · editar" : (initDate > T0 ? "Programado · editar" : "Pendente · editar")) : "Conta / Pix");
+        : (ed ? (isRealized(t) ? "Realizado · editar" : (isEst ? "Estimado · editar" : (initDate > T0 ? "Programado · editar" : "Pendente · editar"))) : "Conta / Pix");
 
       const formHtml = `
         <div class="m-top">
@@ -6285,14 +6304,22 @@
           ? (() => {
               const medInfo = ed ? recMedianInfo(t) : null;
               return `
+                <label class="chk"><input type="checkbox" id="fsched"${t.sched && !t.auto ? " checked" : ""}><span>Valor fixo certo (mostrar como <b>Programado</b> em vez de Estimado)</span></label>
                 <label class="chk"><input type="checkbox" id="fauto"${t.auto ? " checked" : ""}><span>Calcular valor automaticamente pela mediana dos últimos meses${medInfo ? ` (hoje: <b>${esc(R(Math.abs(medInfo.val)))}</b> · ${medInfo.n} meses)` : " (ideal p/ salário, Enel)"}</span></label>
                 <label class="chk"><input type="checkbox" id="fnc"${t.nc ? " checked" : ""}><span>Paga no cartão ou débito automático (só informativa)</span></label>`;
             })()
-          : `<button type="button" class="more-btn" id="moreBtn">${showMore ? "▾" : "▸"} Mais opções${initPend ? (initDate > T0 ? " · programado" : " · pendente") : ""}</button>
+          : `<button type="button" class="more-btn" id="moreBtn">${showMore ? "▾" : "▸"} Mais opções${initPend ? (isEst ? " · estimado" : (initDate > T0 ? " · programado" : " · pendente")) : ""}</button>
              ${sameTx.length ? `<label class="chk" style="margin:4px 2px"><input type="checkbox" id="fAllTx" checked><span>Aplicar categoria aos outros ${sameTx.length} lançamento${sameTx.length === 1 ? "" : "s"} iguais</span></label>` : ""}
              <div class="more-box" id="moreBox" style="display:${showMore ? "block" : "none"}">
-               <label class="chk" style="margin:4px 0"><input type="checkbox" id="fpend"${initPend ? " checked" : ""}><span id="fpendLbl">${initDate > T0 ? "Programado (só entra na previsão; não soma no saldo de hoje)" : "Ainda não caiu na conta (deixar como pendente)"}</span></label>
-               <label class="chk" style="margin:4px 0"><input type="checkbox" id="frule"><span>Criar regra automática para esta descrição</span></label>
+               <label class="chk" style="margin:4px 0"><input type="checkbox" id="fpend"${initPend ? " checked" : ""}><span id="fpendLbl">${initDate > T0 ? "Ainda não caiu (só entra na previsão; não soma no saldo de hoje)" : "Ainda não caiu na conta (deixar como pendente)"}</span></label>
+               <div id="fEstWrap" style="display:${initPend ? "block" : "none"};margin:6px 0 4px">
+                 <div class="mut" style="margin-bottom:4px">Tipo na previsão</div>
+                 <div class="fl sm" id="fEstBtns" style="margin:0">
+                   <button type="button" data-est-val="0" class="${!isEst ? "on" : ""}">Programado · certo</button>
+                   <button type="button" data-est-val="1" class="${isEst ? "on" : ""}">Estimado · conferir</button>
+                 </div>
+               </div>
+               <label class="chk" style="margin:6px 0 4px"><input type="checkbox" id="frule"><span>Criar regra automática para esta descrição</span></label>
                <div id="invWrap" style="display:${cat === "Investimento" ? "block" : "none"};margin-top:6px">
                  <div class="mut">Vincular a uma caixinha (opcional)</div>
                  <select id="finv"><option value="">Automático / nenhuma</option>${invOpts}</select>
@@ -6319,13 +6346,19 @@
         const fp = q("#fpend");
         const fxEl = q("#fx");
         const fpl = q("#fpendLbl");
+        const few = q("#fEstWrap");
         const isFut = !!(fxEl && fxEl.value && fxEl.value > T0);
+        const isUnpaid = !!(fp && fp.checked) || isFut;
         if (fpl) {
           fpl.textContent = isFut
-            ? "Programado (só entra na previsão; não soma no saldo de hoje)"
+            ? "Ainda não caiu (só entra na previsão; não soma no saldo de hoje)"
             : "Ainda não caiu na conta (deixar como pendente)";
         }
-        if (mb) mb.textContent = `${showMore ? "▾" : "▸"} Mais opções${fp && fp.checked ? (isFut ? " · programado" : " · pendente") : ""}`;
+        if (few) few.style.display = isUnpaid ? "block" : "none";
+        if (!isUnpaid) isEst = false;
+        const ebs = o.querySelectorAll("#fEstBtns button");
+        ebs.forEach(btn => btn.classList.toggle("on", (btn.dataset.estVal === "1") === isEst));
+        if (mb) mb.textContent = `${showMore ? "▾" : "▸"} Mais opções${isUnpaid ? (isEst ? " · estimado" : (isFut ? " · programado" : " · pendente")) : ""}`;
       };
       const renderCats = () => {
         q("#ch").innerHTML = renderCatGridHtml(cat);
@@ -6380,10 +6413,22 @@
         if (fx && fp) {
           fx.onchange = () => {
             if (!ed || fx.value > T0) fp.checked = fx.value > T0;
+            if (fx.value > T0 && !showMore) {
+              showMore = true;
+              const mb = q("#moreBox");
+              if (mb) mb.style.display = "block";
+            }
             updateMoreLabel();
           };
         }
         if (fp) fp.onchange = updateMoreLabel;
+      } else {
+        const fs = q("#fsched");
+        const fa = q("#fauto");
+        if (fs && fa) {
+          fs.onchange = () => { if (fs.checked) fa.checked = false; };
+          fa.onchange = () => { if (fa.checked) fs.checked = false; };
+        }
       }
 
       q("#fv").oninput = updateCalcPrev;
@@ -6401,10 +6446,16 @@
           updateMoreLabel();
           return;
         }
+        if (b.dataset.estVal !== undefined) {
+          isEst = b.dataset.estVal === "1";
+          updateMoreLabel();
+          return;
+        }
         if (b.dataset.a === "hitToday") {
           const item = tx.find(x => x.id === t.id);
           if (item) {
             item.pend = false;
+            delete item.est;
             item.d = T0;
             save(); closeIt(); draw();
             showToast(`${item.t} confirmado hoje ✓`);
@@ -6443,7 +6494,9 @@
 
         if (isRec) {
           const day = Math.min(31, Math.max(1, +q("#fx").value || 1));
-          const n = { id: t.id || "r" + Date.now(), t: ds, v: round2(sg * val), c: cat, day, k: norm(ds), sk: t.sk || [], nc: q("#fnc") && q("#fnc").checked ? 1 : 0, auto: q("#fauto") && q("#fauto").checked ? 1 : 0 };
+          const autoVal = q("#fauto") && q("#fauto").checked ? 1 : 0;
+          const schedVal = (!autoVal && q("#fsched") && q("#fsched").checked) ? 1 : 0;
+          const n = { id: t.id || "r" + Date.now(), t: ds, v: round2(sg * val), c: cat, day, k: norm(ds), sk: t.sk || [], nc: q("#fnc") && q("#fnc").checked ? 1 : 0, auto: autoVal, sched: schedVal };
           rec = rec.filter(x => x.id !== n.id);
           rec.push(n);
           save(); closeIt(); draw(); showToast(ed ? "Conta fixa atualizada" : "Conta fixa salva");
@@ -6453,7 +6506,8 @@
         const dVal = q("#fx").value || t.d || T0;
         const pendVal = q("#fpend") ? !!q("#fpend").checked : (dVal > T0);
         const ordVal = (ed && t.d === dVal && Number.isFinite(t.ord)) ? t.ord : nextOrdForDate(dVal);
-        const n = { id: t.id || "n" + Date.now(), d: dVal, t: ds, v: round2(sg * val), c: cat, pend: pendVal, ord: ordVal };
+        const n = { id: t.id || "n" + Date.now(), d: dVal, t: ds, v: round2(sg * val), c: cat, pend: pendVal || dVal > T0, ord: ordVal };
+        if ((pendVal || dVal > T0) && isEst) n.est = 1;
         if (t.fromRec) n.fromRec = t.fromRec;
         if (ev.isExpr && ev.expr) n.expr = ev.expr;
         else if (rememberedExpr && Math.abs(val - rememberedVal) < 0.005) n.expr = rememberedExpr;
@@ -6518,7 +6572,7 @@
       let armRemove = false;
       const o = ov(`
         <b>${esc(r.t)}</b>
-        <div class="mut" style="margin:2px 0 10px">${esc(R(recEffectiveVal(r)))} · estimado para ${esc(d.slice(8))}/${esc(d.slice(5, 7))}</div>
+        <div class="mut" style="margin:2px 0 10px">${esc(R(recEffectiveVal(r)))} · ${r.sched && !r.auto ? "programado" : "estimado"} para ${esc(d.slice(8))}/${esc(d.slice(5, 7))}</div>
         <button class="sv" data-a="v">Informar valor real</button>
         <button class="bp sec" data-a="s">Pular só ${esc(mname(m))}</button>
         <button class="dl" data-a="x">Remover das fixas (todos os meses)</button>
@@ -6555,7 +6609,7 @@
       };
     }
 
-    const conf = (id, d) => { const r = rec.find(x => x.id === id); if (r) sheet({ d, v: recEffectiveVal(r), t: r.t, c: r.c, pend: false, fromRec: r.id }, false); };
+    const conf = (id, d) => { const r = rec.find(x => x.id === id); if (r) sheet({ d, v: recEffectiveVal(r), t: r.t, c: r.c, pend: d > T0, fromRec: r.id }, false); };
 
     function updInvModal(k) {
       const item = inv[k];
@@ -11162,6 +11216,7 @@
         v: recEffectiveVal(r),
         c: r.c,
         pend: true,
+        est: (r.sched && !r.auto) ? 0 : 1,
         fromRec: rid,
         ord: nextOrdForDate(d)
       };
@@ -11301,12 +11356,15 @@
         const item = tx.find(t => t.id === confirmTxBtn.dataset.confirmTx);
         if (item) {
           const prevPend = item.pend;
+          const prevEst = item.est;
           const prevDate = item.d;
           item.pend = false;
+          delete item.est;
           if (item.d > T0) item.d = T0;
           save(); draw();
           showToast(`${item.t} confirmado ✓`, () => {
             item.pend = prevPend;
+            if (prevEst) item.est = prevEst;
             item.d = prevDate;
             save(); draw(); showToast("Confirmação desfeita");
           });
