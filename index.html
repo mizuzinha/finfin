@@ -393,13 +393,24 @@
       box-shadow: 0 -8px 28px rgba(6, 20, 34, .22), 0 420px 0 0 var(--card);
       animation: sheetUp 200ms cubic-bezier(.2, .8, .2, 1);
     }
+    .sh-grab {
+      width: 42px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--ln);
+      margin: -8px auto 10px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .sh-grab:active { cursor: grabbing; background: var(--ac); }
+    .sh.sh-dragging { transition: none !important; }
     .ov-x {
       position: sticky;
       top: 0;
       float: right;
       width: 32px;
       height: 32px;
-      margin: -6px -6px 6px 8px;
+      margin: -4px -6px 6px 8px;
       border: 0;
       border-radius: 50%;
       background: var(--ac2);
@@ -3500,9 +3511,13 @@
       const diffV = Math.abs((Number(item.v) || 0) - (Number(sub.v) || 0));
       const mIt = merchantKey(item.t);
       const mSub = merchantKey(sub.n);
-      const sharedHub = /(apple|google)/.test(mIt) || /(apple|google)/.test(mSub);
+      const sharedHub = /\b(apple|google)\b/.test(mIt) || /\b(apple|google)\b/.test(mSub);
       if (isSameMerchant(item.t, sub.n)) {
         return sharedHub ? diffV <= 2.00 : true;
+      }
+      // Cobranças via Apple (APPLE.COM/BILL) para serviços renomeados pela usuária (ex.: "Google Fotos", "iCloud", "Apple TV")
+      if (/\bapple\b/.test(mIt) && /\b(apple|icloud|google|fotos?|photos?|tv|music|one|storage|youtube)\b/.test(mSub) && diffV <= 0.15) {
+        return true;
       }
       if (diffV <= 1.00) {
         const wSub = mSub.split(" ").filter(w => w.length >= 4);
@@ -4118,7 +4133,7 @@
           const [pn, pm] = String(par).split("/").map(Number);
           if (pn === pm) isLast = true;
         }
-        out[mon].rows.push({ card, t: it.t, v: it.v, par, isSub: !!isSub, isLast });
+        out[mon].rows.push({ card, t: it.t, v: it.v, par, isSub: !!isSub, isLast, itemId: !isSub && it.id ? it.id : null, subId: isSub && it.subId ? it.subId : null });
         out[mon].total = round2(out[mon].total + it.v);
       };
       const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
@@ -4148,7 +4163,7 @@
           subsForCardMonth(card, mon).forEach(s => {
             if (invItems.some(x => itemMatchesSub(x, s))) return;
             if (monthCardRows.some(r => itemMatchesSub(r, s))) return;
-            add(mon, card, { t: s.n, v: s.v }, "Assinatura", true);
+            add(mon, card, { t: s.n, v: s.v, subId: s.id }, "Assinatura", true);
           });
         }
       });
@@ -4779,19 +4794,29 @@
           </div>`
         : "";
 
-      const heroHtml = `
-        <div class="card hero">
-          <div class="card-hero-top">
-            <span class="mut" style="text-transform:none">${esc(heroLabel)}</span>
-            <div class="card-hero-nav">
-              <button type="button" data-action="card-month-shift" data-dir="-1" aria-label="Mês anterior">‹</button>
-              ${!isAtualMode ? '<button type="button" data-action="card-month-reset" title="Voltar para faturas atuais" style="font-size:12px">Atuais</button>' : ""}
-              <button type="button" data-action="card-month-shift" data-dir="1" aria-label="Próximo mês">›</button>
+      const heroHtml = cardFilter === "all"
+        ? `<div class="card hero">
+            <div class="card-hero-top">
+              <span class="mut" style="text-transform:none">${esc(heroLabel)}</span>
+              <div class="card-hero-nav">
+                <button type="button" data-action="card-month-shift" data-dir="-1" aria-label="Mês anterior">‹</button>
+                ${!isAtualMode ? '<button type="button" data-action="card-month-reset" title="Voltar para faturas atuais" style="font-size:12px">Atuais</button>' : ""}
+                <button type="button" data-action="card-month-shift" data-dir="1" aria-label="Próximo mês">›</button>
+              </div>
             </div>
-          </div>
-          <div class="big">${esc(R(heroTotal))}</div>
-          ${splitHtml}
-        </div>`;
+            <div class="big">${esc(R(heroTotal))}</div>
+            ${splitHtml}
+          </div>`
+        : (!isAtualMode
+          ? `<div class="subbar" style="margin-bottom:10px">
+              <b style="text-transform:capitalize">${esc(mname(cardMonth))}</b>
+              <div class="card-hero-nav">
+                <button type="button" data-action="card-month-shift" data-dir="-1" aria-label="Mês anterior">‹</button>
+                <button type="button" data-action="card-month-reset" title="Voltar para fatura atual" style="font-size:12px">Atual</button>
+                <button type="button" data-action="card-month-shift" data-dir="1" aria-label="Próximo mês">›</button>
+              </div>
+            </div>`
+          : "");
 
       // Categorias respeitando o filtro "Só em aberto" vs "Todas as faturas" (ou mês escolhido)
       const catInvs = !isAtualMode
@@ -4982,7 +5007,7 @@
         </div>
         ${!isAtualMode ? `<button class="bp sec" data-action="card-month-reset">← Voltar para faturas atuais</button>` : ""}
         ${isAtualMode && futureInvs.length ? `<button class="bp sec" data-action="toggle-future">${showFuture ? "▾" : "▸"} Faturas futuras (${futureInvs.length})</button>${showFuture ? byBank(futureInvs) : ""}` : ""}
-        ${closedInvs.length ? `<button class="bp sec" data-action="toggle-closed">${showClosed ? "▾" : "▸"} Todas as faturas fechadas (${closedInvs.length})</button>${showClosed ? byBank(closedInvs) : ""}` : ""}
+        ${cardFilter !== "all" && closedInvs.length ? `<button class="bp sec" data-action="toggle-closed">${showClosed ? "▾" : "▸"} Faturas fechadas de ${esc(cardFilter)} (${closedInvs.length})</button>${showClosed ? byBank(closedInvs) : ""}` : ""}
         <button type="button" class="bp sec bp-inline-ic" data-action="cards-config" style="margin-top:8px">${ACT_IC_GEAR}<span>Datas de fechamento e vencimento</span></button>`;
     }
 
@@ -5069,7 +5094,7 @@
         <div class="card hero">
           <div class="mut">Assinaturas ativas</div>
           <div class="big">${esc(R(mA))}<span style="font-size:15px"> /mês</span></div>
-          <div class="mut">${esc(R(mA * 12))} por ano · contas e recorrentes: ${esc(R(mC))} por mês</div>
+          <div class="mut">Contas e recorrentes: <b>${esc(R(mC))}/mês</b> · total ${esc(R(round2(mA + mC)))}/mês · ${esc(R(mA * 12))} por ano</div>
         </div>
         ${group("Assinaturas", "a")}
         ${group("Contas e recorrentes no cartão", "c")}
@@ -5135,7 +5160,7 @@
                 const rs = rows.filter(r => r.card === card);
                 if (!rs.length) return "";
                 return `<div class="gh2"><span>${cardDot(card)}${esc(card)}</span><span>${esc(R(sum(rs, r => r.v)))}</span></div>
-                  ${rs.map(r => `<div class="row mut" style="padding:4px 0"><span>${esc(r.t)} <span class="badge ${r.isSub ? "b-est" : (r.isLast ? "b-last" : "b-par")}">${r.isLast ? `${esc(r.par)} · Última!` : esc(r.par)}</span></span><span>${esc(R(r.v))}</span></div>`).join("")}`;
+                  ${rs.map(r => `<div class="row mut" style="padding:5px 0;${r.subId || r.itemId ? "cursor:pointer" : ""}" ${r.subId ? `data-edit-sub="${esc(r.subId)}"` : (r.itemId ? `data-edit-citem="${esc(r.itemId)}"` : "")}><span>${esc(r.t)} <span class="badge ${r.isSub ? "b-est" : (r.isLast ? "b-last" : "b-par")}">${r.isLast ? `${esc(r.par)} · Última!` : esc(r.par)}</span></span><span>${esc(R(r.v))}</span></div>`).join("")}`;
               }).join("")}
             </div>` : ""}
           </div>`;
@@ -5783,8 +5808,133 @@
     function ov(html) {
       const o = document.createElement("div");
       o.className = "ov";
-      o.innerHTML = `<div class="sh"><button type="button" class="ov-x" aria-label="Fechar">×</button>${html}</div>`;
+      o.innerHTML = `<div class="sh"><div class="sh-grab" title="Arraste para baixo para fechar" aria-hidden="true"></div><button type="button" class="ov-x" aria-label="Fechar">×</button>${html}</div>`;
+      const sh = o.querySelector(".sh");
+
+      // Nunca fecha ao clicar por engano fora do modal — só pelo ×, Esc ou arrastando para baixo
+      o.addEventListener("click", (e) => {
+        if (e.target === o) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
+      }, true);
       o.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".ov-x")) o.remove(); });
+
+      // Enter / OK no teclado: avança para o próximo campo obrigatório vazio ou salva direto (.sv)
+      o.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        const el = e.target;
+        if (!el || !el.matches || !el.matches("input, select")) return;
+        if (el.type === "search" || el.type === "checkbox" || el.type === "radio" || el.type === "file" || el.type === "range") return;
+        e.preventDefault();
+        if (el.id === "fv" || el.id === "fVal" || el.id === "eVal") {
+          const ev = evalMoney(el.value);
+          if (ev.isExpr && Number.isFinite(ev.val) && ev.val > 0) {
+            el.value = String(ev.val).replace(".", ",");
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }
+        const fields = [...o.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="search"]):not(.date-br-native)')]
+          .filter(inp => inp.offsetParent !== null && !inp.disabled);
+        const idx = fields.indexOf(el);
+        const isOptional = (inp) => {
+          const ph = norm(inp.placeholder || "");
+          const lbl = inp.closest("label") ? norm(inp.closest("label").textContent || "") : "";
+          return ph.includes("opcional") || lbl.includes("opcional") ||
+            ["fParTag", "ePar", "fStart", "fEnd", "fNote", "fNext", "ikw", "int"].includes(inp.id);
+        };
+        const nextEmpty = fields.slice(idx + 1).find(inp => !inp.value.trim() && !isOptional(inp));
+        if (nextEmpty) {
+          nextEmpty.focus();
+          return;
+        }
+        const saveBtn = o.querySelector(".sv");
+        if (saveBtn && !saveBtn.disabled && saveBtn.offsetParent !== null) {
+          el.blur();
+          saveBtn.click();
+        }
+      });
+
+      // Arrastar o modal para baixo (touch no topo do modal ou puxando a alça cinza) para fechar intencionalmente
+      let pullCtx = null;
+      const finishPull = () => {
+        if (!pullCtx) return;
+        const ctx = pullCtx;
+        pullCtx = null;
+        sh.classList.remove("sh-dragging");
+        if (ctx.pulling && ctx.lastDy >= 95) {
+          sh.style.transition = "transform 160ms ease";
+          sh.style.transform = "translateY(100%)";
+          o.style.background = "rgba(10, 40, 45, 0)";
+          setTimeout(() => o.remove(), 155);
+        } else if (ctx.pulling) {
+          sh.style.transition = "transform 160ms ease";
+          sh.style.transform = "";
+          o.style.background = "";
+          setTimeout(() => { sh.style.transition = ""; }, 170);
+        }
+      };
+
+      sh.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const tg = e.target;
+        if (tg && tg.closest && tg.closest('input[type="range"]')) return;
+        const fromGrab = !!(tg && tg.closest && tg.closest(".sh-grab"));
+        if (!fromGrab && sh.scrollTop > 2) return;
+        const t = e.touches[0];
+        pullCtx = { x0: t.clientX, y0: t.clientY, fromGrab, pulling: false, lastDy: 0 };
+      }, { passive: true });
+
+      sh.addEventListener("touchmove", (e) => {
+        if (!pullCtx || !e.touches || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dx = t.clientX - pullCtx.x0;
+        const dy = t.clientY - pullCtx.y0;
+        if (!pullCtx.pulling) {
+          if (dy < 0 || (!pullCtx.fromGrab && (sh.scrollTop > 2 || dy <= Math.abs(dx) * 1.35))) {
+            pullCtx = null;
+            return;
+          }
+          if (dy > 12) {
+            pullCtx.pulling = true;
+            sh.classList.add("sh-dragging");
+          }
+        }
+        if (pullCtx && pullCtx.pulling) {
+          const clampDy = Math.max(0, dy);
+          pullCtx.lastDy = clampDy;
+          sh.style.transform = `translateY(${Math.round(clampDy)}px)`;
+          o.style.background = `rgba(10, 40, 45, ${Math.max(0.05, 0.45 * (1 - clampDy / 340)).toFixed(2)})`;
+          if (e.cancelable) e.preventDefault();
+        }
+      }, { passive: false });
+
+      sh.addEventListener("touchend", finishPull, { passive: true });
+      sh.addEventListener("touchcancel", finishPull, { passive: true });
+
+      // No computador: também permite arrastar a barrinha cinza do topo com o mouse para fechar
+      sh.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse") return;
+        if (!e.target || !e.target.closest || !e.target.closest(".sh-grab")) return;
+        e.preventDefault();
+        pullCtx = { x0: e.clientX, y0: e.clientY, fromGrab: true, pulling: true, lastDy: 0 };
+        sh.classList.add("sh-dragging");
+        const onMove = (ev) => {
+          if (!pullCtx) return;
+          const clampDy = Math.max(0, ev.clientY - pullCtx.y0);
+          pullCtx.lastDy = clampDy;
+          sh.style.transform = `translateY(${Math.round(clampDy)}px)`;
+          o.style.background = `rgba(10, 40, 45, ${Math.max(0.05, 0.45 * (1 - clampDy / 340)).toFixed(2)})`;
+        };
+        const onUp = () => {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          finishPull();
+        };
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+      });
+
       document.body.appendChild(o);
       enhanceBrDates(o);
       if (overlayCount === 0) { bodyOverflowBefore = document.body.style.overflow || ""; document.body.style.overflow = "hidden"; }
@@ -6513,7 +6663,7 @@
         const shTop = sh.scrollTop;
         const oldList = sh.querySelector("#rcList");
         const listTop = oldList ? oldList.scrollTop : 0;
-        sh.innerHTML = `<button type="button" class="ov-x" aria-label="Fechar">×</button>` + renderBody();
+        sh.innerHTML = `<div class="sh-grab" title="Arraste para baixo para fechar" aria-hidden="true"></div><button type="button" class="ov-x" aria-label="Fechar">×</button>` + renderBody();
         sh.scrollTop = shTop;
         const newList = sh.querySelector("#rcList");
         if (newList) newList.scrollTop = resetListScroll ? 0 : listTop;
@@ -10076,7 +10226,7 @@
       const sh = o.querySelector(".sh");
       const refresh = () => {
         const prevTop = sh.scrollTop;
-        sh.innerHTML = `<button type="button" class="ov-x" aria-label="Fechar">×</button>` + renderBody();
+        sh.innerHTML = `<div class="sh-grab" title="Arraste para baixo para fechar" aria-hidden="true"></div><button type="button" class="ov-x" aria-label="Fechar">×</button>` + renderBody();
         sh.scrollTop = prevTop;
       };
 
@@ -10498,7 +10648,7 @@
       const sh = o.querySelector(".sh");
       const refresh = () => {
         const prevTop = sh.scrollTop;
-        sh.innerHTML = `<button type="button" class="ov-x" aria-label="Fechar">×</button>` + renderContent();
+        sh.innerHTML = `<div class="sh-grab" title="Arraste para baixo para fechar" aria-hidden="true"></div><button type="button" class="ov-x" aria-label="Fechar">×</button>` + renderContent();
         sh.scrollTop = prevTop;
       };
 
