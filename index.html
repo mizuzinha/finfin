@@ -3356,7 +3356,16 @@
       }
 
       const mn = S.filter(p => p[0] >= a0).reduce((x, p) => (p[1] < x[1] ? p : x), [a0, Infinity]);
-      return { S, a, b, a0, end: P.ms[ei], mn };
+      const endDs = new Date(b).toISOString().slice(0, 10);
+      const firstNegEv = P.ev.find(e => !e.past && !e.nc && e.d >= T0 && e.d <= endDs && e.bal < 0) || null;
+      const firstNegDay = S.find(p => p[0] >= a0 && p[1] < 0) || null;
+      let firstNeg = null;
+      if (firstNegDay && (!firstNegEv || new Date(firstNegDay[0]).toISOString().slice(0, 10) < firstNegEv.d)) {
+        firstNeg = { d: new Date(firstNegDay[0]).toISOString().slice(0, 10), v: firstNegDay[1], t: "" };
+      } else if (firstNegEv) {
+        firstNeg = { d: firstNegEv.d, v: firstNegEv.bal, t: firstNegEv.t };
+      }
+      return { S, a, b, a0, end: P.ms[ei], mn, firstNeg };
     }
 
     /* =========================================================================
@@ -5643,11 +5652,18 @@
 
         h = `
           ${topHeader("Previsão")}
-          <div class="card hero">
-            <div class="mut">Menor saldo previsto até ${esc(mname(Q.end))}</div>
-            <div class="big">${esc(R(Q.mn[1]))}</div>
-            <div class="mut">${mnd === T0 ? "é o saldo de hoje" : "em " + mnd.slice(8) + "/" + mnd.slice(5, 7)}</div>
-          </div>
+          ${Q.firstNeg
+            ? `<div class="card hero" data-action="prev-month" data-val="${esc(Q.firstNeg.d.slice(0, 7))}" style="cursor:pointer" title="Toque para ver o fluxo deste mês">
+                <div class="mut">Primeiro aperto previsto até ${esc(mname(Q.end))}</div>
+                <div class="big neg">${esc(R(Q.firstNeg.v))}</div>
+                <div class="mut">${Q.firstNeg.d === T0 ? "já hoje" : "em " + esc(dmy(Q.firstNeg.d))}${Q.firstNeg.t ? " · " + esc(Q.firstNeg.t) : ""}</div>
+                ${Q.mn[1] < Q.firstNeg.v - 0.01 ? `<div class="mut" style="margin-top:4px;opacity:.9">Menor saldo no período: <b class="neg">${esc(R(Q.mn[1]))}</b> em ${esc(dmy(mnd))}</div>` : ""}
+              </div>`
+            : `<div class="card hero">
+                <div class="mut">Menor saldo previsto até ${esc(mname(Q.end))}</div>
+                <div class="big">${esc(R(Q.mn[1]))}</div>
+                <div class="mut">${mnd === T0 ? "é o saldo de hoje" : "em " + mnd.slice(8) + "/" + mnd.slice(5, 7)} · sem previsão de ficar no negativo ✓</div>
+              </div>`}
           <div class="card">
             <b>Saldo ao longo do tempo</b>
             
@@ -5688,9 +5704,8 @@
           </div>
           <div class="card">
             <b>Fixas do mês</b>
-            ${[["Entradas", rec.filter(r => r.v > 0)], ["Saídas", rec.filter(r => r.v < 0)]].map(([title, list]) => {
-              const totRec = round2(list.filter(r => !r.nc && !NEUT.includes(r.c)).reduce((s, r) => s + recEffectiveVal(r), 0));
-              const rows = list.slice().sort((a, b) => a.day - b.day).map(r => {
+            ${(() => {
+              const recRow = (r) => {
                 const effV = recEffectiveVal(r);
                 return `
               <div class="li" data-edit-rec="${esc(r.id)}">
@@ -5701,9 +5716,20 @@
                 </div>
                 <b class="${effV < 0 ? "neg" : "pos"}">${esc(R(effV))}</b>
               </div>`;
+              };
+              const mainHtml = [
+                ["Entradas", rec.filter(r => r.v > 0 && !NEUT.includes(r.c))],
+                ["Saídas", rec.filter(r => r.v < 0 && !NEUT.includes(r.c))]
+              ].map(([title, list]) => {
+                const totRec = round2(list.filter(r => !r.nc).reduce((s, r) => s + recEffectiveVal(r), 0));
+                const rows = list.slice().sort((a, b) => a.day - b.day).map(recRow).join("");
+                return `<div class="gh2"><b>${title}</b><span class="${totRec < 0 ? "neg" : "pos"}">${esc(R(Math.abs(totRec)))}/mês</span></div>${rows || '<div class="mut" style="padding:8px 0">Nenhuma.</div>'}`;
               }).join("");
-              return `<div class="gh2"><b>${title}</b><span class="${totRec < 0 ? "neg" : "pos"}">${esc(R(Math.abs(totRec)))}/mês</span></div>${rows || '<div class="mut" style="padding:8px 0">Nenhuma.</div>'}`;
-            }).join("")}
+              const neutList = rec.filter(r => NEUT.includes(r.c)).slice().sort((a, b) => a.day - b.day);
+              const neutRows = neutList.map(recRow).join("");
+              const neutHtml = `<div class="gh2"><b>Caixinhas / Reservas</b><span class="mut">neutro · só no fluxo</span></div>${neutRows || '<div class="mut" style="padding:8px 0">Use a categoria Investimento para agendamentos de caixinha (ex.: QuintoAndar).</div>'}`;
+              return mainHtml + neutHtml;
+            })()}
             <button class="bp" data-action="add-rec">+ Adicionar conta ou entrada fixa</button>
           </div>`;
       } else if (tab === "cards") {
