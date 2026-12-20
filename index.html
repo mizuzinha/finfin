@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Meu Financeiro</title>
-  <meta name="apple-mobile-web-app-title" content="Financeiro">
+  <title>Finfin</title>
+  <meta name="apple-mobile-web-app-title" content="Finfin">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#007a8c" id="metaTheme">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
-  <link rel="icon" type="image/png" href="./favicon.png?v=4">
-  <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=4">
+  <link rel="icon" type="image/png" href="./favicon.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=5">
   <style>
     /* =========================================================================
        1. DESIGN TOKENS (LIGHT / DARK)
@@ -98,6 +98,7 @@
       overflow-x: clip;
       overscroll-behavior-x: none;
       max-width: 100%;
+      touch-action: manipulation;
     }
     html {
       scroll-padding-top: env(safe-area-inset-top, 0px);
@@ -1570,6 +1571,296 @@
       .year-stats b { font-size: 14px; }
       .cmp { font-size: 10.5px; padding: 1px 5px; margin-left: 4px; }
     }
+
+    /* =========================================================================
+       FINFIN: PICTOGRAMAS JAPONESES, BARRA INFERIOR MOBILE, SLIDER DE METAS
+       ========================================================================= */
+    .ic {
+      --cat-c: #007a8c;
+      background: color-mix(in srgb, var(--cat-c) 20%, #ffffff);
+      color: color-mix(in srgb, var(--cat-c) 76%, #051822);
+    }
+    .ic svg.picto {
+      width: 21px;
+      height: 21px;
+      display: block;
+    }
+    .picto-in {
+      --cat-c: currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      vertical-align: -3px;
+      margin-right: 4px;
+      color: color-mix(in srgb, var(--cat-c) 78%, #051822);
+      flex: none;
+    }
+    .picto-in svg.picto { width: 16px; height: 16px; display: block; }
+    .cat-active-pill .picto-in {
+      color: #ffffff !important;
+      width: 15px;
+      height: 15px;
+      margin-right: 3px;
+      vertical-align: -2px;
+    }
+    .cat-active-pill .picto-in svg.picto { width: 14px; height: 14px; }
+
+    .cat-ic-btn {
+      --cat-c: #007a8c;
+      background: color-mix(in srgb, var(--cat-c) 15%, var(--bg));
+      color: color-mix(in srgb, var(--cat-c) 76%, #051822);
+      border-color: color-mix(in srgb, var(--cat-c) 26%, var(--ln));
+    }
+    .cat-ic-btn svg.picto { width: 21px; height: 21px; display: block; }
+    .cat-ic-btn.on {
+      background: var(--cat-c) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .ic {
+        background: color-mix(in srgb, var(--cat-c) 24%, #0b263b);
+        color: color-mix(in srgb, var(--cat-c) 76%, #ffffff);
+      }
+      :root:not([data-theme="light"]) .picto-in {
+        color: color-mix(in srgb, var(--cat-c) 78%, #ffffff);
+      }
+      :root:not([data-theme="light"]) .cat-ic-btn {
+        background: color-mix(in srgb, var(--cat-c) 22%, #081e30);
+        color: color-mix(in srgb, var(--cat-c) 76%, #ffffff);
+      }
+    }
+    :root[data-theme="dark"] .ic {
+      background: color-mix(in srgb, var(--cat-c) 24%, #0b263b);
+      color: color-mix(in srgb, var(--cat-c) 76%, #ffffff);
+    }
+    :root[data-theme="dark"] .picto-in {
+      color: color-mix(in srgb, var(--cat-c) 78%, #ffffff);
+    }
+    :root[data-theme="dark"] .cat-ic-btn {
+      background: color-mix(in srgb, var(--cat-c) 22%, #081e30);
+      color: color-mix(in srgb, var(--cat-c) 76%, #ffffff);
+    }
+
+    /* Barra inferior mobile (5 pictogramas japoneses, só símbolos) */
+    .bnav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 16;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: var(--nav-glass);
+      border-top: 1px solid var(--ln);
+      box-shadow: 0 -4px 18px rgba(4, 24, 38, .12);
+    }
+    .bnav button {
+      background: none;
+      border: 0;
+      padding: 6px 0 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--mut);
+      opacity: .74;
+      position: relative;
+      border-radius: 12px;
+    }
+    .bnav button svg { width: 24px; height: 24px; display: block; }
+    .bnav button .bn-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: transparent;
+      transition: background-color 160ms ease, transform 160ms ease;
+      transform: scale(.4);
+    }
+    .bnav button.on {
+      color: var(--ac);
+      opacity: 1;
+    }
+    .bnav button.on .bn-dot {
+      background: var(--ac);
+      transform: scale(1);
+    }
+
+    @media (max-width: 819px) {
+      body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+      .fab { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); right: 16px; }
+      .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+      .tabs button[data-t]:not([data-t="cats"]) { display: none; }
+    }
+    @media (min-width: 820px) {
+      .bnav { display: none !important; }
+    }
+
+    /* Slider de Metas estilo volume */
+    .goal-item {
+      padding: 10px 0 12px;
+      border-bottom: 1px solid var(--ln);
+    }
+    .goal-item:last-of-type { border-bottom: 0; }
+    .goal-val-btn {
+      background: var(--ac2);
+      color: var(--acd);
+      border: 0;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .goal-val-btn.off {
+      background: var(--bg);
+      color: var(--mut);
+      font-weight: 500;
+      border: 1px solid var(--ln);
+    }
+    .g-slider-wrap {
+      position: relative;
+      padding: 8px 0 4px;
+    }
+    .g-avg-mark {
+      position: absolute;
+      top: 5px;
+      width: 2px;
+      height: 14px;
+      background: var(--tx);
+      opacity: .38;
+      border-radius: 2px;
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+    input[type="range"].g-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--ac) var(--pct, 0%), var(--ac2) var(--pct, 0%));
+      outline: none;
+      display: block;
+      cursor: pointer;
+    }
+    input[type="range"].g-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 3px solid var(--ac);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .20);
+      cursor: pointer;
+    }
+    input[type="range"].g-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 3px solid var(--ac);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .20);
+      cursor: pointer;
+    }
+
+    /* Editor de categoria: preview grande + seletor de cor livre + grade de pictogramas */
+    .cat-ed-prev {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      margin: 8px 0 10px;
+    }
+    .cat-ed-prev .ic {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+    }
+    .cat-ed-prev .ic svg.picto { width: 27px; height: 27px; }
+    .color-wheel-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      margin: 6px 0 8px;
+      cursor: pointer;
+    }
+    .color-wheel-row input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border: 2px solid var(--ln);
+      border-radius: 50%;
+      padding: 0;
+      margin: 0;
+      background: none;
+      cursor: pointer;
+      flex: none;
+      overflow: hidden;
+    }
+    .color-wheel-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-wheel-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+    .picto-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      margin: 6px 0 10px;
+    }
+    .picto-opt {
+      --cat-c: #007a8c;
+      height: 42px;
+      border-radius: 11px;
+      border: 1.5px solid transparent;
+      background: color-mix(in srgb, var(--cat-c) 14%, var(--card));
+      color: color-mix(in srgb, var(--cat-c) 76%, #051822);
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .picto-opt svg.picto { width: 21px; height: 21px; display: block; }
+    .picto-opt.on {
+      background: var(--cat-c);
+      color: #ffffff;
+      border-color: var(--tx);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .picto-opt {
+        background: color-mix(in srgb, var(--cat-c) 22%, #0b263b);
+        color: color-mix(in srgb, var(--cat-c) 76%, #ffffff);
+      }
+    }
+    :root[data-theme="dark"] .picto-opt {
+      background: color-mix(in srgb, var(--cat-c) 22%, #0b263b);
+      color: color-mix(in srgb, var(--cat-c) 76%, #ffffff);
+    }
+
+    @media (max-width: 520px) {
+      .ic svg.picto { width: 19px; height: 19px; }
+    }
   </style>
 </head>
 <body>
@@ -1582,30 +1873,38 @@
   <div class="nav-backdrop" id="navBackdrop"></div>
   <nav class="tabs" aria-label="Navegação principal">
     <div class="nav-brand">
-      <img src="./coin.jpeg" onerror="this.onerror=null;this.src='./oinc.jpeg'" alt="Meu Financeiro">
-      <b>Meu Financeiro</b>
+      <img src="./coin.jpeg?v=5" onerror="this.onerror=null;this.src='./oinc.jpeg'" alt="Finfin">
+      <b>Finfin</b>
     </div>
 
-    <button data-t="home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Início</span></button>
-    <button data-t="list"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Extrato</span></button>
-    <button data-t="prev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Previsão</span></button>
-    <button data-t="cards"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>Cartões</span></button>
-    <button data-t="inv"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Investimentos</span></button>
-    <button data-t="cats"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span>Categorias</span></button>
+    <button data-t="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 4a5.5 5.5 0 0 0-5.5 5.5c0 .7.14 1.37.38 1.98A4.2 4.2 0 0 1 9 11c1.1 0 1.9.6 3 .6s1.9-.6 3-.6c.77 0 1.47.18 2.12.48.24-.61.38-1.28.38-1.98A5.5 5.5 0 0 0 12 4z"/><path d="M3 14.3c1.6 0 2.4-.9 4.5-.9s2.9.9 4.5.9 2.4-.9 4.5-.9 2.9.9 4.5.9v2.2c-1.6 0-2.4-.9-4.5-.9s-2.9.9-4.5.9-2.4-.9-4.5-.9-2.9.9-4.5.9v-2.2zm0 4c1.6 0 2.4-.9 4.5-.9s2.9.9 4.5.9 2.4-.9 4.5-.9 2.9.9 4.5.9v2.2c-1.6 0-2.4-.9-4.5-.9s-2.9.9-4.5.9-2.4-.9-4.5-.9-2.9.9-4.5.9v-2.2z"/></svg><span>Resumo</span></button>
+    <button data-t="list"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V21l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21V3.5zm3 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg><span>Extrato</span></button>
+    <button data-t="prev"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 2a1.2 1.2 0 0 1 1.2 1.2V5h7.6V3.2a1.2 1.2 0 1 1 2.4 0V5H19a2.5 2.5 0 0 1 2.5 2.5v12A2.5 2.5 0 0 1 19 22H5a2.5 2.5 0 0 1-2.5-2.5v-12A2.5 2.5 0 0 1 5 5h.8V3.2A1.2 1.2 0 0 1 7 2zM5 10v9.5c0 .14.11.25.25.25h13.5a.25.25 0 0 0 .25-.25V10H5zm2.5 2.2h2.6v2.4H7.5v-2.4zm3.2 0h2.6v2.4h-2.6v-2.4zm3.2 0h2.6v2.4h-2.6v-2.4zM7.5 15.6h2.6V18H7.5v-2.4zm3.2 0h2.6V18h-2.6v-2.4z"/></svg><span>Previsão</span></button>
+    <button data-t="cards"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2 7.5A2.5 2.5 0 0 1 4.5 5h15A2.5 2.5 0 0 1 22 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5v-9zm2 1.7v2h16v-2H4zm2 5.3a1 1 0 0 0 0 2h4a1 1 0 1 0 0-2H6z"/></svg><span>Cartões</span></button>
+    <button data-t="inv"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M14.5 5a1.2 1.2 0 0 0 0 2.4h2.6l-4.6 4.6-2.8-2.8a1.3 1.3 0 0 0-1.84 0L2.4 14.66a1.3 1.3 0 1 0 1.84 1.84l4.54-4.54 2.8 2.8a1.3 1.3 0 0 0 1.84 0l5.48-5.48v2.62a1.2 1.2 0 1 0 2.4 0V6.2A1.2 1.2 0 0 0 20.1 5h-5.6zM3 19.2a1.1 1.1 0 0 0 0 2.2h18a1.1 1.1 0 1 0 0-2.2H3z"/></svg><span>Investimentos</span></button>
+    <button data-t="cats"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.5 3h7.3a2 2 0 0 1 1.42.59l8.2 8.2a2 2 0 0 1 0 2.83l-5.8 5.8a2 2 0 0 1-2.83 0l-8.2-8.2A2 2 0 0 1 3 10.8V3.5A.5.5 0 0 1 3.5 3zM7.5 9a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z"/></svg><span>Categorias</span></button>
 
     <div class="nav-sep"></div>
 
-    <button type="button" data-nav-act="undo"><span style="font-size:18px;width:20px;text-align:center;line-height:1">↩️</span><span>Desfazer</span><span class="nav-sub" id="navUndoLbl"></span></button>
+    <button type="button" data-nav-act="undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Desfazer</span><span class="nav-sub" id="navUndoLbl"></span></button>
     <button type="button" data-nav-act="theme"><span id="navThemeIc" style="font-size:18px;width:20px;text-align:center;line-height:1">🌓</span><span>Tema</span><span class="nav-sub" id="navThemeLbl">Automático</span></button>
     <button type="button" data-nav-act="settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configurações</span></button>
 
     <div class="nav-footer">
+      <button type="button" data-nav-act="priv" id="navPrivBtn" style="padding:8px 10px"><span id="navPrivIc" style="display:inline-flex;align-items:center"></span><span>Privacidade</span><span class="nav-sub" id="navPrivLbl">Visível</span></button>
       <button type="button" class="nav-sync" id="navSyncBtn" title="Status da sincronização">
         <span class="ns-ic" id="navSyncIc">☁️</span>
         <span class="ns-tx" id="navSyncTx">Conectar planilha</span>
       </button>
-      <button type="button" class="nav-add" id="navAdd">+ Novo lançamento</button>
     </div>
+  </nav>
+
+  <nav class="bnav" aria-label="Navegação inferior">
+    <button type="button" data-t="home" aria-label="Resumo" title="Resumo"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 4a5.5 5.5 0 0 0-5.5 5.5c0 .7.14 1.37.38 1.98A4.2 4.2 0 0 1 9 11c1.1 0 1.9.6 3 .6s1.9-.6 3-.6c.77 0 1.47.18 2.12.48.24-.61.38-1.28.38-1.98A5.5 5.5 0 0 0 12 4z"/><path d="M3 14.3c1.6 0 2.4-.9 4.5-.9s2.9.9 4.5.9 2.4-.9 4.5-.9 2.9.9 4.5.9v2.2c-1.6 0-2.4-.9-4.5-.9s-2.9.9-4.5.9-2.4-.9-4.5-.9-2.9.9-4.5.9v-2.2zm0 4c1.6 0 2.4-.9 4.5-.9s2.9.9 4.5.9 2.4-.9 4.5-.9 2.9.9 4.5.9v2.2c-1.6 0-2.4-.9-4.5-.9s-2.9.9-4.5.9-2.4-.9-4.5-.9-2.9.9-4.5.9v-2.2z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="list" aria-label="Extrato" title="Extrato"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V21l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21V3.5zm3 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="prev" aria-label="Previsão" title="Previsão"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 2a1.2 1.2 0 0 1 1.2 1.2V5h7.6V3.2a1.2 1.2 0 1 1 2.4 0V5H19a2.5 2.5 0 0 1 2.5 2.5v12A2.5 2.5 0 0 1 19 22H5a2.5 2.5 0 0 1-2.5-2.5v-12A2.5 2.5 0 0 1 5 5h.8V3.2A1.2 1.2 0 0 1 7 2zM5 10v9.5c0 .14.11.25.25.25h13.5a.25.25 0 0 0 .25-.25V10H5zm2.5 2.2h2.6v2.4H7.5v-2.4zm3.2 0h2.6v2.4h-2.6v-2.4zm3.2 0h2.6v2.4h-2.6v-2.4zM7.5 15.6h2.6V18H7.5v-2.4zm3.2 0h2.6V18h-2.6v-2.4z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="cards" aria-label="Cartões" title="Cartões"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2 7.5A2.5 2.5 0 0 1 4.5 5h15A2.5 2.5 0 0 1 22 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5v-9zm2 1.7v2h16v-2H4zm2 5.3a1 1 0 0 0 0 2h4a1 1 0 1 0 0-2H6z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="inv" aria-label="Investimentos" title="Investimentos"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M14.5 5a1.2 1.2 0 0 0 0 2.4h2.6l-4.6 4.6-2.8-2.8a1.3 1.3 0 0 0-1.84 0L2.4 14.66a1.3 1.3 0 1 0 1.84 1.84l4.54-4.54 2.8 2.8a1.3 1.3 0 0 0 1.84 0l5.48-5.48v2.62a1.2 1.2 0 1 0 2.4 0V6.2A1.2 1.2 0 0 0 20.1 5h-5.6zM3 19.2a1.1 1.1 0 0 0 0 2.2h18a1.1 1.1 0 1 0 0-2.2H3z"/></svg><i class="bn-dot"></i></button>
   </nav>
 
   <input type="file" id="impFile" accept=".json,application/json" style="display:none">
@@ -1623,7 +1922,7 @@
     const GS_PASS_KEY = "fin_gs_pass";
     const UNDO_KEY = "fin_undo_v1";
 
-    const FIXED = ["Moradia", "Contas"];
+    const FIXED = ["Contas"];
     const NEUT = ["Investimento", "Saldo inicial"];
     const PALETTE = [
       "#0b8f8a", "#17b597", "#2fc98a", "#2fbfd3", "#5bb8e8",
@@ -1631,30 +1930,73 @@
       "#ee5f95", "#e8939b", "#ff8a5c", "#f2b13f", "#c28d5f", "#8f95ab"
     ];
 
+    const PICTO = {
+      bulb: '<path d="M12 2.2a6.6 6.6 0 0 0-4.2 11.7c.7.6 1.2 1.4 1.3 2.3h5.8c.1-.9.6-1.7 1.3-2.3A6.6 6.6 0 0 0 12 2.2zM9.2 18a1 1 0 0 0 0 1.8h5.6a1 1 0 1 0 0-1.8H9.2zm1 2.8a1.8 1.8 0 0 0 3.6 0h-3.6z"/>',
+      plant: '<path d="M12 13V9.5c0-2.6 2-4.8 4.8-5.1.1 2.7-1.6 4.9-4.1 5.3v1.6c1.5-.8 3.6-.6 5 .5-1.1 1.7-3 2.6-5 2.3V15h-1.4v-1c-2 .3-3.9-.6-5-2.3 1.4-1.1 3.5-1.3 5-.5V9.7C8.8 9.3 7.1 7.1 7.2 4.4c2.8.3 4.8 2.5 4.8 5.1V13zM12 7.2c-1.2-1.8-1-4.1.6-5.2 1.6 1.1 1.8 3.4.6 5.2h-1.2zM6.5 15h11a.8.8 0 0 1 .8.9l-.3 1.3a.8.8 0 0 1-.8.6H6.8a.8.8 0 0 1-.8-.6l-.3-1.3a.8.8 0 0 1 .8-.9zm1.2 3.6h8.6l-.8 3.1a1 1 0 0 1-1 .8h-5a1 1 0 0 1-1-.8l-.8-3.1z"/>',
+      basket: '<path fill-rule="evenodd" d="M9.6 4.3a1.2 1.2 0 0 0-2.1-1.1L4.6 8.5H2.8a1 1 0 0 0-.96 1.27l2.1 8.4A2.5 2.5 0 0 0 6.37 20h11.26a2.5 2.5 0 0 0 2.43-1.83l2.1-8.4a1 1 0 0 0-.96-1.27h-1.8l-2.9-5.3a1.2 1.2 0 0 0-2.1 1.1L16.7 8.5H7.3l2.3-4.2zM8 12.2a1 1 0 0 1 1 1v3.2a1 1 0 1 1-2 0v-3.2a1 1 0 0 1 1-1zm4 0a1 1 0 0 1 1 1v3.2a1 1 0 1 1-2 0v-3.2a1 1 0 0 1 1-1zm4 0a1 1 0 0 1 1 1v3.2a1 1 0 1 1-2 0v-3.2a1 1 0 0 1 1-1z"/>',
+      ramen: '<path d="M20.6 3.5a.9.9 0 0 0-1.1-.6L8.4 6.1a.9.9 0 0 0 .5 1.7l11.1-3.2a.9.9 0 0 0 .6-1.1zm.2 3.2a.9.9 0 0 0-1-.7l-11.3 1.7a.9.9 0 0 0 .3 1.8L20.1 7.7a.9.9 0 0 0 .7-1zM7 9.5a.8.8 0 0 0-.8.8v1.5h1.5v-1.5A.8.8 0 0 0 7 9.5zm2.7-.2a.8.8 0 0 0-.8.8v1.7h1.5v-1.7a.8.8 0 0 0-.7-.8zm2.7-.3a.8.8 0 0 0-.8.8v2h1.5v-2a.8.8 0 0 0-.7-.8zM3 12.5h18a.7.7 0 0 1 .7.7c0 3.7-2.6 6.6-6.2 7.4v1.1a.8.8 0 0 1-.8.8H9.3a.8.8 0 0 1-.8-.8v-1.1c-3.6-.8-6.2-3.7-6.2-7.4a.7.7 0 0 1 .7-.7z"/>',
+      train: '<path fill-rule="evenodd" d="M2 8.5A1.5 1.5 0 0 1 3.5 7h9.8c3.6 0 7.1 1.9 8.5 5.1.4.9-.2 1.9-1.2 1.9H3.5A1.5 1.5 0 0 1 2 12.5v-4zm2.2 1v2.2h2.6V9.5H4.2zm4 0v2.2h2.8V9.5H8.2zm4.2 0v2.2h4.4c-.9-1.2-2.4-2-4.4-2.2zM2 16a1 1 0 0 1 1-1h18a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm1 2.8a.9.9 0 0 1 .9-.9h16.2a.9.9 0 1 1 0 1.8H3.9a.9.9 0 0 1-.9-.9z"/>',
+      plane: '<path d="M21.4 3.6c-.7-.7-2.2-.3-3.6 1.1L14 8.5 4.8 5.6 3.1 7.3l7.3 4.2-3.5 3.5-2.7-.4L3 15.8l3.5 1.7L8.2 21l1.2-1.2-.4-2.7 3.5-3.5 4.2 7.3 1.7-1.7-2.9-9.2 3.8-3.8c1.4-1.4 1.8-2.9 1.1-3.6z"/>',
+      health_heart: '<path fill-rule="evenodd" d="M12 21.2l-1.4-1.3C5.3 15.1 2 12.1 2 8.4 2 5.4 4.3 3 7.3 3c1.7 0 3.4.8 4.7 2.2C13.3 3.8 15 3 16.7 3 19.7 3 22 5.4 22 8.4c0 3.7-3.3 6.7-8.6 11.5L12 21.2zM4.2 10.7h3.3l1.4-2.8a.8.8 0 0 1 1.45.05l1.65 4.2 1.25-2.5a.8.8 0 0 1 1.42-.03l.83 1.08h4.3v1.6h-4.7a.8.8 0 0 1-.63-.31l-.42-.55-1.38 2.75a.8.8 0 0 1-1.46-.06l-1.6-4.08-.93 1.86a.8.8 0 0 1-.72.44H4.2v-1.6z"/>',
+      lotus: '<path d="M12 4.2c-2.2 2.4-3.3 5.5-2.6 8.8.8.8 1.7 1.3 2.6 1.5.9-.2 1.8-.7 2.6-1.5.7-3.3-.4-6.4-2.6-8.8zM6.2 7.5c-.6 2.8.3 5.7 2.6 7.4-.9-2.4-.9-5.1 0-7.4-.9-.3-1.8-.3-2.6 0zm11.6 0c-.8-.3-1.7-.3-2.6 0 .9 2.3.9 5 0 7.4 2.3-1.7 3.2-4.6 2.6-7.4zM2.3 12.2c1.1 3.6 4.4 5.9 8.2 5.7-2.6-1.3-4.4-3.4-5-6.1-1.2-.1-2.3.1-3.2.4zm19.4 0c-.9-.3-2-.5-3.2-.4-.6 2.7-2.4 4.8-5 6.1 3.8.2 7.1-2.1 8.2-5.7zM9 18.8h6a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2z"/>',
+      paw: '<circle cx="6.2" cy="9.4" r="2.2"/><circle cx="10" cy="6.2" r="2.2"/><circle cx="14" cy="6.2" r="2.2"/><circle cx="17.8" cy="9.4" r="2.2"/><path d="M12 10.6c-2.8 0-5.4 2.7-5.4 5.2 0 1.8 1.3 3 3 3 1 0 1.6-.4 2.4-.4s1.4.4 2.4.4c1.7 0 3-1.2 3-3 0-2.5-2.6-5.2-5.4-5.2z"/>',
+      leaf_can: '<path d="M12 2.2c-1.5 2.8-2.1 6.2-1.4 9.7-.9-2.8-2.9-5.2-5.7-6.3.4 3 1.7 5.7 3.9 7.7-2.2-1.1-4.8-1.4-7-.7 1.9 2.1 4.6 3.4 7.7 3.4-.9.7-1.9 1.6-2.4 2.7 1.6.1 3.1-.4 4.2-1.3v4.4h1.4v-4.4c1.1.9 2.6 1.4 4.2 1.3-.5-1.1-1.5-2-2.4-2.7 3.1 0 5.8-1.3 7.7-3.4-2.2-.7-4.8-.4-7 .7 2.2-2 3.5-4.7 3.9-7.7-2.8 1.1-4.8 3.5-5.7 6.3.7-3.5.1-6.9-1.4-9.7z"/>',
+      ticket: '<path fill-rule="evenodd" d="M3.2 12.9l9.7-9.7a1.8 1.8 0 0 1 2.55 0l1.9 1.9a2.3 2.3 0 0 0 3.25 3.25l.2.2a1.8 1.8 0 0 1 0 2.55l-9.7 9.7a1.8 1.8 0 0 1-2.55 0l-1.9-1.9a2.3 2.3 0 0 0-3.25-3.25l-.2-.2a1.8 1.8 0 0 1 0-2.55zm8.2-3.7l1.2 1.2 1.2-1.2-1.2-1.2-1.2 1.2zm2.2 2.2l1.2 1.2 1.2-1.2-1.2-1.2-1.2 1.2zm-4.4 0l1.2 1.2 1.2-1.2-1.2-1.2-1.2 1.2z"/>',
+      pencil: '<path d="M16.9 3.3a2.2 2.2 0 0 1 3.1 0l.7.7a2.2 2.2 0 0 1 0 3.1l-1.7 1.7-3.8-3.8 1.7-1.7zM14 6.2L4.2 16l-.9 4.7 4.7-.9L17.8 10 14 6.2z"/>',
+      bag: '<path fill-rule="evenodd" d="M8.5 7.5a3.5 3.5 0 1 1 7 0V8h3.1a1.4 1.4 0 0 1 1.4 1.26l1 10.3A2.2 2.2 0 0 1 18.8 22H5.2A2.2 2.2 0 0 1 3 19.56l1-10.3A1.4 1.4 0 0 1 5.4 8h3.1v-.5zm2 0V8h3v-.5a1.5 1.5 0 0 0-3 0zm-2 4.3a1 1 0 1 0 2 0 1 1 0 0 0-2 0zm5 0a1 1 0 1 0 2 0 1 1 0 0 0-2 0z"/>',
+      gift: '<path fill-rule="evenodd" d="M7.5 3.2c1.6 0 3.1 1.1 4.5 2.8 1.4-1.7 2.9-2.8 4.5-2.8A2.8 2.8 0 0 1 19.3 6c0 1.2-.8 2-2 2H20a1.5 1.5 0 0 1 1.5 1.5v2A1.5 1.5 0 0 1 20 13h-.5v7a1.8 1.8 0 0 1-1.8 1.8H6.3A1.8 1.8 0 0 1 4.5 20v-7H4a1.5 1.5 0 0 1-1.5-1.5v-2A1.5 1.5 0 0 1 4 8h2.7c-1.2 0-2-.8-2-2a2.8 2.8 0 0 1 2.8-2.8zm0 2a.8.8 0 0 0 0 1.6h2.6c-.8-1-1.7-1.6-2.6-1.6zm9 0c-.9 0-1.8.6-2.6 1.6h2.6a.8.8 0 0 0 0-1.6zM11 10v10h2V10h-2z"/>',
+      repeat: '<path d="M12 3.5a8.5 8.5 0 0 0-7.7 4.9L2.8 7.5a.8.8 0 0 0-1.2.7v4.4a.8.8 0 0 0 .8.8h4.4a.8.8 0 0 0 .6-1.3L5.9 10.7A6.1 6.1 0 0 1 12 5.9c2 0 3.8 1 4.9 2.5a1.2 1.2 0 1 0 2-1.4A8.5 8.5 0 0 0 12 3.5zm9.6 7.1h-4.4a.8.8 0 0 0-.6 1.3l1.5 1.4A6.1 6.1 0 0 1 12 18.1c-2 0-3.8-1-4.9-2.5a1.2 1.2 0 0 0-2 1.4 8.5 8.5 0 0 0 14.6-1.4l1.5.9a.8.8 0 0 0 1.2-.7v-4.4a.8.8 0 0 0-.8-.8z"/>',
+      percent: '<circle cx="7.2" cy="7.2" r="2.9"/><circle cx="16.8" cy="16.8" r="2.9"/><path d="M18.4 4.4a1.4 1.4 0 0 1 0 2L6.4 18.4a1.4 1.4 0 0 1-2-2l12-12a1.4 1.4 0 0 1 2 0z"/>',
+      heart: '<path d="M12 21.2l-1.4-1.3C5.3 15.1 2 12.1 2 8.4 2 5.4 4.3 3 7.3 3c1.7 0 3.4.8 4.7 2.2C13.3 3.8 15 3 16.7 3 19.7 3 22 5.4 22 8.4c0 3.7-3.3 6.7-8.6 11.5L12 21.2z"/>',
+      card: '<path fill-rule="evenodd" d="M2 7.5A2.5 2.5 0 0 1 4.5 5h15A2.5 2.5 0 0 1 22 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5v-9zm2 1.7v2h16v-2H4zm2 5.3a1 1 0 0 0 0 2h4a1 1 0 1 0 0-2H6z"/>',
+      chart: '<path d="M14.5 5a1.2 1.2 0 0 0 0 2.4h2.6l-4.6 4.6-2.8-2.8a1.3 1.3 0 0 0-1.84 0L2.4 14.66a1.3 1.3 0 1 0 1.84 1.84l4.54-4.54 2.8 2.8a1.3 1.3 0 0 0 1.84 0l5.48-5.48v2.62a1.2 1.2 0 1 0 2.4 0V6.2A1.2 1.2 0 0 0 20.1 5h-5.6zM3 19.2a1.1 1.1 0 0 0 0 2.2h18a1.1 1.1 0 1 0 0-2.2H3z"/>',
+      coin: '<path fill-rule="evenodd" d="M12 2.2a9.8 9.8 0 1 0 0 19.6 9.8 9.8 0 0 0 0-19.6zm0 3.8l1.6 4.4L18 12l-4.4 1.6L12 18l-1.6-4.4L6 12l4.4-1.6L12 6z"/>',
+      box: '<path fill-rule="evenodd" d="M4.2 4h6.9v5.2l-1.8-1-1.8 1V4H4.2zm8.7 0h6.9L21 9H3l1.2-5zM3 10.5h18V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8.5zm7 0v3.2l2-1.1 2 1.1v-3.2h-4z"/>',
+      house: '<path d="M12 3.2l9.2 7.8a.9.9 0 0 1-.6 1.6H19v7.6a1.2 1.2 0 0 1-1.2 1.2H14v-5.6h-4v5.6H6.2A1.2 1.2 0 0 1 5 20.2v-7.6H3.4a.9.9 0 0 1-.6-1.6L12 3.2z"/>',
+      lamp: '<path d="M7.5 3.5h9l2.6 8.5a.8.8 0 0 1-.8 1H13v6h3.2a1 1 0 1 1 0 2H7.8a1 1 0 1 1 0-2H11v-6H5.7a.8.8 0 0 1-.8-1l2.6-8.5zm8 9.5h1.2v2.4a1.1 1.1 0 1 1-1.2 0V13z"/>',
+      cross: '<path d="M9.4 3.5a1.4 1.4 0 0 1 1.4-1.4h2.4a1.4 1.4 0 0 1 1.4 1.4v5.9h5.9a1.4 1.4 0 0 1 1.4 1.4v2.4a1.4 1.4 0 0 1-1.4 1.4h-5.9v5.9a1.4 1.4 0 0 1-1.4 1.4h-2.4a1.4 1.4 0 0 1-1.4-1.4v-5.9H3.5a1.4 1.4 0 0 1-1.4-1.4v-2.4a1.4 1.4 0 0 1 1.4-1.4h5.9V3.5z"/>',
+      car: '<path fill-rule="evenodd" d="M6.2 6.2A2.5 2.5 0 0 1 8.5 4.6h7a2.5 2.5 0 0 1 2.3 1.6l1.4 3.6c1 .4 1.8 1.4 1.8 2.6v4.6a1.4 1.4 0 0 1-1.4 1.4h-1.2a1.4 1.4 0 0 1-1.4-1.4v-.8H7v.8a1.4 1.4 0 0 1-1.4 1.4H4.4A1.4 1.4 0 0 1 3 17v-4.6c0-1.2.8-2.2 1.8-2.6l1.4-3.6zm1.5.5l-1 2.8h10.6l-1-2.8H7.7zM6.5 14a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zm11 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/>',
+      bus: '<path fill-rule="evenodd" d="M5 4.8A2.8 2.8 0 0 1 7.8 2h8.4A2.8 2.8 0 0 1 19 4.8v11.7a2 2 0 0 1-1 1.7V20a1.3 1.3 0 0 1-2.6 0v-1.2H8.6V20A1.3 1.3 0 0 1 6 20v-1.8a2 2 0 0 1-1-1.7V4.8zm2 1.7v5.3h10V6.5H7zm1.5 9.3a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm7 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/>',
+      book: '<path d="M3 5.2A1.8 1.8 0 0 1 4.8 3.5c2.7 0 5.1.8 6.5 2.1v14.8c-1.5-1.2-3.8-1.9-6.5-1.9A1.8 1.8 0 0 1 3 16.7V5.2zm18 0a1.8 1.8 0 0 0-1.8-1.7c-2.7 0-5.1.8-6.5 2.1v14.8c1.5-1.2 3.8-1.9 6.5-1.9a1.8 1.8 0 0 0 1.8-1.8V5.2z"/>',
+      coffee: '<path fill-rule="evenodd" d="M4 9h12.5a3.5 3.5 0 0 1 0 7H15a5.5 5.5 0 0 1-5.2 3.8H8.7A5.2 5.2 0 0 1 3.5 14.6V9.5A.5.5 0 0 1 4 9zm12.2 2v3h.3a1.5 1.5 0 0 0 0-3h-.3zM7.4 4.2a.9.9 0 0 1 .9.9v2a.9.9 0 1 1-1.8 0v-2a.9.9 0 0 1 .9-.9zm3 0a.9.9 0 0 1 .9.9v2a.9.9 0 1 1-1.8 0v-2a.9.9 0 0 1 .9-.9zm3 0a.9.9 0 0 1 .9.9v2a.9.9 0 1 1-1.8 0v-2a.9.9 0 0 1 .9-.9z"/>',
+      star: '<path d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9L12 2.4z"/>',
+      music: '<path d="M10 17.5a3.2 3.2 0 1 1-2-3V5.8a1 1 0 0 1 .8-1l10-2a1 1 0 0 1 1.2 1v10.7a3.2 3.2 0 1 1-2-3V6.9l-8 1.6v9z"/>',
+      sparkle: '<path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3L12 2z"/>',
+      wallet: '<path fill-rule="evenodd" d="M3 6.8A2.8 2.8 0 0 1 5.8 4h12.4A2.8 2.8 0 0 1 21 6.8v10.4a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 17.2V6.8zm11.5 3.4a1.8 1.8 0 0 0 0 3.6H19v-3.6h-4.5zm1.2 2.6a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6z"/>',
+      bank: '<path d="M12 2.4L2.5 7.2a.7.7 0 0 0 .3 1.3h18.4a.7.7 0 0 0 .3-1.3L12 2.4zM4.5 10v7.5H7V10H4.5zm4.5 0v7.5h2.5V10H9zm4.5 0v7.5H16V10h-2.5zm4 0v7.5H20V10h-2.5zM2.5 19a1 1 0 0 0 0 2h19a1 1 0 1 0 0-2h-19z"/>'
+    };
+
+    const CAT_DEF_PICTO = {
+      "Contas": "bulb", "Moradia": "bulb", "Casa": "plant", "Mercado": "basket",
+      "Delivery e rolê": "ramen", "Comida": "ramen", "Transporte": "train", "Viagens": "plane",
+      "Saúde": "health_heart", "Autocuidado": "lotus", "Pets": "paw", "Acessórios": "leaf_can",
+      "Lazer": "ticket", "Educação": "pencil", "Compras": "bag", "Mimos": "gift",
+      "Assinaturas": "repeat", "Juros e multas": "percent", "Mami": "heart",
+      "Cartão": "card", "Investimento": "chart", "Salário": "coin", "Outros": "box"
+    };
+
     const DEFC = [
-      { id: "Moradia", n: "Moradia", e: "🏠", c: "#6f9cf0" },
-      { id: "Contas", n: "Contas", e: "💡", c: "#f2b13f" },
-      { id: "Mercado", n: "Mercado", e: "🥦", c: "#2fc98a" },
-      { id: "Delivery e rolê", n: "Delivery e rolê", e: "🍔", c: "#ff8a5c" },
-      { id: "Comida", n: "Comida", e: "🍽️", c: "#e8939b" },
-      { id: "Casa", n: "Casa", e: "🛋️", c: "#5bb8e8" },
-      { id: "Transporte", n: "Transporte", e: "🚌", c: "#2fbfd3" },
-      { id: "Viagens", n: "Viagens", e: "✈️", c: "#6a8bff" },
-      { id: "Saúde", n: "Saúde", e: "💊", c: "#ee5f95" },
-      { id: "Autocuidado", n: "Autocuidado", e: "💆", c: "#a085f5" },
-      { id: "Pets", n: "Pets", e: "🐾", c: "#c28d5f" },
-      { id: "Acessórios", n: "Acessórios", e: "🌿", c: "#17b597" },
-      { id: "Lazer", n: "Lazer", e: "🎟️", c: "#3fcf9b" },
-      { id: "Educação", n: "Educação", e: "📚", c: "#6a8bff" },
-      { id: "Compras", n: "Compras", e: "🛒", c: "#d96bd0" },
-      { id: "Mimos", n: "Mimos", e: "🎁", c: "#ff7fc0" },
-      { id: "Assinaturas", n: "Assinaturas", e: "🔁", c: "#5bb8e8" },
-      { id: "Juros e multas", n: "Taxas e juros", e: "🏦", c: "#8f95ab" },
-      { id: "Mami", n: "Mami", e: "💝", c: "#ff9ec7" },
-      { id: "Cartão", n: "Cartão", e: "💳", c: "#8f95ab" },
-      { id: "Investimento", n: "Investimento", e: "📈", c: "#17b597" },
-      { id: "Salário", n: "Salário", e: "💰", c: "#2fc98a" },
-      { id: "Outros", n: "Outros", e: "📦", c: "#aab0bd" }
+      { id: "Contas", n: "Contas", e: "💡", ic: "bulb", c: "#6f9cf0" },
+      { id: "Mercado", n: "Mercado", e: "🥦", ic: "basket", c: "#2fc98a" },
+      { id: "Delivery e rolê", n: "Comer fora", e: "🍜", ic: "ramen", c: "#ff8a5c" },
+      { id: "Casa", n: "Casa", e: "🪴", ic: "plant", c: "#2fbfa8" },
+      { id: "Transporte", n: "Transporte", e: "🚅", ic: "train", c: "#2fbfd3" },
+      { id: "Viagens", n: "Viagens", e: "✈️", ic: "plane", c: "#6a8bff" },
+      { id: "Saúde", n: "Saúde", e: "💗", ic: "health_heart", c: "#ee5f95" },
+      { id: "Autocuidado", n: "Autocuidado", e: "🪷", ic: "lotus", c: "#a085f5" },
+      { id: "Pets", n: "Pets", e: "🐾", ic: "paw", c: "#c28d5f" },
+      { id: "Acessórios", n: "Acessórios", e: "🌿", ic: "leaf_can", c: "#17b597" },
+      { id: "Lazer", n: "Lazer", e: "🎟️", ic: "ticket", c: "#3fcf9b" },
+      { id: "Educação", n: "Educação", e: "✏️", ic: "pencil", c: "#f2b13f" },
+      { id: "Compras", n: "Compras", e: "🛍️", ic: "bag", c: "#d96bd0" },
+      { id: "Mimos", n: "Mimos", e: "🎁", ic: "gift", c: "#ff7fc0" },
+      { id: "Assinaturas", n: "Assinaturas", e: "🔁", ic: "repeat", c: "#5bb8e8" },
+      { id: "Juros e multas", n: "Taxas e juros", e: "%", ic: "percent", c: "#8f95ab" },
+      { id: "Mami", n: "Mami", e: "💝", ic: "heart", c: "#ff9ec7" },
+      { id: "Cartão", n: "Cartão", e: "💳", ic: "card", c: "#8f95ab" },
+      { id: "Investimento", n: "Investimento", e: "📈", ic: "chart", c: "#17b597" },
+      { id: "Salário", n: "Salário", e: "💰", ic: "coin", c: "#2fc98a" },
+      { id: "Outros", n: "Outros", e: "📦", ic: "box", c: "#aab0bd" }
     ];
 
     const FEE_RE = /\b(iof|juros|multa|encargos?|anuidade|rotativo|mora|atraso|aval\s+emerg|tarifa\s+(?:de\s+)?(?:manutencao|cesta|pacote|bancaria|cartao|saque|emissao)|seguro\s+(?:cartao|fatura|prestamista|perda|roubo|protegido|ita)|taxa\s+(?:de\s+)?(?:saque|parcelamento|emissao|juros|mora|operacao))\b/;
@@ -1670,7 +2012,7 @@
       ["caixinha|resgate|amortiza|retirada invest|stip|dolares|irrf|cor ir|c6|liberacao|dindin|privilege|invest", "Investimento"],
       ["salario|ferias|restituicao", "Salário"],
       ["cartao", "Cartão"],
-      ["aluguel|condominio|iptu", "Moradia"],
+      ["aluguel|condominio|iptu", "Contas"],
       ["enel|agua|^tim|vivo|claro|internet|fibra|mensalidade|^aho|contador|comgas", "Contas"],
       ["zuka|veterin|giardia|petlove|petiko|petsupermark|\\bpetz\\b|cobasi|pet\\s*shop|racao", "Pets"],
       ["terapia|fisio|lash|massag|sobrancelha|\\bunhas?\\b|manicure|pedicure|depila|espacolaser|estetica|cabelo|cortagu|corta gu|salao|\\bspa\\b|barbearia|skincare|sephora|boticario", "Autocuidado"],
@@ -2109,8 +2451,35 @@
         if (jm && jm.n === "Juros e multas") jm.n = "Taxas e juros";
         cartoes.cfg._catV = 2;
       }
+      if ((cartoes.cfg._catV || 0) < 3) {
+        const mergeCat = (fromId, toId) => {
+          const dcTo = DEFC.find(x => x.id === toId);
+          if (dcTo) insertBeforeOutros(dcTo);
+          tx.forEach(t => { if (t.c === fromId) t.c = toId; });
+          rec.forEach(r => { if (r.c === fromId) r.c = toId; });
+          cartoes.items.forEach(i => { if (i.c === fromId) i.c = toId; });
+          cartoes.subs.forEach(x => { if (x.c === fromId) x.c = toId; });
+          userRules = userRules.map(([kw, c]) => [kw, c === fromId ? toId : c]);
+          if (goals.limits && goals.limits[fromId]) {
+            if (toId === "Delivery e rolê") {
+              goals.limits[toId] = round2((goals.limits[toId] || 0) + goals.limits[fromId]);
+            }
+            delete goals.limits[fromId];
+          }
+          cats = cats.filter(c => c.id !== fromId);
+        };
+        mergeCat("Moradia", "Contas");
+        mergeCat("Comida", "Delivery e rolê");
+        const dr = cats.find(c => c.id === "Delivery e rolê");
+        if (dr && dr.n === "Delivery e rolê") dr.n = "Comer fora";
+        cartoes.cfg._catV = 3;
+      }
+      cats.forEach(c => {
+        if (!c.ic || !PICTO[c.ic]) c.ic = CAT_DEF_PICTO[c.id] || "box";
+      });
       const need = new Set([...cartoes.items.map(i => i.c), ...cartoes.subs.map(x => x.c)]);
       DEFC.forEach(dc => { if (need.has(dc.id)) insertBeforeOutros(dc); });
+      syncStaleRealVals();
     }
 
     /* Histórico persistente de Desfazer (últimas 15 ações na sessão, até 6 salvas no aparelho) */
@@ -2302,8 +2671,8 @@
           `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#008fa6"/><stop offset="100%" stop-color="#0277a8"/></linearGradient></defs><rect width="128" height="128" rx="30" fill="url(#g)"/><circle cx="64" cy="64" r="36" fill="rgba(255,255,255,.18)" stroke="#ffffff" stroke-width="4"/><path d="M38 72c10-16 26-16 36 0s20 10 26 2" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/><circle cx="88" cy="36" r="8" fill="rgba(255,255,255,.55)"/></svg>`
         );
         const manifest = {
-          name: "Meu Financeiro",
-          short_name: "Financeiro",
+          name: "Finfin",
+          short_name: "Finfin",
           start_url: "./",
           display: "standalone",
           background_color: "#e4f8fa",
@@ -2318,11 +2687,13 @@
       } catch (e) {}
     }
 
-    const ct = (id) => cats.find(x => x.id === id) || { id, n: id, e: "📦", c: "#aab0bd" };
-    const icon = (c) => ct(c).e;
+    const ct = (id) => cats.find(x => x.id === id) || { id, n: id, e: "📦", ic: "box", c: "#aab0bd" };
+    const pictoKey = (c) => { const x = ct(c); return (x.ic && PICTO[x.ic]) ? x.ic : (CAT_DEF_PICTO[x.id] || "box"); };
+    const pictoSvg = (key) => `<svg class="picto" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${PICTO[key] || PICTO.box}</svg>`;
+    const icon = (c) => `<span class="picto-in" style="--cat-c:${esc(cc(c))}">${pictoSvg(pictoKey(c))}</span>`;
     const cc = (c) => ct(c).c;
     const cn = (c) => ct(c).n;
-    const ib = (c) => `<div class="ic" style="background:${esc(cc(c))}33">${esc(icon(c))}</div>`;
+    const ib = (c) => `<div class="ic" style="--cat-c:${esc(cc(c))}">${pictoSvg(pictoKey(c))}</div>`;
 
     /** Um lançamento é considerado realizado apenas se não estiver pendente e tiver data <= hoje */
     const isRealized = (t) => !t.pend && t.d <= T0;
@@ -2470,9 +2841,9 @@
     }
 
     const isApplePay = (x) => String((x && x.id) || "").startsWith("ap_");
-    const isBankNotif = (x) => String((x && x.id) || "").startsWith("nt_");
-    const isAutoEntry = (x) => isApplePay(x) || isBankNotif(x);
-    const autoBadgeHtml = (x) => isApplePay(x) ? ' <span class="badge b-ap">Apple Pay</span>' : (isBankNotif(x) ? ' <span class="badge b-real">🔔 Auto</span>' : "");
+    const isPixEntry = (x) => { const id = String((x && x.id) || ""); return id.startsWith("px_") || id.startsWith("nt_"); };
+    const isAutoEntry = (x) => isApplePay(x) || isPixEntry(x);
+    const autoBadgeHtml = (x) => isApplePay(x) ? ' <span class="badge b-ap">Apple Pay</span>' : (isPixEntry(x) ? ' <span class="badge b-real">⚡ Pix</span>' : "");
 
     /** Calcula o dia útil anterior caso a data de vencimento caia em sábado ou domingo, e a urgência em relação a hoje */
     function businessDueInfo(dueDateStr) {
@@ -2685,7 +3056,7 @@
           ${bills.map(b => `
             <div class="pend-row">
               <div class="m" style="min-width:0">
-                <div style="font-weight:700">${esc(icon(b.c))} ${esc(b.t)} <span class="badge ${b.dueInfo.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(b.dueInfo.badge)}</span></div>
+                <div style="font-weight:700">${icon(b.c)} ${esc(b.t)} <span class="badge ${b.dueInfo.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(b.dueInfo.badge)}</span></div>
                 <div class="mut">${esc(b.dueInfo.shortMsg)} · estimado <b>${esc(R(Math.abs(b.v)))}</b></div>
               </div>
               <div class="pend-btns">
@@ -2696,7 +3067,7 @@
         </div>`;
     }
 
-    /** Revisão rápida de lançamentos automáticos (Apple Pay / Notificações do banco) que caíram em "Outros" */
+    /** Revisão rápida de lançamentos automáticos (Apple Pay / Comprovante Pix) que caíram em "Outros" */
     function applePayReviewHtml(onlyCards) {
       const cardHits = cartoes.items
         .filter(x => isAutoEntry(x) && x.c === "Outros")
@@ -2706,24 +3077,26 @@
         .map(x => ({ kind: "tx", item: x, d: x.d, t: x.t, v: x.v }));
       const list = cardHits.concat(txHits).sort((a, b) => b.d.localeCompare(a.d));
       if (!list.length) return "";
-      const hasNotif = list.some(x => isBankNotif(x.item));
+      const hasPix = list.some(x => isPixEntry(x.item));
       const hasAp = list.some(x => isApplePay(x.item));
-      const headBadge = (hasAp && !hasNotif)
+      const headBadge = (hasAp && !hasPix)
         ? '<span class="badge b-ap" style="margin-left:0;margin-right:6px">Apple Pay</span>'
-        : '<span class="badge b-real" style="margin-left:0;margin-right:6px">🔔 Auto</span>';
+        : ((hasPix && !hasAp)
+          ? '<span class="badge b-real" style="margin-left:0;margin-right:6px">⚡ Pix</span>'
+          : '<span class="badge b-real" style="margin-left:0;margin-right:6px">⚡ Auto</span>');
       return `
         <div class="card" style="border-left:4px solid var(--ac)">
           <div class="row">
             <b>${headBadge}Categorizar (${list.length})</b>
             <span class="mut">caíram em Outros</span>
           </div>
-          <div class="mut" style="margin:2px 0 4px">Toque para escolher o emoji e criar a regra automática:</div>
+          <div class="mut" style="margin:2px 0 4px">Toque para escolher a categoria e criar a regra automática:</div>
           ${list.slice(0, 6).map(x => `
             <div class="li" ${x.kind === "card" ? `data-edit-citem="${esc(x.item.id)}"` : `data-edit-tx="${esc(x.item.id)}"`}>
               ${ib("Outros")}
               <div class="m">
                 <div>${esc(x.t)}${autoBadgeHtml(x.item)}</div>
-                <div class="mut">${esc(dmy(x.d))}${x.kind === "card" ? ` · ${cardDot(x.item.card)}${esc(x.item.card)}` : (isBankNotif(x.item) ? " · Pix / Conta" : " · Débito")}</div>
+                <div class="mut">${esc(dmy(x.d))}${x.kind === "card" ? ` · ${cardDot(x.item.card)}${esc(x.item.card)}` : (isPixEntry(x.item) ? " · Pix" : " · Débito")}</div>
               </div>
               <b class="${x.v < 0 ? "neg" : "pos"}">${esc(R(x.v))}</b>
             </div>`).join("")}
@@ -2832,14 +3205,12 @@
         e.bal = bal;
       });
 
-      const spent = -sum(tx.filter(t => t.d.slice(0, 7) === cm && isRealized(t) && isV(t)), t => t.v);
       const end = (m) => {
         const x = ev.filter(e => e.d.slice(0, 7) <= m).pop();
         return x ? x.bal : start;
       };
-      const cv = (m) => sum(ms.filter(k => k <= m), k => (k === cm ? Math.max(round2(avg - spent), 0) : avg));
 
-      return { ms, ev, avg, spent, end, cv };
+      return { ms, ev, avg, end };
     }
 
     function series(P, rangeIdx) {
@@ -3519,6 +3890,45 @@
       };
     }
 
+    /** Atualiza automaticamente realVal defasado em faturas abertas quando novas compras reais (ex.: Apple Pay) chegam da planilha */
+    function syncStaleRealVals() {
+      if (!cartoes || !Array.isArray(cartoes.invoices)) return;
+      cartoes.invoices.forEach(invc => {
+        if (!invc || !invc.open || !Number.isFinite(invc.realVal)) return;
+        const its = cartoes.items.filter(x => x.inv === invc.id);
+        const itemsSum = round2(sum(its, x => x.v));
+        const excess = round2(itemsSum - invc.realVal);
+        if (excess < 0.01) return;
+
+        // Verifica se existem duplicados dentro desta fatura (se houver, não mexe sozinho)
+        for (let i = 0; i < its.length; i++) {
+          for (let j = i + 1; j < its.length; j++) {
+            if (isSameCardPurchase(its[i], its[j], true)) return;
+          }
+        }
+
+        const realAt = invc.realAt || "";
+        const realTs = Number(invc.realTs) || 0;
+        const newerItems = its.filter(x => {
+          if (x.v <= 0) return false;
+          if (realAt && x.d > realAt) return true;
+          if (isAutoEntry(x)) {
+            const mTs = String(x.id || "").match(/^(?:ap|nt|px)_(\d{10,})/);
+            if (realTs && mTs && Number(mTs[1]) > realTs) return true;
+            if (!realTs && (!realAt || x.d >= realAt)) return true;
+          }
+          return false;
+        });
+        if (!newerItems.length) return;
+        const newerSum = round2(sum(newerItems, x => x.v));
+        if (Math.abs(excess - newerSum) < 0.05) {
+          invc.realVal = itemsSum;
+          invc.realAt = T0;
+          invc.realTs = Date.now();
+        }
+      });
+    }
+
     function recalcClosedInvoiceTotals(invIds) {
       invIds.forEach(id => {
         const invc = cartoes.invoices.find(i => i.id === id);
@@ -3575,9 +3985,17 @@
       plan.closes.forEach((close, k) => {
         const invc = ensureInvoice(card, close);
         const v = k === n - 1 ? round2(total - per * (n - 1)) : per;
+        const prevSum = (invc.open && Number.isFinite(invc.realVal))
+          ? round2(sum(cartoes.items.filter(x => x.inv === invc.id), x => x.v))
+          : null;
         const item = { id: `c${Date.now()}_${k}`, inv: invc.id, card, d, t, v, par: n > 1 ? `${k + 1}/${n}` : "", c: cat, sid, man: true };
         if (expr) item.expr = expr;
         cartoes.items.push(item);
+        if (prevSum !== null && prevSum >= invc.realVal - 0.01) {
+          invc.realVal = round2(prevSum + v);
+          invc.realAt = T0;
+          invc.realTs = Date.now();
+        }
       });
       return { closes: plan.closes };
     }
@@ -3639,7 +4057,7 @@
     const undoBtn = () => undoStack.length ? `<button class="ib" data-action="open-undo" aria-label="Desfazer ações" title="Desfazer (${undoStack.length})">↩</button>` : "";
 
     function topHeader(titleOnly) {
-      const left = `<div class="topbar-left">${privBtn()}${undoBtn()}<span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
+      const left = `<div class="topbar-left">${undoBtn()}<span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
       const right = `<div class="topbar-right">${menuBtn()}</div>`;
       if (titleOnly) {
         return `<div class="topbar">${left}<div class="topbar-center"><span class="topbar-title">${esc(titleOnly)}</span></div>${right}</div>`;
@@ -3695,8 +4113,15 @@
       } finally { marking = false; }
     }
 
+    function updateNavPriv() {
+      const ic = document.getElementById("navPrivIc");
+      const lbl = document.getElementById("navPrivLbl");
+      if (ic) ic.innerHTML = eyeSvg(privOn);
+      if (lbl) lbl.textContent = privOn ? "Oculto" : "Visível";
+    }
     function applyPriv() {
       document.documentElement.classList.toggle("priv", privOn);
+      updateNavPriv();
       if (privOn) markMoney(document.body);
     }
 
@@ -4035,7 +4460,7 @@
       const keys = Object.keys(lim).filter(k => lim[k] > 0 && cats.some(c => c.id === k));
       if (!keys.length) {
         return `<div class="card"><b>Metas do mês</b>
-          <div class="mut" style="margin:2px 0 4px">Defina tetos para as categorias que você quer controlar (ex.: Delivery, Lazer, Mimos, Assinaturas).</div>
+          <div class="mut" style="margin:2px 0 4px">Defina tetos para seus gastos variáveis.</div>
           <button class="bp" data-action="goals-edit">Definir metas</button></div>`;
       }
       const warn = goals.warn || 80;
@@ -4050,12 +4475,12 @@
       const rows = keys.map(k => ({ k, spent: bd[k] || 0, lim: lim[k] })).sort((a, b) => b.spent / b.lim - a.spent / a.lim);
       return `<div class="card">
         <div class="row"><b>Metas do mês</b><button class="bk" style="padding:0" data-action="goals-edit">Editar</button></div>
-        ${dayPct !== null ? `<div class="mut" style="margin:2px 0 4px">Tracinho vertical = hoje (dia ${todayDay} · ${dayPct}% do mês)</div>` : ""}
+        ${dayPct !== null ? `<div class="mut" style="margin:2px 0 4px">Dia ${todayDay} · ${dayPct}% do mês</div>` : ""}
         ${rows.map(x => {
           const pct = x.spent / x.lim * 100;
           const col = pct >= 100 ? "var(--neg)" : (pct >= warn ? "#d97706" : "var(--ac)");
           return `<div class="cat" data-open-cat="${esc(x.k)}">
-            <div class="row"><span>${esc(icon(x.k))} ${esc(cn(x.k))}</span><span><b>${esc(R(x.spent))}</b> <span class="mut">de ${esc(R(x.lim))}</span></span></div>
+            <div class="row"><span>${icon(x.k)} ${esc(cn(x.k))}</span><span><b>${esc(R(x.spent))}</b> <span class="mut">de ${esc(R(x.lim))}</span></span></div>
             <div class="bar"><i style="width:${Math.min(pct, 100).toFixed(1)}%;background:${col}"></i>${dayPct !== null ? `<em class="bar-day" style="left:${dayPct}%"></em>` : ""}</div>
             <div class="mut">${pct >= 100 ? `estourou ${esc(R(round2(x.spent - x.lim)))}` : `resta ${esc(R(round2(x.lim - x.spent)))}`} · ${Math.round(pct)}%</div>
           </div>`;
@@ -4077,7 +4502,7 @@
         <div class="row" style="margin-bottom:4px"><b>Metas em atenção</b><span class="mut">ver categorias ›</span></div>
         ${hot.map(x => {
           const pct = Math.round(x.spent / x.lim * 100);
-          return `<div class="row goal-row"><span class="gr-name">${esc(icon(x.k))} ${esc(cn(x.k))}</span><span class="gr-val"><b>${esc(R(x.spent))}</b> <span class="mut">/ ${esc(R(x.lim).replace(",00", ""))} · </span><b class="${pct >= 100 ? "neg" : ""}">${pct}%</b></span></div>`;
+          return `<div class="row goal-row"><span class="gr-name">${icon(x.k)} ${esc(cn(x.k))}</span><span class="gr-val"><b>${esc(R(x.spent))}</b> <span class="mut">/ ${esc(R(x.lim).replace(",00", ""))} · </span><b class="${pct >= 100 ? "neg" : ""}">${pct}%</b></span></div>`;
         }).join("")}
       </div>`;
     }
@@ -4108,7 +4533,7 @@
       return `<div class="card">
         <div class="row"><b>Rendimento diário</b><span class="mut">${esc(dmy(cur.d))} vs ${esc(dmy(cur.prev))}</span></div>
         <div class="big ${col(cur.diff)}" style="margin:4px 0">${esc(sg(cur.diff))}</div>
-        <div class="mut">${clean.length ? `Média de rendimento puro: <b>${esc(sg(avg))}/dia</b> · só os dias sem movimentação entram na média.` : "Sem registros recentes sem movimentação para calcular a média."}</div>
+        <div class="mut">${clean.length ? `Média: <b>${esc(sg(avg))}/dia</b>` : "Sem registros recentes sem movimentação para calcular a média."}</div>
         <div style="margin-top:8px">${last.map(r => `<div class="row" style="padding:3px 0"><span class="mut">${esc(dmy(r.prev))} → ${esc(dmy(r.d))}</span><span><b class="${col(r.diff)}">${esc(sg(r.diff))}</b> ${r.moved ? '<span class="badge b-pause">com movimentação</span>' : '<span class="badge b-real">rendimento</span>'}</span></div>`).join("")}</div>
       </div>`;
     }
@@ -4270,7 +4695,7 @@
 
       const catHtml = rows.map(([c, v]) => `
         <div class="cat" data-open-card-cat="${esc(c)}" style="cursor:pointer">
-          <div class="row"><span>${esc(icon(c))} ${esc(cn(c))}</span><span><b>${esc(R(v))}</b> <span class="mut">${total ? Math.round(v / total * 100) : 0}%</span></span></div>
+          <div class="row"><span>${icon(c)} ${esc(cn(c))}</span><span><b>${esc(R(v))}</b> <span class="mut">${total ? Math.round(v / total * 100) : 0}%</span></span></div>
           <div class="bar"><i style="width:${(v / mx * 100).toFixed(1)}%;background:${esc(cc(c))}"></i></div>
         </div>`).join("") || '<div class="mut">Sem gastos neste filtro.</div>';
 
@@ -4385,7 +4810,7 @@
                      </div>
                      ${pendSubs.map(s => `
                        <div class="row" style="padding:4px 0;border-top:1px solid var(--ln)">
-                         <span class="mut">${esc(icon(s.c))} ${esc(s.n)} · <b>${esc(R(s.v))}</b></span>
+                         <span class="mut">${icon(s.c)} ${esc(s.n)} · <b>${esc(R(s.v))}</b></span>
                          <button type="button" class="bsm xs" data-launch-sub="${esc(invc.id)}|${esc(s.id)}">+ Lançar</button>
                        </div>`).join("")}
                    </div>`
@@ -4633,7 +5058,8 @@
     function draw() {
       BAL = balanceMap();
       buildInvoicePaymentMap();
-      document.querySelectorAll(".tabs button[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+      document.querySelectorAll(".tabs button[data-t], .bnav button[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+      updateNavPriv();
       document.body.className = (document.body.className.replace(/\btab-\S+/g, "").trim() + " tab-" + tab).trim();
       updateSyncIndicators();
       updateNavThemeLabel();
@@ -4660,7 +5086,7 @@
         const pendHtml = totalPendCount
           ? `<div class="card pend-card">
                <div class="row"><b>Pendências</b><span class="mut">${totalPendCount} ite${totalPendCount === 1 ? "m" : "ns"}</span></div>
-               <div class="mut" style="margin-top:2px">Data já chegou e ainda não foi confirmado:</div>
+               
                ${pendTxDue.map(t => `
                  <div class="pend-row">
                    <div class="m" style="min-width:0">
@@ -4817,29 +5243,32 @@
              </div>`
           : "";
 
+        const heroTodayHtml = isHomeCurMonth
+          ? `<div class="card hero">
+              <div class="row">
+                <span class="mut">Em conta</span>
+                <button type="button" class="bsm ghost" style="padding:2px 6px;font-size:11.5px" data-action="check-bank-bal">Conferir</button>
+              </div>
+              <button type="button" class="bal-tap" data-action="check-bank-bal" title="Conferir com o saldo do banco">
+                <div class="big">${esc(R(tot))}</div>
+              </button>
+              <div class="mut">Fim do mês: <b>${esc(R(P.end(P.ms[0])))}</b> · ${esc(new Date(P.ms[1] + "-15").toLocaleDateString("pt-BR", { month: "long" }))}: <b>${esc(R(P.end(P.ms[1])))}</b></div>
+              ${safeToSpendInlineHtml(P, tot)}
+            </div>`
+          : "";
+
         h = `
           ${topHeader()}
-          <div class="card hero">
-            <div class="row">
-              <span class="mut">Dinheiro em conta (realizado até hoje)</span>
-              <button type="button" class="bsm ghost" style="padding:2px 6px;font-size:11.5px" data-action="check-bank-bal">Conferir saldo</button>
-            </div>
-            <button type="button" class="bal-tap" data-action="check-bank-bal" title="Toque para conferir com o saldo real do banco">
-              <div class="big">${esc(R(tot))}</div>
-            </button>
-            <div class="mut">Fim do mês: <b>${esc(R(P.end(P.ms[0])))}</b> · fim de ${esc(new Date(P.ms[1] + "-15").toLocaleDateString("pt-BR", { month: "long" }))}: <b>${esc(R(P.end(P.ms[1])))}</b></div>
-            ${safeToSpendInlineHtml(P, tot)}
-          </div>
-          ${upcomingDueCardHtml()}
-          ${pendHtml}
-          ${applePayReviewHtml(false)}
-          ${goalsAlert()}
+          ${heroTodayHtml}
+          ${isHomeCurMonth ? upcomingDueCardHtml() : ""}
+          ${isHomeCurMonth ? pendHtml : ""}
+          ${isHomeCurMonth ? applePayReviewHtml(false) : ""}
+          ${isHomeCurMonth ? goalsAlert() : ""}
           ${homeCardsHtml}
           <div class="card flow-card">
             <div class="flow-head">
               <div>
                 <b>Fluxo de ${esc(mname(mo))}</b>
-                <div class="mut">Arraste ⋮⋮ para mudar a ordem e recalcular o saldo</div>
               </div>
               <div style="text-align:right">
                 <span class="mut">fim do mês</span><br>
@@ -4849,17 +5278,17 @@
             <div class="flow-list">${flowRows}</div>
           </div>
           <div class="card">
-            <div class="row"><span>Entradas realizadas</span><b class="pos">${esc(R(S.e))}</b></div>
-            <div class="row"><span>Saídas realizadas</span><b class="neg">${esc(R(S.s))}</b></div>
+            <div class="row"><span>Entradas</span><b class="pos">${esc(R(S.e))}</b></div>
+            <div class="row"><span>Saídas</span><b class="neg">${esc(R(S.s))}</b></div>
             <div class="row" style="border-top:1px solid var(--ln);padding-top:8px">
-              <span>Resultado do mês</span>
+              <span>Resultado</span>
               <b class="${res < 0 ? "neg" : "pos"}">${esc(R(res))}</b>
             </div>
             ${schedNote}
           </div>
           <div class="card">
-            <div class="row"><span>🏠 Contas fixas</span><b>${esc(R(S.fx))}</b></div>
-            <div class="row"><span>🛍️ Gastos variáveis</span><b>${esc(R(S.vr))}</b></div>
+            <div class="row"><span>${icon("Contas")}Fixas</span><b>${esc(R(S.fx))}</b></div>
+            <div class="row"><span>${icon("Compras")}Variáveis</span><b>${esc(R(S.vr))}</b></div>
             ${paceHtml}
           </div>`;
       } else if (tab === "list") {
@@ -4893,24 +5322,24 @@
             ${topHeader("Categorias")}
             ${subSeg}
             <div class="card">
-              <div class="row" style="margin-bottom:4px"><b>Suas categorias</b><span class="mut">toque para editar</span></div>
-              ${cats.map(c => `<div class="li" data-ed-cat="${esc(c.id)}">${ib(c.id)}<div class="m"><div>${esc(c.n)}</div><div class="mut">${c.id === "Outros" ? "Categoria padrão" : "Toque para editar"}</div></div><span class="dotc" style="background:${esc(c.c)}"></span></div>`).join("")}
+              <div class="row" style="margin-bottom:4px"><b>Suas categorias</b></div>
+              ${cats.map(c => `<div class="li" data-ed-cat="${esc(c.id)}">${ib(c.id)}<div class="m"><div>${esc(c.n)}</div></div><span class="dotc" style="background:${esc(c.c)}"></span></div>`).join("")}
               <button class="sv" data-action="new-cat-inline">+ Nova categoria</button>
               <button type="button" class="bp sec" data-action="reclassify-cats" style="margin-top:8px">✨ Reclassificar antigos com as novas regras</button>
             </div>
             <div class="card">
               <b>Suas regras automáticas (${userRules.length})</b>
-              <div class="mut" style="margin:2px 0 6px">Quando a descrição tiver o texto abaixo, a categoria já entra sozinha.</div>
+              
               ${userRules.length
-                ? userRules.map(([kw, c], idx) => `<div class="li" style="cursor:default"><div class="m"><div>"${esc(kw)}" → ${esc(icon(c))} ${esc(cn(c))}</div></div><button class="bsm" style="color:var(--neg)" data-rm-rule="${idx}">Remover</button></div>`).join("")
+                ? userRules.map(([kw, c], idx) => `<div class="li" style="cursor:default"><div class="m"><div>"${esc(kw)}" → ${icon(c)} ${esc(cn(c))}</div></div><button class="bsm" style="color:var(--neg)" data-rm-rule="${idx}">Remover</button></div>`).join("")
                 : '<div class="mut" style="padding:6px 0">Nenhuma regra personalizada ainda. Você pode criar uma ao salvar um lançamento em "Mais opções".</div>'}
             </div>
             <div class="card">
               <div class="row"><b>Regras padrão (${RULES.length - disabledRules.length}/${RULES.length})</b><button class="bk" style="padding:0;font-size:13px" data-action="toggle-builtin-rules">${showBuiltInRules ? "Ocultar" : "Ver todas"}</button></div>
               ${showBuiltInRules ? RULES.map(([pat, c], idx) => {
                 const off = disabledRules.includes(idx);
-                return `<div class="li" style="cursor:default;opacity:${off ? ".5" : "1"}"><div class="m"><div>${esc(icon(c))} ${esc(cn(c))}</div><div class="mut">${esc(pat.replace(/\\b|\^|\$/g, "").replace(/\|/g, ", "))}</div></div><button class="bsm" data-toggle-std="${idx}">${off ? "Ativar" : "Desativar"}</button></div>`;
-              }).join("") : '<div class="mut" style="margin-top:4px">Palavras-chave automáticas já embutidas no app.</div>'}
+                return `<div class="li" style="cursor:default;opacity:${off ? ".5" : "1"}"><div class="m"><div>${icon(c)} ${esc(cn(c))}</div><div class="mut">${esc(pat.replace(/\\b|\^|\$/g, "").replace(/\|/g, ", "))}</div></div><button class="bsm" data-toggle-std="${idx}">${off ? "Ativar" : "Desativar"}</button></div>`;
+              }).join("") : ''}
             </div>`;
         } else if (catPeriod === "year") {
           const yStr = String(catYear);
@@ -4960,7 +5389,7 @@
               ${E.map(([c, v]) => `
                 <div class="cat" data-open-cat="${esc(c)}">
                   <div class="row">
-                    <span>${esc(icon(c))} ${esc(cn(c))}</span>
+                    <span>${icon(c)} ${esc(cn(c))}</span>
                     <span><b>${esc(R(v))}</b> <span class="mut">${totalOutY ? Math.round(v / totalOutY * 100) : 0}%</span></span>
                   </div>
                   <div class="bar"><i style="width:${v / mx * 100}%;background:${esc(cc(c))}"></i></div>
@@ -4995,12 +5424,12 @@
             <div class="card">
               <div class="mut">Total de saídas realizadas</div>
               <div class="big neg">${esc(R(totalCats))}</div>
-              <div class="mut" style="margin-bottom:4px">Cartões detalhados · setas comparam com o mês anterior.</div>
+              
               <div class="stk">${E.map(([c, v]) => `<i style="width:${totalCats ? (v / totalCats * 100) : 0}%;background:${esc(cc(c))}"></i>`).join("")}</div>
               ${E.map(([c, v]) => `
                 <div class="cat" data-open-cat="${esc(c)}">
                   <div class="row">
-                    <span>${esc(icon(c))} ${esc(cn(c))}${cmpBadge(c, v)}</span>
+                    <span>${icon(c)} ${esc(cn(c))}${cmpBadge(c, v)}</span>
                     <span><b>${esc(R(v))}</b> <span class="mut">${totalCats ? Math.round(v / totalCats * 100) : 0}%</span></span>
                   </div>
                   <div class="bar"><i style="width:${v / mx * 100}%;background:${esc(cc(c))}"></i></div>
@@ -5035,7 +5464,7 @@
           </div>
           <div class="card">
             <b>Saldo ao longo do tempo</b>
-            <div class="mut" style="margin:2px 0 8px">Linha cinza = realizado; colorida = previsto e contas fixas.</div>
+            
             <div class="fl">
               ${[[0, "Atual + 2"], [1, "Tudo"]].map(([v, l]) => `<button class="${rg === v ? "on" : ""}" data-action="prev-rg" data-val="${v}">${l}</button>`).join("")}
             </div>
@@ -5056,7 +5485,7 @@
             <div class="flow-head">
               <div>
                 <b style="text-transform:capitalize">${esc(mname(prevMonth))}</b>
-                <div class="mut">Arraste ⋮⋮ (inclusive estimados) para ajustar a ordem</div>
+                
               </div>
               <div style="text-align:right">
                 <span class="mut">fim do mês</span><br>
@@ -5072,7 +5501,7 @@
             </div>
           </div>
           <div class="card">
-            <b>Contas e entradas fixas (estimativas)</b>
+            <b>Fixas do mês</b>
             ${[["Entradas", rec.filter(r => r.v > 0)], ["Saídas", rec.filter(r => r.v < 0)]].map(([title, list]) => {
               const totRec = round2(list.filter(r => !r.nc && !NEUT.includes(r.c)).reduce((s, r) => s + recEffectiveVal(r), 0));
               const rows = list.slice().sort((a, b) => a.day - b.day).map(r => {
@@ -5163,7 +5592,7 @@
           <div class="card hero h2">
             <div class="mut">Total investido</div>
             <div class="big">${esc(R(tot))}</div>
-            <div class="mut">Separado do dinheiro em conta</div>
+            
           </div>
           <div class="fl">
             ${[[3, "3 meses"], [6, "6 meses"], [99, "Tudo"]].map(([v, l]) => `<button class="${ir === v ? "on" : ""}" data-action="inv-ir" data-val="${v}">${l}</button>`).join("")}
@@ -5369,7 +5798,7 @@
     function renderCatGridHtml(selectedId) {
       return cats.map(x => {
         const on = x.id === selectedId;
-        return `<button type="button" class="cat-ic-btn${on ? " on" : ""}" data-c="${esc(x.id)}" title="${esc(x.n)}" aria-label="${esc(x.n)}" style="${on ? `background:${esc(x.c)};color:#fff` : ""}">${esc(x.e)}</button>`;
+        return `<button type="button" class="cat-ic-btn${on ? " on" : ""}" data-c="${esc(x.id)}" title="${esc(x.n)}" aria-label="${esc(x.n)}" style="--cat-c:${esc(x.c)}">${pictoSvg(pictoKey(x.id))}</button>`;
       }).join("");
     }
 
@@ -5467,7 +5896,7 @@
 
         <div class="cat-head">
           <span class="mut">Categoria</span>
-          <span class="cat-active-pill" id="catPill" style="background:${esc(activeCat.c)}">${esc(activeCat.e)} ${esc(activeCat.n)}</span>
+          <span class="cat-active-pill" id="catPill" style="background:${esc(activeCat.c)}">${icon(activeCat.id)}${esc(activeCat.n)}</span>
         </div>
         <div class="cat-grid" id="ch"></div>
 
@@ -5514,7 +5943,7 @@
         const pill = q("#catPill");
         if (pill) {
           pill.style.background = cObj.c;
-          pill.textContent = `${cObj.e} ${cObj.n}`;
+          pill.innerHTML = `${icon(cObj.id)}${esc(cObj.n)}`;
         }
         const iw = q("#invWrap");
         if (iw) {
@@ -5925,7 +6354,7 @@
                 <div class="cm">
                   <div>${esc(it.t)}</div>
                   <div class="csv-badges">
-                    <span class="badge b-pause">${esc(icon(it.from))} ${esc(cn(it.from))}</span>
+                    <span class="badge b-pause">${icon(it.from)} ${esc(cn(it.from))}</span>
                     <span class="mut" style="font-size:12px">→</span>
                     <select class="rc-cat-sel${it.custom ? " is-custom" : ""}" data-rc-cat="${esc(it.key)}" aria-label="Escolher categoria destino">${catOptsHtml(it.to)}</select>
                   </div>
@@ -6084,25 +6513,70 @@
       const existing = id ? cats.find(x => x.id === id) : null;
       const isEdit = !!existing;
       let color = existing ? existing.c : PALETTE[cats.length % PALETTE.length];
+      let icKey = existing ? pictoKey(existing.id) : "sparkle";
       let delArmed = false;
+      const pictoKeys = Object.keys(PICTO);
       const o = ov(`
         <b>${isEdit ? "Editar categoria" : "Nova categoria"}</b>
+        <div class="cat-ed-prev">
+          <div class="ic" id="cPrevIc" style="--cat-c:${esc(color)}">${pictoSvg(icKey)}</div>
+          <div style="min-width:0">
+            <b id="cPrevName" style="font-size:16px">${esc(existing ? existing.n : "Nova categoria")}</b>
+            <div class="mut">Prévia no app</div>
+          </div>
+        </div>
         <input id="cn" placeholder="Nome da categoria" value="${esc(existing ? existing.n : "")}">
-        <input id="ce" placeholder="Emoji (ex.: 🎬)" value="${esc(existing ? existing.e : "✨")}" maxlength="4">
+        <div class="mut" style="margin-top:6px">Pictograma</div>
+        <div class="picto-grid" id="cpic"></div>
         <div class="mut">Cor</div>
+        <label class="color-wheel-row" for="cPick">
+          <input type="color" id="cPick" value="${esc(color)}">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:14px">Escolher cor livre</div>
+            <div class="mut">Saturação, brilho e conta-gotas</div>
+          </div>
+          <span class="mut" id="cHex" style="font-weight:700">${esc(color.toUpperCase())}</span>
+        </label>
         <div class="chips" id="ccol"></div>
         <button class="sv">Salvar</button>
         ${isEdit && existing.id !== "Outros" ? '<button class="dl">Excluir categoria</button>' : ""}`);
       const q = (s) => o.querySelector(s);
-      const renderCols = () => { q("#ccol").innerHTML = PALETTE.map(c => `<button class="sw2${c === color ? " on" : ""}" data-col="${esc(c)}" style="background:${esc(c)}"></button>`).join(""); };
+      const syncPreview = () => {
+        const pi = q("#cPrevIc");
+        if (pi) { pi.style.setProperty("--cat-c", color); pi.innerHTML = pictoSvg(icKey); }
+        const pn = q("#cPrevName");
+        if (pn) pn.textContent = q("#cn").value.trim() || "Nova categoria";
+        const pk = q("#cPick");
+        if (pk && pk.value.toLowerCase() !== color.toLowerCase()) pk.value = color;
+        const hx = q("#cHex");
+        if (hx) hx.textContent = color.toUpperCase();
+      };
+      const renderPictos = () => {
+        q("#cpic").innerHTML = pictoKeys.map(k =>
+          `<button type="button" class="picto-opt${k === icKey ? " on" : ""}" data-pk="${esc(k)}" style="--cat-c:${esc(color)}" aria-label="${esc(k)}">${pictoSvg(k)}</button>`
+        ).join("");
+      };
+      const renderCols = () => {
+        q("#ccol").innerHTML = PALETTE.map(c =>
+          `<button type="button" class="sw2${c.toLowerCase() === color.toLowerCase() ? " on" : ""}" data-col="${esc(c)}" style="background:${esc(c)}"></button>`
+        ).join("");
+      };
+      renderPictos();
       renderCols();
-      o.onclick = (e) => { if (e.target === o) { o.remove(); return; } const b = e.target.closest("button[data-col]"); if (b) { color = b.dataset.col; renderCols(); } };
+      q("#cn").oninput = syncPreview;
+      q("#cPick").oninput = (e) => { color = e.target.value; syncPreview(); renderPictos(); renderCols(); };
+      o.onclick = (e) => {
+        if (e.target === o) { o.remove(); return; }
+        const pb = e.target.closest("button[data-pk]");
+        if (pb) { icKey = pb.dataset.pk; syncPreview(); renderPictos(); return; }
+        const cb = e.target.closest("button[data-col]");
+        if (cb) { color = cb.dataset.col; syncPreview(); renderPictos(); renderCols(); }
+      };
       q(".sv").onclick = () => {
         const name = q("#cn").value.trim();
         if (!name) { q("#cn").focus(); return; }
-        const emoji = q("#ce").value.trim() || "📦";
-        if (isEdit) { existing.n = name; existing.e = emoji; existing.c = color; }
-        else { const newId = cats.some(x => norm(x.id) === norm(name)) ? `${name}_${Date.now()}` : name; cats.push({ id: newId, n: name, e: emoji, c: color }); }
+        if (isEdit) { existing.n = name; existing.ic = icKey; existing.c = color; }
+        else { const newId = cats.some(x => norm(x.id) === norm(name)) ? `${name}_${Date.now()}` : name; cats.push({ id: newId, n: name, e: "•", ic: icKey, c: color }); }
         save(); o.remove(); draw(); showToast(isEdit ? "Categoria atualizada" : "Categoria criada");
       };
       const dl = q(".dl");
@@ -6227,8 +6701,8 @@
     }
 
     function goalsModal() {
-      const cand = cats.filter(c => !NEUT.includes(c.id) && !["Salário", "Mami", "Cartão"].includes(c.id));
-      const skipSug = new Set(["Moradia", "Contas", "Saúde", "Pets", "Educação", "Juros e multas", "Outros", "Comida"]);
+      const HIDE_GOALS = new Set(["Moradia", "Contas", "Saúde", "Pets", "Educação", "Salário", "Mami", "Cartão", "Investimento", "Saldo inicial", "Juros e multas"]);
+      const cand = cats.filter(c => !NEUT.includes(c.id) && !HIDE_GOALS.has(c.id));
       const cm = T0.slice(0, 7);
       const bds3 = [1, 2, 3].map(i => monthBreakdown(addMonthStr(cm, -i), true));
       const stat3Of = (id) => {
@@ -6240,56 +6714,115 @@
           nActive: nz.length
         };
       };
+
+      const rowsData = cand.map(c => {
+        const st = stat3Of(c.id);
+        const cur = Number((goals.limits || {})[c.id]) || 0;
+        const avgRef = st.nActive > 0 ? st.avgActive : 0;
+        const maxVal = Math.max(800, Math.ceil((Math.max(avgRef, cur) * 2.2) / 50) * 50);
+        const step = maxVal >= 3000 ? 50 : (maxVal >= 1500 ? 20 : 10);
+        return { c, st, cur, avgRef, maxVal, step };
+      });
+      const warnInit = goals.warn || 80;
+      const fmtLim = (v) => v > 0 ? R(v).replace(",00", "") : "sem meta";
+
       const o = ov(`
-        <b>Metas por categoria</b>
-        <div class="mut" style="margin:2px 0 8px">Defina um teto só onde faz sentido controlar (deixe vazio nas fixas, saúde, pets e educação).</div>
-        ${cand.map(c => {
-          const st = stat3Of(c.id);
-          const info = st.nActive === 0
-            ? "sem gastos nos últimos 3 meses"
-            : (st.nActive < 3
-              ? `média quando gasta: ${esc(R(st.avgActive))} (${st.nActive} de 3 meses)`
-              : `média 3 meses: ${esc(R(st.avgAll))}`);
-          return `<div class="row" style="padding:5px 0;border-bottom:1px solid var(--ln)">
-            <div style="min-width:0">
-              <div>${esc(c.e)} ${esc(c.n)}</div>
-              <div class="mut" style="font-size:11.5px">${info}</div>
+        <b>Metas do mês</b>
+        <div class="mut" style="margin:2px 0 8px">Deslize para ajustar o teto (ou toque no valor para digitar).</div>
+        ${rowsData.map(x => {
+          const pct = x.maxVal > 0 ? Math.min(100, (x.cur / x.maxVal) * 100) : 0;
+          const avgPct = (x.avgRef > 0 && x.maxVal > 0) ? Math.min(98, Math.max(2, (x.avgRef / x.maxVal) * 100)) : null;
+          const info = x.st.nActive === 0
+            ? "sem gastos recentes"
+            : `média: ${esc(R(x.avgRef).replace(",00", ""))}`;
+          return `<div class="goal-item" data-g-id="${esc(x.c.id)}">
+            <div class="row">
+              <div style="min-width:0;font-weight:600">${icon(x.c.id)}${esc(x.c.n)}</div>
+              <button type="button" class="goal-val-btn${x.cur > 0 ? "" : " off"}" data-g-edit="${esc(x.c.id)}">${esc(fmtLim(x.cur))}</button>
             </div>
-            <input class="glim" data-c="${esc(c.id)}" inputmode="decimal" placeholder="sem meta" style="max-width:118px;margin:0">
+            <div class="g-slider-wrap">
+              ${avgPct !== null ? `<i class="g-avg-mark" style="left:${avgPct.toFixed(1)}%" title="Média"></i>` : ""}
+              <input type="range" class="g-slider glim" data-c="${esc(x.c.id)}" min="0" max="${x.maxVal}" step="${x.step}" value="${x.cur}" style="--pct:${pct.toFixed(1)}%">
+            </div>
+            <div class="row mut" style="font-size:11.5px"><span>${info}</span><span>máx ${esc(R(x.maxVal).replace(",00", ""))}</span></div>
           </div>`;
         }).join("")}
-        <div class="row" style="margin-top:10px"><span class="mut">Avisar a partir de (%)</span><input id="gWarn" type="number" min="50" max="100" style="max-width:90px;margin:0"></div>
-        <div class="row" style="margin-top:10px">
-          <button class="bsm" data-a="sug" style="flex:1">Sugerir só variáveis</button>
-          <button class="bsm ghost" data-a="clr">Limpar tudo</button>
+        <div class="goal-item" style="border-top:1px solid var(--ln);margin-top:6px">
+          <div class="row">
+            <span class="mut">Avisar a partir de</span>
+            <b id="gWarnLbl">${warnInit}%</b>
+          </div>
+          <div class="g-slider-wrap">
+            <input type="range" class="g-slider" id="gWarn" min="50" max="100" step="5" value="${warnInit}" style="--pct:${((warnInit - 50) / 50 * 100).toFixed(1)}%">
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="bsm" data-a="sug" style="flex:1">Sugerir metas</button>
+          <button type="button" class="bsm ghost" data-a="clr">Zerar tudo</button>
         </div>
         <button class="sv" data-a="ok">Salvar</button>`);
-      o.querySelectorAll(".glim").forEach(el => { const v = (goals.limits || {})[el.dataset.c]; if (v) el.value = String(v).replace(".", ","); });
-      o.querySelector("#gWarn").value = goals.warn || 80;
+
+      const syncSlider = (sl, val) => {
+        const v = Math.max(0, round2(val));
+        if (v > Number(sl.max)) sl.max = Math.ceil((v * 1.4) / 50) * 50;
+        sl.value = v;
+        const pct = Number(sl.max) > 0 ? Math.min(100, (v / Number(sl.max)) * 100) : 0;
+        sl.style.setProperty("--pct", pct.toFixed(1) + "%");
+        const wrap = sl.closest(".goal-item");
+        const btn = wrap && wrap.querySelector(".goal-val-btn");
+        if (btn) {
+          btn.textContent = fmtLim(v);
+          btn.classList.toggle("off", !(v > 0));
+        }
+      };
+
+      o.oninput = (e) => {
+        if (e.target.classList.contains("glim")) {
+          syncSlider(e.target, Number(e.target.value) || 0);
+        } else if (e.target.id === "gWarn") {
+          const w = Number(e.target.value) || 80;
+          e.target.style.setProperty("--pct", ((w - 50) / 50 * 100).toFixed(1) + "%");
+          const lbl = o.querySelector("#gWarnLbl");
+          if (lbl) lbl.textContent = w + "%";
+        }
+      };
+
       o.onclick = (e) => {
         if (e.target === o) { o.remove(); return; }
         const b = e.target.closest("button");
         if (!b) return;
+        if (b.dataset.gEdit) {
+          const sl = o.querySelector(`.glim[data-c="${CSS.escape(b.dataset.gEdit)}"]`);
+          if (!sl) return;
+          const typed = prompt(`Meta para ${cn(b.dataset.gEdit)} (0 para sem meta):`, Number(sl.value) || "");
+          if (typed === null) return;
+          const num = parseMoney(typed);
+          syncSlider(sl, Number.isFinite(num) && num > 0 ? num : 0);
+          return;
+        }
         if (b.dataset.a === "clr") {
-          o.querySelectorAll(".glim").forEach(el => { el.value = ""; });
-          showToast("Campos limpos — toque em Salvar para confirmar");
+          o.querySelectorAll(".glim").forEach(el => syncSlider(el, 0));
+          showToast("Metas zeradas — toque em Salvar para confirmar");
           return;
         }
         if (b.dataset.a === "sug") {
           o.querySelectorAll(".glim").forEach(el => {
-            if (el.value.trim() || skipSug.has(el.dataset.c)) return;
+            if (Number(el.value) > 0 || el.dataset.c === "Outros") return;
             const st = stat3Of(el.dataset.c);
             const base = st.nActive > 0 ? st.avgActive : 0;
-            if (base >= 20) el.value = String(Math.ceil((base * 1.05) / 10) * 10);
+            if (base >= 20) syncSlider(el, Math.ceil((base * 1.05) / 10) * 10);
           });
-          showToast("Sugestões preenchidas só nas variáveis");
+          showToast("Sugestões preenchidas");
           return;
         }
         if (b.dataset.a === "ok") {
           const limits = {};
-          o.querySelectorAll(".glim").forEach(el => { const v = parseMoney(el.value); if (Number.isFinite(v) && v > 0) limits[el.dataset.c] = round2(v); });
+          o.querySelectorAll(".glim").forEach(el => {
+            const v = round2(Number(el.value) || 0);
+            if (v > 0) limits[el.dataset.c] = v;
+          });
           goals = { limits, warn: Math.min(100, Math.max(50, Math.round(Number(o.querySelector("#gWarn").value) || 80))) };
-          save(); o.remove(); draw(); showToast("Metas salvas");
+          save(); o.remove(); draw(); showToast("Metas salvas ✓");
         }
       };
     }
@@ -6398,11 +6931,11 @@
         if (e.target === o) { o.remove(); return; }
         const b = e.target.closest("button");
         if (!b) return;
-        if (b.dataset.a === "clear") { delete invc.realVal; delete invc.realAt; save(); o.remove(); draw(); showToast("Valor real removido"); return; }
+        if (b.dataset.a === "clear") { delete invc.realVal; delete invc.realAt; delete invc.realTs; save(); o.remove(); draw(); showToast("Valor real removido"); return; }
         if (b.dataset.a === "ok") {
           const v = parseMoney(inp.value);
           if (!Number.isFinite(v) || v < 0) { showToast("Informe o valor"); inp.focus(); return; }
-          invc.realVal = round2(v); invc.realAt = T0;
+          invc.realVal = round2(v); invc.realAt = T0; invc.realTs = Date.now();
           save(); o.remove(); draw(); showToast("Valor real atualizado");
         }
       };
@@ -6441,7 +6974,7 @@
 
         <div class="cat-head">
           <span class="mut">Categoria</span>
-          <span class="cat-active-pill" id="catPill" style="background:${esc(activeCat.c)}">${esc(activeCat.e)} ${esc(activeCat.n)}</span>
+          <span class="cat-active-pill" id="catPill" style="background:${esc(activeCat.c)}">${icon(activeCat.id)}${esc(activeCat.n)}</span>
         </div>
         <div class="cat-grid" id="ch"></div>
 
@@ -6494,7 +7027,7 @@
         q("#ch").innerHTML = renderCatGridHtml(cat);
         const cObj = ct(cat);
         const pill = q("#catPill");
-        if (pill) { pill.style.background = cObj.c; pill.textContent = `${cObj.e} ${cObj.n}`; }
+        if (pill) { pill.style.background = cObj.c; pill.innerHTML = `${icon(cObj.id)}${esc(cObj.n)}`; }
       };
       const paintCards = () => { q("#pk").innerHTML = ["Santander", "Itaú", "Nubank"].map(c => bankBtn(c, c === card, `data-k="${esc(c)}"`)).join(""); };
       const preview = () => {
@@ -6570,7 +7103,15 @@
             };
             if (sidFinal) item.sid = sidFinal;
             if (f.expr) item.expr = f.expr;
+            const prevSumDirect = (invObj.open && Number.isFinite(invObj.realVal))
+              ? round2(sum(cartoes.items.filter(x => x.inv === invObj.id), x => x.v))
+              : null;
             cartoes.items.push(item);
+            if (prevSumDirect !== null && prevSumDirect >= invObj.realVal - 0.01) {
+              invObj.realVal = round2(prevSumDirect + item.v);
+              invObj.realAt = T0;
+              invObj.realTs = Date.now();
+            }
             recalcClosedInvoiceTotals(new Set([invObj.id]));
           } else {
             const res = addCardPurchase({ card, d: f.d, t: f.t || ct(cat).n, total: round2(f.total), n: f.n, cat, expr: f.expr });
@@ -6637,7 +7178,7 @@
 
         <div class="cat-head">
           <span class="mut">Categoria</span>
-          <span class="cat-active-pill" id="catPill" style="background:${esc(activeCat.c)}">${esc(activeCat.e)} ${esc(activeCat.n)}</span>
+          <span class="cat-active-pill" id="catPill" style="background:${esc(activeCat.c)}">${icon(activeCat.id)}${esc(activeCat.n)}</span>
         </div>
         <div class="cat-grid" id="ch"></div>
 
@@ -6704,7 +7245,7 @@
         q("#ch").innerHTML = renderCatGridHtml(cat);
         const cObj = ct(cat);
         const pill = q("#catPill");
-        if (pill) { pill.style.background = cObj.c; pill.textContent = `${cObj.e} ${cObj.n}`; }
+        if (pill) { pill.style.background = cObj.c; pill.innerHTML = `${icon(cObj.id)}${esc(cObj.n)}`; }
       };
       const paintSubLink = () => {
         const slot = q("#cSubSlot");
@@ -8259,7 +8800,7 @@
                     <label class="csv-row${!r.checked ? " is-dim" : ""}">
                       <input type="checkbox" data-b="${bIdx}" data-r="${rIdx}"${r.checked ? " checked" : ""}>
                       <div class="cm">
-                        <div>${esc(icon(r.c))} ${esc(r.t)}</div>
+                        <div>${icon(r.c)} ${esc(r.t)}</div>
                         ${badges.length ? `<div class="csv-badges">${badges.join("")}</div>` : ""}
                         <div class="mut">${esc(dmy(r.d))}/${esc(r.d.slice(2, 4))} · ${esc(cn(r.c))}</div>
                       </div>
@@ -9174,14 +9715,15 @@
                   const cm = checkItemCycleMismatch(x, invc);
                   return `<div class="aud-row">
                     <div class="am" data-inv-edit-item="${esc(x.id)}" style="cursor:pointer">
-                      <div>${esc(icon(x.c))} ${esc(x.t)}</div>
+                      <div>${icon(x.c)} ${esc(x.t)}</div>
                       <div class="mut">${esc(dmy(x.d))}/${esc(x.d.slice(2, 4))}${cm ? ` · pela data é ${esc(closeToDisplayMonth(x.card, cm.targetClose, true))}` : ""} · <b>${esc(R(x.v))}</b></div>
                     </div>
                   </div>`;
                 }).join("")}
                 <div class="inv-diff-acts">
-                  ${allOutOfCycle ? `<button type="button" class="bsm primary" data-inv-move-ids="${esc(idsCsv)}">Mover ${best.length === 1 ? "para o mês certo" : "todos para o mês certo"}</button>` : ""}
-                  <button type="button" class="bsm ${allOutOfCycle ? "" : "primary"}" style="${allOutOfCycle ? "color:var(--neg)" : ""}" data-inv-del-ids="${esc(idsCsv)}">Remover ${best.length === 1 ? "desta fatura" : `estes ${best.length}`}</button>
+                  ${D.kind === "real" ? `<button type="button" class="bsm primary" data-inv-sync-real="1">✓ São compras novas — atualizar fatura (${esc(R(D.itemsSum))})</button>` : ""}
+                  ${allOutOfCycle ? `<button type="button" class="bsm ${D.kind === "real" ? "" : "primary"}" data-inv-move-ids="${esc(idsCsv)}">Mover ${best.length === 1 ? "para o mês certo" : "todos para o mês certo"}</button>` : ""}
+                  <button type="button" class="bsm ${allOutOfCycle || D.kind === "real" ? "" : "primary"}" style="${allOutOfCycle || D.kind === "real" ? "color:var(--neg)" : ""}" data-inv-del-ids="${esc(idsCsv)}">Remover ${best.length === 1 ? "desta fatura" : `estes ${best.length}`}</button>
                 </div>
               </div>`;
           }
@@ -9216,7 +9758,7 @@
                   const parTag = x.par ? ` <span class="badge b-par">${esc(x.par)}</span>` : "";
                   return `<div class="aud-row">
                     <div class="am">
-                      <div>${esc(icon(x.c))} ${esc(x.t)}${parTag}</div>
+                      <div>${icon(x.c)} ${esc(x.t)}${parTag}</div>
                       <div class="mut">${esc(dmy(x.d))}/${esc(x.d.slice(2, 4))}${fi ? ` · está em <b>${esc(invDisplayMonth(fi, true))}</b>` : ""} · <b>${esc(R(x.v))}</b></div>
                     </div>
                   </div>`;
@@ -9364,7 +9906,7 @@
                ${feeItems.map(x => `
                  <div class="aud-row">
                    <div class="am" data-inv-edit-item="${esc(x.id)}" style="cursor:pointer">
-                     <div>${esc(icon(x.c))} ${esc(x.t)}</div>
+                     <div>${icon(x.c)} ${esc(x.t)}</div>
                      <div class="mut">${esc(dmy(x.d))}/${esc(x.d.slice(2, 4))} · ${esc(cn(x.c))} · <b>${esc(R(x.v))}</b></div>
                    </div>
                  </div>`).join("")}
@@ -9392,9 +9934,10 @@
           ${feesHtml}
           ${nothingFoundHtml}
           <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+            ${D.hasDiff && D.diff > 0 && D.kind === "real" ? `<button type="button" class="sv" style="margin-top:0" data-inv-sync-real="1">✓ Atualizar valor da fatura para ${esc(R(D.itemsSum))}</button>` : ""}
             ${D.hasDiff && D.diff < 0 ? `<button type="button" class="sv" style="margin-top:0" data-inv-add-diff="${esc(absDiff)}">+ Lançar diferença de ${esc(R(absDiff))} nesta fatura</button>` : ""}
             <button type="button" class="bp sec" style="margin:0" data-inv-reimport="1">📄 Reimportar e substituir esta fatura</button>
-            <button type="button" class="bp sec" style="margin:0" data-inv-relink="1">🔗 Conferir / trocar pagamento no extrato</button>
+            ${!(invc.open && D.kind === "real") ? `<button type="button" class="bp sec" style="margin:0" data-inv-relink="1">🔗 Conferir / trocar pagamento no extrato</button>` : ""}
           </div>
         `;
       };
@@ -9409,6 +9952,18 @@
 
       o.onclick = (e) => {
         if (e.target === o) { o.remove(); return; }
+
+        const syncRealEl = e.target.closest("[data-inv-sync-real]");
+        if (syncRealEl) {
+          const sumNow = round2(sum(cartoes.items.filter(x => x.inv === invc.id), x => x.v));
+          invc.realVal = sumNow;
+          invc.realAt = T0;
+          invc.realTs = Date.now();
+          save(true, `Atualizou valor real de ${invc.card} para ${R(sumNow)}`);
+          draw(); refresh();
+          showToast(`Fatura atualizada para ${R(sumNow)} ✓`);
+          return;
+        }
 
         const delEl = e.target.closest("[data-inv-del-ids]");
         if (delEl) {
@@ -9654,7 +10209,7 @@
                  return `<div class="aud-row">
                    <div class="am" data-aud-edit="${esc(x.id)}" style="cursor:pointer">
                      <div>${cardDot(x.card)}${esc(x.t)}</div>
-                     <div class="mut">${esc(dmy(x.d))}/${esc(x.d.slice(2, 4))}${fi ? ` · ${esc(invDisplayMonth(fi, true))}` : ""} · ${esc(icon(x.c))} ${esc(cn(x.c))} · <b>${esc(R(x.v))}</b></div>
+                     <div class="mut">${esc(dmy(x.d))}/${esc(x.d.slice(2, 4))}${fi ? ` · ${esc(invDisplayMonth(fi, true))}` : ""} · ${icon(x.c)} ${esc(cn(x.c))} · <b>${esc(R(x.v))}</b></div>
                    </div>
                  </div>`;
                }).join("")}
@@ -10106,7 +10661,7 @@
         <div class="mut">Tipo</div><div class="chips" id="pg"></div>
         <div class="cat-head">
           <span class="mut">Categoria</span>
-          <span class="cat-active-pill" id="sCatPill" style="background:${esc(activeCat.c)}">${esc(activeCat.e)} ${esc(activeCat.n)}</span>
+          <span class="cat-active-pill" id="sCatPill" style="background:${esc(activeCat.c)}">${icon(activeCat.id)}${esc(activeCat.n)}</span>
         </div>
         <div class="cat-grid" id="pc"></div>
         <div class="mut">Próxima cobrança (opcional, p/ lembrete ou anual)</div>
@@ -10138,7 +10693,7 @@
         q("#pc").innerHTML = renderCatGridHtml(s.c);
         const cObj = ct(s.c);
         const pill = q("#sCatPill");
-        if (pill) { pill.style.background = cObj.c; pill.textContent = `${cObj.e} ${cObj.n}`; }
+        if (pill) { pill.style.background = cObj.c; pill.innerHTML = `${icon(cObj.id)}${esc(cObj.n)}`; }
       };
       paint();
       let armed = false;
@@ -10708,31 +11263,38 @@
 
     const closeNav = () => document.body.classList.remove("nav-open");
 
+    const switchTab = (nextTab) => {
+      tab = nextTab;
+      cd = null; cardCat = null; prevInit = false;
+      closeNav();
+      window.scrollTo(0, 0);
+      draw();
+    };
+
     document.querySelector(".tabs").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-t]");
-      if (b) {
-        tab = b.dataset.t;
-        cd = null; cardCat = null; prevInit = false;
-        closeNav();
-        window.scrollTo(0, 0);
-        draw();
-        return;
-      }
+      if (b) { switchTab(b.dataset.t); return; }
       const act = e.target.closest("button[data-nav-act]");
       if (act) {
         const k = act.dataset.navAct;
         if (k === "theme") { toggleTheme(); return; }
+        if (k === "priv") { togglePriv(); return; }
         closeNav();
         if (k === "settings") { settingsModal(); return; }
         if (k === "undo") { undoModal(); return; }
       }
     });
 
+    const bnavEl = document.querySelector(".bnav");
+    if (bnavEl) {
+      bnavEl.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-t]");
+        if (b) switchTab(b.dataset.t);
+      });
+    }
+
     const navBg = document.getElementById("navBackdrop");
     if (navBg) navBg.addEventListener("click", closeNav);
-
-    const navAdd = document.getElementById("navAdd");
-    if (navAdd) navAdd.addEventListener("click", () => { closeNav(); newEntryModal(); });
 
     const navSyncBtn = document.getElementById("navSyncBtn");
     if (navSyncBtn) navSyncBtn.addEventListener("click", () => {
