@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-title" content="Financeiro">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0b9aa0" id="metaTheme">
+  <meta name="theme-color" content="#15803d" id="metaTheme">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
   <link rel="icon" type="image/png" href="./favicon.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=2">
@@ -16,78 +16,78 @@
        1. DESIGN TOKENS (LIGHT / DARK)
        ========================================================================= */
     :root {
-      --bg: #e6f6fa;
-      --bg2: #f4fbfe;
+      --bg: #eaf7f1;
+      --bg2: #f4fcf8;
       --card: #ffffff;
-      --tx: #112b3a;
-      --mut: #4d6e80;
-      --ln: #cde6ef;
-      --ac: #0c9aa3;
-      --acd: #087a86;
-      --ac2: #d8f4f7;
-      --lilac: #8b74e8;
-      --pink: #e55992;
-      --neg: #cc3b78;
-      --pos: #0b8c6e;
-      --warn: #cc3b78;
-      --warn-bg: rgba(255, 224, 238, .82);
-      --shd: 0 4px 16px rgba(12, 110, 138, .10);
-      --hb: linear-gradient(135deg, rgba(190, 241, 245, .84), rgba(226, 222, 255, .82) 60%, rgba(255, 224, 239, .80));
-      --hb2: linear-gradient(135deg, rgba(224, 214, 255, .84), rgba(196, 242, 244, .82));
-      --ht: #0f3042;
-      --hm: #2f5568;
+      --tx: #0f2922;
+      --mut: #426158;
+      --ln: #c4e5d6;
+      --ac: #15803d;
+      --acd: #116230;
+      --ac2: #daf7e4;
+      --blue: #1565d8;
+      --pink: #d63a72;
+      --neg: #c8285b;
+      --pos: #15803d;
+      --warn: #c8285b;
+      --warn-bg: rgba(255, 228, 238, .86);
+      --shd: 0 4px 16px rgba(14, 96, 62, .10);
+      --hb: linear-gradient(135deg, rgba(196, 244, 214, .88), rgba(196, 232, 255, .86) 65%, rgba(215, 248, 235, .86));
+      --hb2: linear-gradient(135deg, rgba(196, 228, 255, .88), rgba(198, 245, 218, .86));
+      --ht: #0c2c22;
+      --hm: #245042;
       --on-ac: #ffffff;
       box-sizing: border-box;
     }
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #0a1526;
-        --bg2: #0f1f36;
-        --card: #12243d;
-        --tx: #ecf7fb;
-        --mut: #9db8cc;
-        --ln: rgba(112, 220, 224, .20);
-        --ac: #5be3dc;
-        --acd: #8cf2ec;
-        --ac2: rgba(58, 175, 185, .22);
-        --lilac: #cbb8ff;
-        --pink: #ffa3ca;
-        --neg: #ff99c2;
-        --pos: #68eab8;
-        --warn: #ff99c2;
-        --warn-bg: rgba(88, 28, 60, .62);
-        --shd: 0 6px 20px rgba(3, 10, 24, .36);
-        --hb: linear-gradient(135deg, rgba(16, 48, 76, .80), rgba(44, 34, 84, .78) 62%, rgba(74, 30, 64, .74));
-        --hb2: linear-gradient(135deg, rgba(46, 36, 92, .80), rgba(16, 54, 78, .78));
-        --ht: #f0fcff;
-        --hm: #b5d5e6;
-        --on-ac: #071b24;
+        --bg: #08181c;
+        --bg2: #0d2229;
+        --card: #102833;
+        --tx: #edf9f4;
+        --mut: #9bc0b8;
+        --ln: rgba(74, 222, 128, .20);
+        --ac: #4ade80;
+        --acd: #86efac;
+        --ac2: rgba(34, 197, 94, .20);
+        --blue: #38bdf8;
+        --pink: #ff8fb8;
+        --neg: #ff8fb8;
+        --pos: #4ade80;
+        --warn: #ff8fb8;
+        --warn-bg: rgba(94, 28, 56, .64);
+        --shd: 0 6px 20px rgba(3, 12, 18, .40);
+        --hb: linear-gradient(135deg, rgba(12, 60, 42, .84), rgba(14, 52, 92, .82) 65%, rgba(14, 66, 60, .82));
+        --hb2: linear-gradient(135deg, rgba(14, 50, 92, .84), rgba(12, 60, 42, .82));
+        --ht: #f0fdf7;
+        --hm: #b4dcd0;
+        --on-ac: #052012;
       }
     }
 
     :root[data-theme="dark"] {
-      --bg: #0a1526;
-      --bg2: #0f1f36;
-      --card: #12243d;
-      --tx: #ecf7fb;
-      --mut: #9db8cc;
-      --ln: rgba(112, 220, 224, .20);
-      --ac: #5be3dc;
-      --acd: #8cf2ec;
-      --ac2: rgba(58, 175, 185, .22);
-      --lilac: #cbb8ff;
-      --pink: #ffa3ca;
-      --neg: #ff99c2;
-      --pos: #68eab8;
-      --warn: #ff99c2;
-      --warn-bg: rgba(88, 28, 60, .62);
-      --shd: 0 6px 20px rgba(3, 10, 24, .36);
-      --hb: linear-gradient(135deg, rgba(16, 48, 76, .80), rgba(44, 34, 84, .78) 62%, rgba(74, 30, 64, .74));
-      --hb2: linear-gradient(135deg, rgba(46, 36, 92, .80), rgba(16, 54, 78, .78));
-      --ht: #f0fcff;
-      --hm: #b5d5e6;
-      --on-ac: #071b24;
+      --bg: #08181c;
+      --bg2: #0d2229;
+      --card: #102833;
+      --tx: #edf9f4;
+      --mut: #9bc0b8;
+      --ln: rgba(74, 222, 128, .20);
+      --ac: #4ade80;
+      --acd: #86efac;
+      --ac2: rgba(34, 197, 94, .20);
+      --blue: #38bdf8;
+      --pink: #ff8fb8;
+      --neg: #ff8fb8;
+      --pos: #4ade80;
+      --warn: #ff8fb8;
+      --warn-bg: rgba(94, 28, 56, .64);
+      --shd: 0 6px 20px rgba(3, 12, 18, .40);
+      --hb: linear-gradient(135deg, rgba(12, 60, 42, .84), rgba(14, 52, 92, .82) 65%, rgba(14, 66, 60, .82));
+      --hb2: linear-gradient(135deg, rgba(14, 50, 92, .84), rgba(12, 60, 42, .82));
+      --ht: #f0fdf7;
+      --hm: #b4dcd0;
+      --on-ac: #052012;
     }
 
     /* =========================================================================
@@ -168,7 +168,7 @@
     }
     .bp {
       display: block;
-      background: #6a5ad0;
+      background: #1565d8;
       padding: 11px 14px;
       border: 0;
       border-radius: 12px;
@@ -203,7 +203,7 @@
       height: 52px;
       border-radius: 50%;
       border: 0;
-      background: linear-gradient(135deg, var(--ac), var(--lilac));
+      background: linear-gradient(135deg, var(--ac), var(--blue));
       color: var(--on-ac);
       font-size: 28px;
       line-height: 1;
@@ -284,8 +284,9 @@
 
     /* Barras e categorias */
     .pace { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ln); }
-    .bar { height: 8px; background: var(--ac2); border-radius: 6px; overflow: hidden; margin-top: 5px; }
+    .bar { position: relative; height: 9px; background: var(--ac2); border-radius: 6px; overflow: hidden; margin-top: 5px; }
     .bar i { display: block; height: 100%; border-radius: 6px; transition: width 260ms ease; }
+    .bar-day { position: absolute; top: 0; bottom: 0; width: 2.5px; background: var(--tx); opacity: .78; border-radius: 2px; transform: translateX(-50%); pointer-events: none; z-index: 2; }
     .stk { display: flex; height: 14px; border-radius: 8px; overflow: hidden; margin: 10px 0; }
     .cat { padding: 9px 0; cursor: pointer; }
 
@@ -736,29 +737,31 @@
 
     .nav-sync {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 3px;
       width: 100%;
-      padding: 9px 11px;
+      padding: 9px 10px;
       border-radius: 12px;
       border: 1px solid var(--ln);
       background: var(--bg2);
       color: var(--mut);
-      font-size: 12.5px;
-      text-align: left;
+      font-size: 12px;
+      text-align: center;
     }
-    .nav-sync.ok { color: var(--pos); border-color: transparent; background: var(--ac2); }
+    .nav-sync.ok { color: var(--acd); border-color: transparent; background: var(--ac2); }
     .nav-sync.busy { color: #b45309; border-color: #f59e0b; background: rgba(245, 158, 11, .12); }
     .nav-sync.err { color: var(--neg); border-color: var(--neg); background: var(--warn-bg); }
-    .nav-sync .ns-ic { font-size: 15px; flex: none; line-height: 1; }
-    .nav-sync .ns-tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .nav-sync .ns-ic { font-size: 18px; flex: none; line-height: 1; }
+    .nav-sync .ns-tx { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 
     .nav-add {
       width: 100%;
       padding: 12px;
       border: 0;
       border-radius: 14px;
-      background: linear-gradient(135deg, var(--ac), var(--lilac));
+      background: linear-gradient(135deg, var(--ac), var(--blue));
       color: var(--on-ac);
       font-weight: 700;
       font-size: 14.5px;
@@ -963,6 +966,7 @@
       font-size: 13px;
       font-weight: 700;
       color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
     }
     .cat-grid {
       display: grid;
@@ -1439,6 +1443,64 @@
       border: 1px solid var(--ln);
       font-size: 13px;
     }
+
+    /* Folga semanal integrada no rodapé do card principal de Saldo */
+    .hero-safe {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(15, 45, 36, .14);
+    }
+    :root[data-theme="dark"] .hero-safe { border-top-color: rgba(255, 255, 255, .14); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .hero-safe { border-top-color: rgba(255, 255, 255, .14); }
+    }
+    .bal-tap {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .bal-tap:hover .big { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+    /* Escadinha visual de 6 meses na aba Cartões -> Parcelas */
+    .par-ladder {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+      height: 86px;
+      margin-top: 12px;
+      padding-top: 8px;
+    }
+    .par-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 4px;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+    .par-col-val { font-size: 10px; font-weight: 700; color: var(--hm); white-space: nowrap; }
+    .par-col-bar {
+      width: 100%;
+      max-width: 34px;
+      min-height: 5px;
+      border-radius: 7px 7px 3px 3px;
+      background: var(--ac);
+      opacity: .72;
+      transition: height 220ms ease, opacity 150ms ease;
+    }
+    .par-col.on .par-col-bar { opacity: 1; background: var(--blue); }
+    .par-col-lbl { font-size: 11px; font-weight: 700; text-transform: capitalize; color: var(--hm); }
+    .badge.b-last { background: var(--ac); color: var(--on-ac); }
   </style>
 </head>
 <body>
@@ -1786,7 +1848,10 @@
     let ORD = [];
     let prevInit = false;
     let privOn = false;
-    let catMode = "det";
+    let catPeriod = "month"; // "month" | "year"
+    let catYear = Number(T0.slice(0, 4));
+    let openParMonth = null;
+    let showParPreds = false;
     const CHS = {};
 
     // Estado da sincronização Google Sheets
@@ -2145,7 +2210,7 @@
         lsDel(THEME_KEY);
       }
       const meta = document.getElementById("metaTheme");
-      if (meta) meta.setAttribute("content", isDarkActive() ? "#0a1526" : "#0c9aa3");
+      if (meta) meta.setAttribute("content", isDarkActive() ? "#08181c" : "#15803d");
       updateNavThemeLabel();
     }
 
@@ -2166,7 +2231,7 @@
     function initManifest() {
       try {
         const iconSvg = "data:image/svg+xml," + encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b8f8a"/><stop offset="100%" stop-color="#6a5ad0"/></linearGradient></defs><rect width="128" height="128" rx="30" fill="url(#g)"/><path d="M32 82l20-20 14 14 30-30" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 46h18v18" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15803d"/><stop offset="100%" stop-color="#1565d8"/></linearGradient></defs><rect width="128" height="128" rx="30" fill="url(#g)"/><path d="M32 82l20-20 14 14 30-30" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 46h18v18" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`
         );
         const manifest = {
           name: "Meu Financeiro",
@@ -2174,7 +2239,7 @@
           start_url: "./",
           display: "standalone",
           background_color: "#e8f8f7",
-          theme_color: "#0b8f8a",
+          theme_color: "#15803d",
           icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml" }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
@@ -2454,7 +2519,7 @@
           if (monthTx.some(t => norm(t.t).includes(key))) return;
           const info = businessDueInfo(dueDate);
           if (info.level !== "ok") {
-            out.push({ ...r, month: mon, dueDate, dueInfo: info });
+            out.push({ ...r, v: recEffectiveVal(r), month: mon, dueDate, dueInfo: info });
           }
         });
       });
@@ -2480,8 +2545,8 @@
       return out.sort((a, b) => a.dueInfo.effectiveDue.localeCompare(b.dueInfo.effectiveDue));
     }
 
-    /** Card "Folga até o próximo salário" no Início (Safe-to-Spend until payday) */
-    function safeToSpendCardHtml(P, todayBal) {
+    /** Faixa integrada de "Folga por semana até o próximo salário" no rodapé do card principal de Saldo */
+    function safeToSpendInlineHtml(P, todayBal) {
       if (mo !== T0.slice(0, 7)) return "";
       let payIdx = P.ev.findIndex(e => e.d > T0 && e.v > 0 && !e.past && !e.nc && (e.c === "Salário" || e.v >= 500));
       if (payIdx < 0) payIdx = P.ev.findIndex(e => e.d > T0 && e.v > 0 && !e.past && !e.nc);
@@ -2507,25 +2572,23 @@
       const weeksLeft = Math.max(1, daysLeft / 7);
       const perWeek = round2(safeTotal / weeksLeft);
       const wkTxt = daysLeft < 7
-        ? `${daysLeft} dia${daysLeft === 1 ? "" : "s"}`
+        ? `${daysLeft}d`
         : `${weeksLeft.toFixed(1).replace(".0", "").replace(".", ",")} sem.`;
 
-      const parts = [`Saldo hoje ${R(todayBal)}`];
-      if (outBefore > 0) parts.push(`− ${R(outBefore)} em contas/faturas até lá`);
-      else parts.push("sem contas pendentes até lá");
-      if (inBefore > 0) parts.push(`+ ${R(inBefore)} previstos`);
+      const detail = outBefore > 0
+        ? `já descontando ${R(outBefore)} até ${dmy(nextDate)}`
+        : `sem contas pendentes até ${dmy(nextDate)}`;
 
       return `
-        <div class="card" style="padding:13px 16px;border-left:4px solid ${safeTotal < 0 ? "var(--neg)" : "var(--pos)"}">
+        <div class="hero-safe">
           <div class="row">
-            <b>Folga até ${esc(nextLabel)}</b>
-            <span class="mut">${esc(wkTxt)} (${esc(dmy(nextDate))})</span>
+            <span class="mut">Folga até ${esc(nextLabel)} (${esc(wkTxt)})</span>
+            <b class="${safeTotal < 0 ? "neg" : "pos"}" style="font-size:17px">${safeTotal >= 0 ? `${esc(R(perWeek))}<span style="font-size:12.5px">/sem</span>` : esc(R(safeTotal))}</b>
           </div>
-          <div class="row" style="margin-top:4px">
-            <b class="${safeTotal < 0 ? "neg" : "pos"}" style="font-size:23px;letter-spacing:-.4px">${safeTotal >= 0 ? `${esc(R(perWeek))}<span style="font-size:14px;font-weight:600"> /sem</span>` : esc(R(safeTotal))}</b>
-            <span class="badge ${safeTotal < 0 ? "b-fora" : "b-real"}">${safeTotal >= 0 ? `total ${esc(R(safeTotal))}` : "saldo apertado"}</span>
+          <div class="row" style="margin-top:2px">
+            <span class="mut" style="font-size:12px">${esc(detail)}</span>
+            ${safeTotal >= 0 ? `<span class="mut" style="font-size:12px">total <b>${esc(R(safeTotal))}</b></span>` : '<span class="badge b-fora">saldo apertado</span>'}
           </div>
-          <div class="mut" style="margin-top:4px">${esc(parts.join(" "))}</div>
         </div>`;
     }
 
@@ -2599,6 +2662,39 @@
         </div>`;
     }
 
+    /** Calcula a mediana dos últimos 5 meses realizados para uma conta/entrada fixa (descarta meses atípicos como férias/13º) */
+    function recMedianInfo(r) {
+      if (!r) return null;
+      const key = norm(r.k || r.t);
+      if (!key || key.length < 2) return null;
+      const wantSign = r.v >= 0 ? 1 : -1;
+      const byMonth = {};
+      tx.forEach(t => {
+        if (!isRealized(t)) return;
+        if ((t.v >= 0 ? 1 : -1) !== wantSign) return;
+        const matched = (t.fromRec && t.fromRec === r.id) || norm(t.t).includes(key);
+        if (!matched) return;
+        const ym = t.d.slice(0, 7);
+        if (!byMonth[ym] || Math.abs(t.v) > Math.abs(byMonth[ym])) byMonth[ym] = t.v;
+      });
+      const recent = Object.keys(byMonth).sort().slice(-5).map(m => byMonth[m]);
+      if (recent.length < 2) return null;
+      const sorted = recent.slice().sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const med = sorted.length % 2 ? sorted[mid] : round2((sorted[mid - 1] + sorted[mid]) / 2);
+      return { val: round2(med), n: recent.length };
+    }
+
+    /** Valor efetivo usado na Previsão e Pendências (usa mediana automática quando r.auto está ativo) */
+    function recEffectiveVal(r) {
+      if (!r) return 0;
+      if (r.auto) {
+        const info = recMedianInfo(r);
+        if (info && Number.isFinite(info.val) && Math.abs(info.val) > 0) return info.val;
+      }
+      return round2(r.v);
+    }
+
     function getPendingBills() {
       const cm = T0.slice(0, 7);
       const todayDay = Number(T0.slice(8, 10));
@@ -2614,7 +2710,7 @@
           if (mon === cm && dueDay > todayDay) return;
           const key = norm(r.k || r.t);
           if (monthTx.some(t => norm(t.t).includes(key))) return;
-          out.push({ ...r, month: mon, dueDate: `${mon}-${String(dueDay).padStart(2, "0")}` });
+          out.push({ ...r, v: recEffectiveVal(r), month: mon, dueDate: `${mon}-${String(dueDay).padStart(2, "0")}` });
         });
       });
       return out.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
@@ -2652,7 +2748,7 @@
           .forEach(r => {
             let d = `${m}-${String(Math.min(r.day, lastDay)).padStart(2, "0")}`;
             if (d < T0) d = T0;
-            ev.push({ d, t: r.t, v: r.v, c: r.c, rid: r.id, est: 1, nc: r.nc ? 1 : 0, ord: 99999 });
+            ev.push({ d, t: r.t, v: recEffectiveVal(r), c: r.c, rid: r.id, est: 1, nc: r.nc ? 1 : 0, ord: 99999 });
           });
       });
 
@@ -3424,7 +3520,12 @@
       const out = {};
       const add = (mon, card, it, par, isSub) => {
         out[mon] = out[mon] || { total: 0, rows: [] };
-        out[mon].rows.push({ card, t: it.t, v: it.v, par, isSub: !!isSub });
+        let isLast = false;
+        if (!isSub && /^\d+\/\d+$/.test(String(par || ""))) {
+          const [pn, pm] = String(par).split("/").map(Number);
+          if (pn === pm) isLast = true;
+        }
+        out[mon].rows.push({ card, t: it.t, v: it.v, par, isSub: !!isSub, isLast });
         out[mon].total = round2(out[mon].total + it.v);
       };
       const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
@@ -3853,52 +3954,33 @@
         <div class="card">${body || '<div class="mut">Sem lançamentos realizados por aqui.</div>'}</div>`;
     }
 
-    function faturasPagarHtml(P) {
-      const nextPerCard = {};
-      cardInvoiceSchedule().filter(s => !s.paid && s.pred.value > 0).forEach(s => { if (!nextPerCard[s.card]) nextPerCard[s.card] = s; });
-      const list = Object.values(nextPerCard).sort((a, b) => a.d.localeCompare(b.d));
-      if (!list.length) return "";
-      const rows = list.map(s => { const evn = P.ev.find(e => e.inv === `${s.card}|${s.M}`); return { s, after: evn ? evn.bal : null }; });
-      const total = round2(sum(list, s => s.pred.value));
-      const worst = Math.min(...rows.map(r => (r.after === null ? Infinity : r.after)));
-      const falta = worst < 0 ? round2(-worst) : 0;
-      const today = round2(sum(tx.filter(isRealized), x => x.v));
-      return `<div class="card">
-        <div class="row"><b>Faturas a pagar</b><span class="mut">${esc(R(total))} no total</span></div>
-        ${rows.map(({ s, after }) => `
-          <div class="li" data-pred-inv="${esc(s.card + "|" + s.M)}">
-            <div class="m">
-              <div>${cardDot(s.card)}${esc(s.card)} <span class="mut">pagar até ${esc(dmy(s.d))}</span></div>
-              <div class="mut">${after !== null ? `saldo previsto depois: <span class="${after < 0 ? "neg" : ""}">${esc(R(after))}</span>` : ""}</div>
-            </div>
-            <b>${esc(R(s.pred.value))}</b>
-          </div>`).join("")}
-        <div class="row" style="border-top:1px dashed var(--ln);margin-top:6px;padding-top:8px">
-          <span>${falta ? "Falta para pagar tudo" : "O saldo previsto cobre todas as faturas"}</span>
-          <b class="${falta ? "neg" : "pos"}">${falta ? esc(R(falta)) : "OK ✓"}</b>
-        </div>
-        <div class="mut" style="margin-top:4px">Saldo hoje: ${esc(R(today))}. Toque numa fatura para ajustar a estimativa.</div>
-      </div>`;
-    }
-
     function goalsCardHtml(bd) {
       const lim = goals.limits || {};
       const keys = Object.keys(lim).filter(k => lim[k] > 0 && cats.some(c => c.id === k));
       if (!keys.length) {
         return `<div class="card"><b>Metas do mês</b>
-          <div class="mut" style="margin:2px 0 4px">Defina um limite mensal por categoria e acompanhe o quanto já gastou.</div>
+          <div class="mut" style="margin:2px 0 4px">Defina tetos para as categorias que você quer controlar (ex.: Delivery, Lazer, Mimos, Assinaturas).</div>
           <button class="bp" data-action="goals-edit">Definir metas</button></div>`;
       }
       const warn = goals.warn || 80;
+      const isCurMon = mo === T0.slice(0, 7);
+      let dayPct = null, todayDay = 0;
+      if (isCurMon) {
+        const [y, m] = T0.split("-").map(Number);
+        todayDay = Number(T0.slice(8, 10));
+        const totalDays = new Date(y, m, 0).getDate();
+        dayPct = Math.min(98, Math.max(2, Math.round((todayDay / totalDays) * 100)));
+      }
       const rows = keys.map(k => ({ k, spent: bd[k] || 0, lim: lim[k] })).sort((a, b) => b.spent / b.lim - a.spent / a.lim);
       return `<div class="card">
         <div class="row"><b>Metas do mês</b><button class="bk" style="padding:0" data-action="goals-edit">Editar</button></div>
+        ${dayPct !== null ? `<div class="mut" style="margin:2px 0 4px">Tracinho vertical = hoje (dia ${todayDay} · ${dayPct}% do mês)</div>` : ""}
         ${rows.map(x => {
           const pct = x.spent / x.lim * 100;
-          const col = pct >= 100 ? "var(--neg)" : (pct >= warn ? "var(--warn)" : "var(--ac)");
+          const col = pct >= 100 ? "var(--neg)" : (pct >= warn ? "#d97706" : "var(--ac)");
           return `<div class="cat" data-open-cat="${esc(x.k)}">
             <div class="row"><span>${esc(icon(x.k))} ${esc(cn(x.k))}</span><span><b>${esc(R(x.spent))}</b> <span class="mut">de ${esc(R(x.lim))}</span></span></div>
-            <div class="bar"><i style="width:${Math.min(pct, 100).toFixed(1)}%;background:${col}"></i></div>
+            <div class="bar"><i style="width:${Math.min(pct, 100).toFixed(1)}%;background:${col}"></i>${dayPct !== null ? `<em class="bar-day" style="left:${dayPct}%"></em>` : ""}</div>
             <div class="mut">${pct >= 100 ? `estourou ${esc(R(round2(x.spent - x.lim)))}` : `resta ${esc(R(round2(x.lim - x.spent)))}`} · ${Math.round(pct)}%</div>
           </div>`;
         }).join("")}</div>`;
@@ -3955,7 +4037,7 @@
     function emgStats() {
       const keys = (emg.invs || []).filter(k => inv[k]);
       const value = round2(sum(keys, k => { const h = inv[k].h || []; return h.length ? h[h.length - 1][1] : 0; }));
-      const fixas = round2(-sum(rec.filter(r => r.v < 0 && !NEUT.includes(r.c)), r => r.v));
+      const fixas = round2(-sum(rec.filter(r => r.v < 0 && !NEUT.includes(r.c)), r => recEffectiveVal(r)));
       const cm = T0.slice(0, 7);
       const months6 = [1, 2, 3, 4, 5, 6].map(i => {
         const m = addMonthStr(cm, -i);
@@ -4142,7 +4224,7 @@
         }
 
         const isCurrentBadge = invc.open
-          ? (currentOpenIds.has(invc.id) ? ' <span class="badge b-sched">Fatura atual</span>' : ' <span class="badge b-sched">Aberta · futura</span>')
+          ? (currentOpenIds.has(invc.id) ? "" : ' <span class="badge b-sched">Aberta · futura</span>')
           : (invc.locked ? ' <span class="badge b-real">🔒 Conferida</span>' : ' <span class="badge b-pause">Fechada</span>');
 
         const mispOkSet = new Set(getAuditOk().misp);
@@ -4328,7 +4410,6 @@
       const active = (g) => subs.filter(s => s.g === g && isLiveNow(s));
       const mA = sum(active("a"), monthlyOf);
       const mC = sum(active("c"), monthlyOf);
-      const fora = active("a").filter(s => s.card !== "Nubank");
 
       const row = (s) => {
         const live = isLiveNow(s);
@@ -4344,7 +4425,6 @@
           badges.push(`<span class="badge b-sched">Começa em ${esc(ymShort(s.start))}</span>`);
         }
         if (live && s.g === "a" && s.card === "Não identificado") badges.push(`<span class="badge b-fora">Cartão a confirmar</span>`);
-        else if (live && s.g === "a" && s.card !== "Nubank") badges.push(`<span class="badge b-fora">Fora do Nubank</span>`);
         if (s.next && live) {
           const days = Math.round((Date.parse(s.next) - Date.parse(T0)) / 864e5);
           if (days >= 0 && days <= 15) badges.push(`<span class="badge b-sched">Renova em ${days} dia${days === 1 ? "" : "s"}</span>`);
@@ -4373,10 +4453,6 @@
           <div class="big">${esc(R(mA))}<span style="font-size:15px"> /mês</span></div>
           <div class="mut">${esc(R(mA * 12))} por ano · contas e recorrentes: ${esc(R(mC))} por mês</div>
         </div>
-        ${fora.length ? `<div class="card pend-card">
-          <b>${fora.length} assinatura${fora.length === 1 ? "" : "s"} fora do Nubank</b>
-          <div class="mut" style="margin-top:2px">${fora.map(s => `${esc(s.n)} (${esc(s.card)})`).join(", ")}: ${esc(R(sum(fora, monthlyOf)))} por mês.</div>
-        </div>` : ""}
         ${group("Assinaturas", "a")}
         ${group("Contas e recorrentes no cartão", "c")}
         <button class="bp" data-action="new-sub">+ Nova assinatura</button>`;
@@ -4386,50 +4462,92 @@
       const com = cardCommitments();
       const months = Object.keys(com).sort();
       const total = sum(months, m => com[m].total);
-      const openInvs = cartoes.invoices.filter(i => i.open).sort((a, b) => a.close.localeCompare(b.close));
-      const openHtml = openInvs.length ? `
-        <div class="card">
-          <b>Faturas abertas</b>
-          <div class="mut" style="margin:2px 0 6px">Valores parciais: novas compras ainda podem entrar até o fechamento.</div>
-          ${openInvs.map(i => `<div class="row" style="padding:4px 0"><span>${cardDot(i.card)}<b>${esc(i.card)} · ${esc(invDisplayMonth(i, true))}</b> <span class="mut">fecha ${esc(dmy(i.close))}${dueOf(i) ? " · vence " + esc(dmy(dueOf(i))) : ""}</span></span><b>${esc(R(invCurrent(i)))}</b></div>`).join("")}
-          <div class="row" style="border-top:1px dashed var(--ln);margin-top:6px;padding-top:6px"><span class="mut">Total até agora</span><b>${esc(R(sum(openInvs, invCurrent)))}</b></div>
-        </div>` : "";
-      if (!months.length) return openHtml + `<div class="card mut">Nenhuma parcela futura nas faturas carregadas.</div>`;
+      if (!months.length) return `<div class="card mut">Nenhuma parcela ou assinatura futura nas faturas carregadas.</div>`;
+
+      const openInvs = cartoes.invoices.filter(i => i.open);
+      const isOpenMonth = (m) => openInvs.some(i => i.close.slice(0, 7) === m);
+      const ladderMonths = months.slice(0, 6);
+      const maxLadder = Math.max(1, ...ladderMonths.map(m => com[m].total));
+      const shortVal = (v) => v >= 1000 ? `${(v / 1000).toFixed(1).replace(".", ",")}k` : `${Math.round(v)}`;
+
+      const ladderHtml = `
+        <div class="par-ladder" aria-label="Evolução dos compromissos nos próximos meses">
+          ${ladderMonths.map(m => {
+            const val = com[m].total;
+            const hPct = Math.max(10, Math.round((val / maxLadder) * 100));
+            const lbl = new Date(+m.slice(0, 4), +m.slice(5) - 1, 15).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+            const on = openParMonth === m;
+            return `
+              <button type="button" class="par-col${on ? " on" : ""}" data-action="par-open" data-val="${esc(m)}">
+                <span class="par-col-val">${esc(shortVal(val))}</span>
+                <span class="par-col-bar" style="height:${hPct}%"></span>
+                <span class="par-col-lbl">${esc(lbl)}</span>
+              </button>`;
+          }).join("")}
+        </div>`;
+
+      const monthsHtml = months.map(m => {
+        const rows = com[m].rows;
+        const endingRows = rows.filter(r => r.isLast);
+        const freeing = round2(sum(endingRows, r => r.v));
+        const expanded = openParMonth === m;
+        const parCnt = rows.filter(r => !r.isSub).length;
+        const subCnt = rows.filter(r => r.isSub).length;
+        const subBits = [];
+        if (parCnt) subBits.push(`${parCnt} parc.`);
+        if (subCnt) subBits.push(`${subCnt} assin.`);
+        if (freeing > 0) subBits.push(`libera ${R(freeing)} no mês seguinte`);
+
+        return `
+          <div class="card" style="padding:13px 15px">
+            <div class="row" data-action="par-open" data-val="${esc(m)}" style="cursor:pointer">
+              <div>
+                <b style="text-transform:capitalize">${esc(mname(m))}</b>
+                ${isOpenMonth(m) ? ' <span class="badge b-sched">aberta</span>' : ""}
+                ${endingRows.length ? ` <span class="badge b-last">${endingRows.length === 1 ? "1 última!" : `${endingRows.length} últimas!`}</span>` : ""}
+                <div class="mut">${esc(subBits.join(" · "))}</div>
+              </div>
+              <div style="text-align:right">
+                <b style="font-size:17px">${esc(R(com[m].total))}</b>
+                <div class="mut">${expanded ? "▲" : "▼"}</div>
+              </div>
+            </div>
+            ${expanded ? `<div style="margin-top:6px">
+              ${["Santander", "Itaú", "Nubank"].map(card => {
+                const rs = rows.filter(r => r.card === card);
+                if (!rs.length) return "";
+                return `<div class="gh2"><span>${cardDot(card)}${esc(card)}</span><span>${esc(R(sum(rs, r => r.v)))}</span></div>
+                  ${rs.map(r => `<div class="row mut" style="padding:4px 0"><span>${esc(r.t)} <span class="badge ${r.isSub ? "b-est" : (r.isLast ? "b-last" : "b-par")}">${r.isLast ? `${esc(r.par)} · Última!` : esc(r.par)}</span></span><span>${esc(R(r.v))}</span></div>`).join("")}`;
+              }).join("")}
+            </div>` : ""}
+          </div>`;
+      }).join("");
+
       const sched = cardInvoiceSchedule();
-      const predHtml = sched.length ? `
-        <div class="card">
-          <b>Faturas na Previsão</b>
-          <div class="mut" style="margin:2px 0 6px">Estimativa = parcelas já lançadas + compras avulsas esperadas. Toque para editar.</div>
+      const predToggleHtml = sched.length ? `
+        <button type="button" class="bp sec" data-action="toggle-par-preds">${showParPreds ? "▾" : "▸"} Ajustar estimativas futuras (${sched.length})</button>
+        ${showParPreds ? `<div class="card">
+          <div class="mut" style="margin-bottom:6px">Toque numa fatura para ajustar o valor considerado na Previsão:</div>
           ${sched.map(s => `
             <div class="li" data-pred-inv="${esc(s.card + "|" + s.M)}">
               <div class="m">
                 <div>${cardDot(s.card)}<b>${esc(s.card)} · ${esc(invMonthLabel(s.payMon + "-15", true))}</b>
                   ${s.pred.overridden ? (s.pred.value <= 0 ? ' <span class="badge b-pause">Ignorada</span>' : ' <span class="badge b-par">Editada</span>') : ""}
                   ${s.paid ? ' <span class="badge b-pause">Já lançada</span>' : ""}</div>
-                <div class="mut">pagamento previsto em ${esc(dmy(s.d))}</div>
+                <div class="mut">vence ${esc(dmy(s.d))}</div>
               </div>
               <b>${esc(R(s.pred.value))}</b>
             </div>`).join("")}
-        </div>` : "";
-      const isOpenMonth = (m) => openInvs.some(i => i.close.slice(0, 7) === m);
+        </div>` : ""}` : "";
+
       return `
-        ${openHtml}
-        ${predHtml}
         <div class="card hero h2">
-          <div class="mut">Parcelas + assinaturas previstas (próximos meses)</div>
+          <div class="mut">Parcelas + assinaturas previstas (${months.length} ${months.length === 1 ? "mês" : "meses"})</div>
           <div class="big">${esc(R(total))}</div>
-          <div class="mut">Inclui parcelas já lançadas e assinaturas ativas replicadas automaticamente.</div>
+          ${ladderHtml}
         </div>
-        ${months.map(m => `
-          <div class="card">
-            <div class="row"><b style="text-transform:capitalize">${esc(mname(m))}${isOpenMonth(m) ? ' <span class="badge b-sched">fatura aberta</span>' : ""}</b><b>${esc(R(com[m].total))}</b></div>
-            ${["Santander", "Itaú", "Nubank"].map(card => {
-              const rs = com[m].rows.filter(r => r.card === card);
-              if (!rs.length) return "";
-              return `<div class="gh2"><span>${cardDot(card)}${esc(card)}</span><span>${esc(R(sum(rs, r => r.v)))}</span></div>
-                ${rs.map(r => `<div class="row mut" style="padding:4px 0"><span>${esc(r.t)} <span class="badge ${r.isSub ? "b-est" : "b-par"}">${esc(r.par)}</span></span><span>${esc(R(r.v))}</span></div>`).join("")}`;
-            }).join("")}
-          </div>`).join("")}`;
+        ${monthsHtml}
+        ${predToggleHtml}`;
     }
 
     /** Renderização principal */
@@ -4545,29 +4663,33 @@
                  const dueStr = dueOf(invc);
                  const dueYm = dueStr ? dueStr.slice(0, 7) : invPayMonth(invc);
                  const isEarly = payTx && payTx.d.slice(0, 7) < dueYm;
-                 let status = "";
+                 const diff = hasReal ? round2(invc.realVal - itemsSum) : 0;
+                 let inlineMark = "";
+                 let subLine = "";
                  if (paidFlag) {
-                   status = payTx
-                     ? `<span class="pos"><b>${isEarly ? "Paga adiantada" : "Paga"} (${esc(dmy(payTx.d))}) ✓</b></span>`
-                     : `<span class="pos"><b>Paga ✓</b></span>`;
+                   inlineMark = ' <span class="pos" title="Paga">✓</span>';
+                   if (isEarly && payTx) subLine = `<span class="pos">paga adiantada (${esc(dmy(payTx.d))})</span>`;
                  } else if (invc.open) {
-                   const diff = hasReal ? round2(invc.realVal - itemsSum) : 0;
-                   status = hasReal
-                     ? (Math.abs(diff) < 0.01 ? `<span class="pos"><b>OK ✓</b></span>` : (diff > 0 ? `<span class="neg">${esc(R(diff))} sem lançar</span>` : `<span style="color:var(--warn)">${esc(R(-diff))} a mais</span>`))
-                     : `<span class="mut">vence ${esc(dmy(dueStr))} · sem valor real</span>`;
+                   if (hasReal && Math.abs(diff) >= 0.01) {
+                     subLine = diff > 0
+                       ? `<span class="neg"><b>${esc(R(diff))} sem lançar</b></span>`
+                       : `<span style="color:var(--warn)"><b>${esc(R(-diff))} a mais</b></span>`;
+                   } else {
+                     inlineMark = hasReal ? ' <span class="pos" title="Bate com o app">✓</span>' : "";
+                     if (!hasReal && dueStr) subLine = `vence ${esc(dmy(dueStr))}`;
+                   }
                  } else {
-                   status = `<span class="mut">Fechada · vence ${esc(dmy(dueStr))}</span>`;
+                   subLine = `fechada · vence ${esc(dmy(dueStr))}`;
                  }
                  const goMonth = isHomeCurMonth ? "atual" : dueYm;
                  return `
                    <div class="li" data-go-inv="${esc(invc.id)}" data-go-card="${esc(invc.card)}" data-go-month="${esc(goMonth)}">
                      <div class="m">
-                       <div>${cardDot(invc.card)}<b>${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b> <span class="mut">fecha ${esc(dmy(invc.close))}</span></div>
-                       <div class="mut">${status}</div>
+                       <div>${cardDot(invc.card)}<b>${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b>${inlineMark}</div>
+                       ${subLine ? `<div class="mut">${subLine}</div>` : ""}
                      </div>
                      <div class="rv">
                        <b>${esc(R(cur))}</b>
-                       ${invc.open ? `<button class="bsm xs" data-real-inv="${esc(invc.id)}">Valor real</button>` : ""}
                      </div>
                    </div>`;
                }).join("")}
@@ -4619,11 +4741,16 @@
         h = `
           ${topHeader()}
           <div class="card hero">
-            <div class="mut">Dinheiro em conta (realizado até hoje)</div>
-            <div class="big">${esc(R(tot))}</div>
-            <div class="mut">Previsto no fim do mês: ${esc(R(P.end(P.ms[0])))} · fim de ${esc(new Date(P.ms[1] + "-15").toLocaleDateString("pt-BR", { month: "long" }))}: ${esc(R(P.end(P.ms[1])))}</div>
+            <div class="row">
+              <span class="mut">Dinheiro em conta (realizado até hoje)</span>
+              <button type="button" class="bsm ghost" style="padding:2px 6px;font-size:11.5px" data-action="check-bank-bal">Conferir saldo</button>
+            </div>
+            <button type="button" class="bal-tap" data-action="check-bank-bal" title="Toque para conferir com o saldo real do banco">
+              <div class="big">${esc(R(tot))}</div>
+            </button>
+            <div class="mut">Fim do mês: <b>${esc(R(P.end(P.ms[0])))}</b> · fim de ${esc(new Date(P.ms[1] + "-15").toLocaleDateString("pt-BR", { month: "long" }))}: <b>${esc(R(P.end(P.ms[1])))}</b></div>
+            ${safeToSpendInlineHtml(P, tot)}
           </div>
-          ${safeToSpendCardHtml(P, tot)}
           ${upcomingDueCardHtml()}
           ${pendHtml}
           ${applePayReviewHtml(false)}
@@ -4706,9 +4833,64 @@
                 return `<div class="li" style="cursor:default;opacity:${off ? ".5" : "1"}"><div class="m"><div>${esc(icon(c))} ${esc(cn(c))}</div><div class="mut">${esc(pat.replace(/\\b|\^|\$/g, "").replace(/\|/g, ", "))}</div></div><button class="bsm" data-toggle-std="${idx}">${off ? "Ativar" : "Desativar"}</button></div>`;
               }).join("") : '<div class="mut" style="margin-top:4px">Palavras-chave automáticas já embutidas no app.</div>'}
             </div>`;
+        } else if (catPeriod === "year") {
+          const yStr = String(catYear);
+          const cmCur = T0.slice(0, 7);
+          const yearMonths = Array.from({ length: 12 }, (_, idx) => `${yStr}-${String(idx + 1).padStart(2, "0")}`)
+            .filter(m => m <= cmCur);
+          const yBd = {};
+          let activeMonths = 0;
+          yearMonths.forEach(m => {
+            const mb = monthBreakdown(m, true);
+            const mTot = sum(Object.values(mb), v => v);
+            if (mTot > 0) activeMonths++;
+            Object.entries(mb).forEach(([c, v]) => { yBd[c] = round2((yBd[c] || 0) + v); });
+          });
+          const divM = Math.max(1, activeMonths);
+          const E = Object.entries(yBd).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+          const totalOutY = round2(sum(E, x => x[1]));
+          const totalInY = round2(sum(tx.filter(t => t.d.startsWith(yStr) && isRealized(t) && t.v > 0 && !NEUT.includes(t.c)), t => t.v));
+          const netY = round2(totalInY - totalOutY);
+          const mx = E[0] ? E[0][1] : 1;
+
+          h = `
+            ${topHeader(`Raio-X ${yStr}`)}
+            ${subSeg}
+            <div class="fl sm">
+              <button data-action="cat-period" data-val="month">Mês</button>
+              <button class="on" data-action="cat-period" data-val="year">Ano (${esc(yStr)})</button>
+            </div>
+            <div class="card hero">
+              <div class="card-hero-top">
+                <span class="mut" style="text-transform:none">Resumo de ${esc(yStr)} (${activeMonths} ${activeMonths === 1 ? "mês" : "meses"} com dados)</span>
+                <div class="card-hero-nav">
+                  <button type="button" data-action="cat-year-shift" data-dir="-1" aria-label="Ano anterior">‹</button>
+                  <button type="button" data-action="cat-year-shift" data-dir="1" aria-label="Próximo ano">›</button>
+                </div>
+              </div>
+              <div class="row" style="margin-top:6px">
+                <div><div class="mut">Entradas</div><b class="pos" style="font-size:18px">${esc(R(totalInY))}</b></div>
+                <div><div class="mut">Saídas</div><b class="neg" style="font-size:18px">${esc(R(totalOutY))}</b></div>
+                <div style="text-align:right"><div class="mut">Saldo líquido</div><b class="${netY < 0 ? "neg" : "pos"}" style="font-size:18px">${esc(R(netY))}</b></div>
+              </div>
+              <div class="mut" style="margin-top:8px">Média mensal: <b>${esc(R(round2(totalOutY / divM)))}/mês</b> de saídas · <b>${esc(R(round2(totalInY / divM)))}/mês</b> de entradas</div>
+            </div>
+            <div class="card">
+              <div class="row" style="margin-bottom:4px"><b>Ranking das categorias em ${esc(yStr)}</b><span class="mut">${esc(R(totalOutY))}</span></div>
+              <div class="stk">${E.map(([c, v]) => `<i style="width:${totalOutY ? (v / totalOutY * 100) : 0}%;background:${esc(cc(c))}"></i>`).join("")}</div>
+              ${E.map(([c, v]) => `
+                <div class="cat" data-open-cat="${esc(c)}">
+                  <div class="row">
+                    <span>${esc(icon(c))} ${esc(cn(c))}</span>
+                    <span><b>${esc(R(v))}</b> <span class="mut">${totalOutY ? Math.round(v / totalOutY * 100) : 0}%</span></span>
+                  </div>
+                  <div class="bar"><i style="width:${v / mx * 100}%;background:${esc(cc(c))}"></i></div>
+                  <div class="mut" style="font-size:12px">média ${esc(R(round2(v / divM)))}/mês</div>
+                </div>`).join("") || '<div class="mut">Sem dados realizados neste ano.</div>'}
+            </div>`;
         } else {
-          const bd = monthBreakdown(mo, catMode === "det");
-          const prevBd = monthBreakdown(addMonthStr(mo, -1), catMode === "det");
+          const bd = monthBreakdown(mo, true);
+          const prevBd = monthBreakdown(addMonthStr(mo, -1), true);
           const E = Object.entries(bd).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
           const totalCats = round2(sum(E, x => x[1]));
           const mx = E[0] ? E[0][1] : 1;
@@ -4727,14 +4909,14 @@
             ${topHeader()}
             ${subSeg}
             <div class="fl sm">
-              <button class="${catMode === "det" ? "on" : ""}" data-action="cats-mode" data-val="det">Cartões detalhados</button>
-              <button class="${catMode === "det" ? "" : "on"}" data-action="cats-mode" data-val="lump">Fatura como um valor</button>
+              <button class="on" data-action="cat-period" data-val="month">Mês</button>
+              <button data-action="cat-period" data-val="year">Ano (${esc(String(catYear))})</button>
             </div>
             ${goalsCardHtml(bd)}
             <div class="card">
               <div class="mut">Total de saídas realizadas</div>
               <div class="big neg">${esc(R(totalCats))}</div>
-              ${catMode === "det" ? '<div class="mut" style="margin-bottom:4px">Compras no cartão entram no mês em que a fatura é paga · setas comparam com o mês anterior.</div>' : '<div class="mut" style="margin-bottom:4px">Setas comparam cada categoria com o mês anterior.</div>'}
+              <div class="mut" style="margin-bottom:4px">Cartões detalhados · setas comparam com o mês anterior.</div>
               <div class="stk">${E.map(([c, v]) => `<i style="width:${totalCats ? (v / totalCats * 100) : 0}%;background:${esc(cc(c))}"></i>`).join("")}</div>
               ${E.map(([c, v]) => `
                 <div class="cat" data-open-cat="${esc(c)}">
@@ -4785,7 +4967,6 @@
             </div>
             ${chart(Q, "p")}
           </div>
-          ${faturasPagarHtml(P)}
           <div class="m-strip" id="prevStrip">
             ${prevMonths.map(m => {
               const em = P.end(m);
@@ -4820,16 +5001,19 @@
           <div class="card">
             <b>Contas e entradas fixas (estimativas)</b>
             ${[["Entradas", rec.filter(r => r.v > 0)], ["Saídas", rec.filter(r => r.v < 0)]].map(([title, list]) => {
-              const totRec = round2(list.filter(r => !r.nc && !NEUT.includes(r.c)).reduce((s, r) => s + r.v, 0));
-              const rows = list.slice().sort((a, b) => a.day - b.day).map(r => `
+              const totRec = round2(list.filter(r => !r.nc && !NEUT.includes(r.c)).reduce((s, r) => s + recEffectiveVal(r), 0));
+              const rows = list.slice().sort((a, b) => a.day - b.day).map(r => {
+                const effV = recEffectiveVal(r);
+                return `
               <div class="li" data-edit-rec="${esc(r.id)}">
                 ${ib(r.c)}
                 <div class="m">
-                  <div>${esc(r.t)}${r.nc ? ' <span class="badge b-card">No cartão</span>' : ""}</div>
+                  <div>${esc(r.t)}${r.auto ? ' <span class="badge b-real">mediana</span>' : ""}${r.nc ? ' <span class="badge b-card">No cartão</span>' : ""}</div>
                   <div class="mut">todo dia ${r.day}${(r.sk || []).length ? " · pulado: " + esc(r.sk.map(mname).join(", ")) : ""}</div>
                 </div>
-                <b class="${r.v < 0 ? "neg" : "pos"}">${esc(R(r.v))}</b>
-              </div>`).join("");
+                <b class="${effV < 0 ? "neg" : "pos"}">${esc(R(effV))}</b>
+              </div>`;
+              }).join("");
               return `<div class="gh2"><b>${title}</b><span class="${totRec < 0 ? "neg" : "pos"}">${esc(R(Math.abs(totRec)))}/mês</span></div>${rows || '<div class="mut" style="padding:8px 0">Nenhuma.</div>'}`;
             }).join("")}
             <button class="bp" data-action="add-rec">+ Adicionar conta ou entrada fixa</button>
@@ -5215,7 +5399,12 @@
         <div class="cat-grid" id="ch"></div>
 
         ${isRec
-          ? `<label class="chk"><input type="checkbox" id="fnc"${t.nc ? " checked" : ""}><span>Paga no cartão ou débito automático (só informativa)</span></label>`
+          ? (() => {
+              const medInfo = ed ? recMedianInfo(t) : null;
+              return `
+                <label class="chk"><input type="checkbox" id="fauto"${t.auto ? " checked" : ""}><span>Calcular valor automaticamente pela mediana dos últimos meses${medInfo ? ` (hoje: <b>${esc(R(Math.abs(medInfo.val)))}</b> · ${medInfo.n} meses)` : " (ideal p/ salário, Enel)"}</span></label>
+                <label class="chk"><input type="checkbox" id="fnc"${t.nc ? " checked" : ""}><span>Paga no cartão ou débito automático (só informativa)</span></label>`;
+            })()
           : `<button type="button" class="more-btn" id="moreBtn">${showMore ? "▾" : "▸"} Mais opções${initPend ? " · pendente" : ""}</button>
              ${sameTx.length ? `<label class="chk" style="margin:4px 2px"><input type="checkbox" id="fAllTx" checked><span>Aplicar categoria aos outros ${sameTx.length} lançamento${sameTx.length === 1 ? "" : "s"} iguais</span></label>` : ""}
              <div class="more-box" id="moreBox" style="display:${showMore ? "block" : "none"}">
@@ -5349,7 +5538,7 @@
 
         if (isRec) {
           const day = Math.min(31, Math.max(1, +q("#fx").value || 1));
-          const n = { id: t.id || "r" + Date.now(), t: ds, v: round2(sg * val), c: cat, day, k: norm(ds), sk: t.sk || [], nc: q("#fnc") && q("#fnc").checked ? 1 : 0 };
+          const n = { id: t.id || "r" + Date.now(), t: ds, v: round2(sg * val), c: cat, day, k: norm(ds), sk: t.sk || [], nc: q("#fnc") && q("#fnc").checked ? 1 : 0, auto: q("#fauto") && q("#fauto").checked ? 1 : 0 };
           rec = rec.filter(x => x.id !== n.id);
           rec.push(n);
           save(); closeIt(); draw(); showToast(ed ? "Conta fixa atualizada" : "Conta fixa salva");
@@ -5424,7 +5613,7 @@
       let armRemove = false;
       const o = ov(`
         <b>${esc(r.t)}</b>
-        <div class="mut" style="margin:2px 0 10px">${esc(R(r.v))} · estimado para ${esc(d.slice(8))}/${esc(d.slice(5, 7))}</div>
+        <div class="mut" style="margin:2px 0 10px">${esc(R(recEffectiveVal(r)))} · estimado para ${esc(d.slice(8))}/${esc(d.slice(5, 7))}</div>
         <button class="sv" data-a="v">Informar valor real</button>
         <button class="bp sec" data-a="s">Pular só ${esc(mname(m))}</button>
         <button class="dl" data-a="x">Remover das fixas (todos os meses)</button>
@@ -5461,7 +5650,7 @@
       };
     }
 
-    const conf = (id, d) => { const r = rec.find(x => x.id === id); if (r) sheet({ d, v: r.v, t: r.t, c: r.c, pend: false }, false); };
+    const conf = (id, d) => { const r = rec.find(x => x.id === id); if (r) sheet({ d, v: recEffectiveVal(r), t: r.t, c: r.c, pend: false, fromRec: r.id }, false); };
 
     function updInvModal(k) {
       const item = inv[k];
@@ -5965,13 +6154,25 @@
     }
 
     function goalsModal() {
-      const cand = cats.filter(c => !NEUT.includes(c.id) && !["Salário", "Mami"].includes(c.id));
+      const cand = cats.filter(c => !NEUT.includes(c.id) && !["Salário", "Mami", "Cartão"].includes(c.id));
+      const cm = T0.slice(0, 7);
+      const bds3 = [1, 2, 3].map(i => monthBreakdown(addMonthStr(cm, -i), true));
+      const avg3Of = (id) => round2(sum(bds3, bd => bd[id] || 0) / 3);
       const o = ov(`
         <b>Metas por categoria</b>
-        <div class="mut" style="margin:2px 0 8px">Limite de gasto por mês. Deixe vazio para não ter meta.</div>
-        ${cand.map(c => `<div class="row" style="padding:4px 0"><span>${esc(c.e)} ${esc(c.n)}</span><input class="glim" data-c="${esc(c.id)}" inputmode="decimal" placeholder="sem meta" style="max-width:120px;margin:0"></div>`).join("")}
-        <div class="row" style="margin-top:8px"><span class="mut">Avisar a partir de (%)</span><input id="gWarn" type="number" min="50" max="100" style="max-width:90px;margin:0"></div>
-        <button class="bp" data-a="sug" style="background:#6b7280">Sugerir pela média dos últimos 3 meses</button>
+        <div class="mut" style="margin:2px 0 8px">Defina um teto só onde faz sentido controlar (deixe vazio nas fixas e saúde/pets).</div>
+        ${cand.map(c => {
+          const avg3 = avg3Of(c.id);
+          return `<div class="row" style="padding:5px 0;border-bottom:1px solid var(--ln)">
+            <div style="min-width:0">
+              <div>${esc(c.e)} ${esc(c.n)}</div>
+              <div class="mut" style="font-size:11.5px">${avg3 > 0 ? `média 3 meses: ${esc(R(avg3))}` : "sem gastos nos últimos 3 meses"}</div>
+            </div>
+            <input class="glim" data-c="${esc(c.id)}" inputmode="decimal" placeholder="sem meta" style="max-width:118px;margin:0">
+          </div>`;
+        }).join("")}
+        <div class="row" style="margin-top:10px"><span class="mut">Avisar a partir de (%)</span><input id="gWarn" type="number" min="50" max="100" style="max-width:90px;margin:0"></div>
+        <button class="bp sec" data-a="sug">Sugerir pela média dos últimos 3 meses</button>
         <button class="sv" data-a="ok">Salvar</button>`);
       o.querySelectorAll(".glim").forEach(el => { const v = (goals.limits || {})[el.dataset.c]; if (v) el.value = String(v).replace(".", ","); });
       o.querySelector("#gWarn").value = goals.warn || 80;
@@ -6026,6 +6227,63 @@
         if (b.dataset.a === "ok") {
           emg = { invs: [...sel], months: Math.min(24, Math.max(1, Math.round(Number(o.querySelector("#eM").value) || 6))), base };
           save(); o.remove(); draw(); showToast("Reserva atualizada");
+        }
+      };
+    }
+
+    /** Conferência rápida do saldo da conta corrente no app do banco */
+    function bankBalanceCheckModal() {
+      const appBal = round2(sum(tx.filter(isRealized), t => t.v));
+      const o = ov(`
+        <b style="font-size:18px">Conferir saldo da conta</b>
+        <div class="mut" style="margin:3px 0 8px">Digite o saldo que aparece agora no app do banco para checar se faltou algum Pix ou lançamento.</div>
+        <div class="row" style="padding:8px 10px;border-radius:12px;background:var(--bg);margin-bottom:8px">
+          <span class="mut">Saldo aqui no app</span>
+          <b style="font-size:17px">${esc(R(appBal))}</b>
+        </div>
+        <div class="val-hero">
+          <span class="val-rs">R$</span>
+          <input id="cbBankVal" type="text" inputmode="decimal" placeholder="Saldo no banco agora" autocomplete="off">
+        </div>
+        <div id="cbResult" style="margin-top:8px"></div>
+      `);
+      const q = (s) => o.querySelector(s);
+      const inp = q("#cbBankVal");
+      const resBox = q("#cbResult");
+
+      const update = () => {
+        const bankVal = parseMoney(inp.value);
+        if (!Number.isFinite(bankVal)) { resBox.innerHTML = ""; return; }
+        const diff = round2(bankVal - appBal);
+        if (Math.abs(diff) < 0.01) {
+          resBox.innerHTML = `<div class="aud-sec ok"><b>✅ Bate 100% no centavo!</b><div class="mut" style="margin-top:2px">Sua conta corrente está totalmente em dia.</div></div>`;
+        } else if (diff > 0) {
+          resBox.innerHTML = `
+            <div class="aud-sec warn">
+              <b>No banco há ${esc(R(diff))} a mais</b>
+              <div class="mut" style="margin-top:2px">Pode ter faltado lançar uma entrada (ex.: Pix recebido) ou algum lançamento realizado ainda não saiu da conta.</div>
+              <button type="button" class="sv" style="margin-top:8px" data-cb-add="${esc(diff)}">+ Lançar entrada de ${esc(R(diff))}</button>
+            </div>`;
+        } else {
+          const absD = round2(-diff);
+          resBox.innerHTML = `
+            <div class="aud-sec warn">
+              <b>No banco há ${esc(R(absD))} a menos</b>
+              <div class="mut" style="margin-top:2px">Provavelmente faltou lançar uma saída / Pix de <b>${esc(R(absD))}</b> no extrato.</div>
+              <button type="button" class="sv" style="margin-top:8px" data-cb-add="${esc(-absD)}">+ Lançar saída de ${esc(R(absD))}</button>
+            </div>`;
+        }
+      };
+
+      inp.oninput = update;
+      inp.focus();
+      o.onclick = (e) => {
+        if (e.target === o) { o.remove(); return; }
+        const addBtn = e.target.closest("[data-cb-add]");
+        if (addBtn) {
+          const v = Number(addBtn.dataset.cbAdd);
+          o.remove();
+          sheet({ d: T0, v, t: "", c: v > 0 ? "Salário" : "Outros", pend: false }, false);
         }
       };
     }
@@ -9849,7 +10107,7 @@
         id: "n" + Date.now() + "_" + Math.floor(Math.random() * 999),
         d,
         t: r.t,
-        v: r.v,
+        v: recEffectiveVal(r),
         c: r.c,
         pend: true,
         fromRec: rid,
@@ -10061,7 +10319,11 @@
         if (act === "inv-bulk") { invBulkModal(); return; }
         if (act === "goals-edit") { goalsModal(); return; }
         if (act === "emg-edit") { emgModal(); return; }
-        if (act === "cats-mode") { catMode = actEl.dataset.val === "lump" ? "lump" : "det"; draw(); return; }
+        if (act === "check-bank-bal") { bankBalanceCheckModal(); return; }
+        if (act === "cat-period") { catPeriod = actEl.dataset.val === "year" ? "year" : "month"; if (catPeriod === "year") catYear = Number(mo.slice(0, 4)); draw(); return; }
+        if (act === "cat-year-shift") { catYear = Math.max(2024, Math.min(Number(T0.slice(0, 4)) + 1, catYear + Number(actEl.dataset.dir))); draw(); return; }
+        if (act === "par-open") { const mVal = actEl.dataset.val; openParMonth = openParMonth === mVal ? null : mVal; draw(); return; }
+        if (act === "toggle-par-preds") { showParPreds = !showParPreds; draw(); return; }
         if (act === "go-cats") { tab = "cats"; catTab = "resumo"; cd = null; window.scrollTo(0, 0); draw(); return; }
       }
 
@@ -10093,7 +10355,7 @@
         if (r) {
           const d = quickRec.dataset.due;
           const newId = "n" + Date.now();
-          tx.push({ id: newId, d, t: r.t, v: r.v, c: r.c, pend: false, ord: nextOrdForDate(d) });
+          tx.push({ id: newId, d, t: r.t, v: recEffectiveVal(r), c: r.c, pend: false, fromRec: r.id, ord: nextOrdForDate(d) });
           save(); draw();
           showToast(`${r.t} confirmada ✓`, () => {
             tx = tx.filter(x => x.id !== newId);
