@@ -2334,8 +2334,8 @@
       filter: var(--title-glow-px);
     }
 
-    /* Filtros em trilho único (Segmented Control) com Sliding Thumb animado */
-    .fl:not(.bank-bar) {
+    /* Filtros em trilho único (Segmented Control) com Sliding Thumb animado — inclui trilho dos bancos */
+    .fl {
       position: relative;
       background: var(--seg-bg);
       padding: 4px;
@@ -2343,11 +2343,11 @@
       gap: 4px;
       box-shadow: inset 0 0 0 1px var(--card-ln);
     }
-    .fl.sm:not(.bank-bar) {
+    .fl.sm {
       border-radius: 13px;
       padding: 3.5px;
     }
-    .fl:not(.bank-bar) .seg-thumb {
+    .fl .seg-thumb {
       position: absolute;
       top: 4px;
       bottom: 4px;
@@ -2359,31 +2359,52 @@
       pointer-events: none;
       z-index: 0;
       will-change: transform, width;
-      transition: transform 280ms cubic-bezier(0.32, 1.12, 0.48, 1), width 280ms cubic-bezier(0.32, 1.12, 0.48, 1);
+      transition: transform 280ms cubic-bezier(0.32, 1.12, 0.48, 1), width 280ms cubic-bezier(0.32, 1.12, 0.48, 1), background-color 220ms ease;
     }
-    .fl.sm:not(.bank-bar) .seg-thumb {
+    .fl.sm .seg-thumb {
       top: 3.5px;
       bottom: 3.5px;
       border-radius: 9.5px;
     }
-    .fl:not(.bank-bar) button:not(.bank-pill) {
+    .fl .seg-thumb.bank-santander { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 52%), linear-gradient(135deg, #ec0000, #c80000); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(236,0,0,.32); }
+    .fl .seg-thumb.bank-itau { background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 52%), linear-gradient(135deg, #ff6200, #e85200); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 4px 12px rgba(255,98,0,.32); }
+    .fl .seg-thumb.bank-nubank { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 52%), linear-gradient(135deg, #820ad1, #6807ab); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(130,10,209,.32); }
+    .fl button {
       position: relative;
       z-index: 1;
       border-radius: 11px;
       background: transparent !important;
+      border: 0 !important;
       box-shadow: none !important;
       color: var(--mut);
-      transition: color 180ms ease, transform 200ms var(--ease-spring);
+      transition: color 180ms ease, opacity 180ms ease, transform 200ms var(--ease-spring);
     }
-    .fl:not(.bank-bar) button:not(.bank-pill).on {
+    .fl button.on {
       color: var(--on-ac);
       font-weight: 700;
       text-shadow: var(--btn-tshd);
+      opacity: 1 !important;
     }
-    .fl.sm:not(.bank-bar) button:not(.bank-pill) {
+    .fl.sm button {
       border-radius: 9.5px;
     }
-    .fl:not(.bank-bar):not(.has-thumb) button:not(.bank-pill).on {
+    .fl.bank-bar button.bank-pill {
+      opacity: .88;
+      padding: 6px 6px;
+    }
+    .fl.bank-bar button.bank-pill svg {
+      padding: 3px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      transition: background-color 200ms ease, transform 200ms var(--ease-spring);
+    }
+    .fl.bank-bar button.bank-pill:not(.on)[data-bank="Santander"] svg { background: #ec0000; }
+    .fl.bank-bar button.bank-pill:not(.on)[data-bank="Itaú"] svg { background: #ff6200; }
+    .fl.bank-bar button.bank-pill:not(.on)[data-bank="Nubank"] svg { background: #820ad1; }
+    .fl.bank-bar button.bank-pill.on svg { background: transparent; transform: scale(1.06); }
+    .mon-bar.below-fl { margin: -2px 0 10px; }
+    .fl:not(.has-thumb) button:not(.bank-pill).on {
       background: var(--btn-grad) !important;
       box-shadow: var(--btn-shd) !important;
     }
@@ -2854,7 +2875,8 @@
 
     const mname = (m) => {
       const [y, mm] = m.split("-").map(Number);
-      return new Date(y, mm - 1, 15).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      const mon = new Date(y, mm - 1, 15).toLocaleDateString("pt-BR", { month: "long" });
+      return `${mon}/${y}`;
     };
 
     const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -4900,9 +4922,13 @@
       const tCls = tStr.length > 15 ? " is-long" : (tStr.length >= 12 ? " is-med" : "");
       const bar = `<div class="topbar">${left}<div class="topbar-center"><span class="topbar-title${tCls}">${esc(tStr)}</span></div>${right}</div>`;
       if (!showMonthNav) return bar;
+      return `${bar}${monthNavBarHtml()}`;
+    }
+
+    function monthNavBarHtml(extraCls) {
       const isCur = mo === T0.slice(0, 7);
-      return `${bar}
-        <div class="mon-bar">
+      return `
+        <div class="mon-bar${extraCls ? " " + extraCls : ""}">
           <div class="mon">
             <button class="ib" data-action="shift-month" data-dir="-1" aria-label="Mês anterior">‹</button>
             <button type="button" class="mon-btn" data-action="go-today" title="${isCur ? "Mês atual" : "Toque para voltar ao mês atual"}">${esc(mname(mo))}</button>
@@ -5291,7 +5317,7 @@
       const cntDetail = cntParts.length > 1 ? ` (${cntParts.join(" · ")})` : "";
 
       return `
-        ${topHeader(cn(cd), !ca)}
+        ${topHeader(cn(cd), false)}
         <div class="row" style="margin-bottom:6px">
           <button class="bk" data-action="close-cat">‹ Categorias</button>
           <button class="bk" data-action="edit-cat" data-cat="${esc(cd)}">Editar categoria</button>
@@ -5300,6 +5326,7 @@
           <button class="${ca ? "on" : ""}" data-action="cat-scope" data-val="1">Todos os meses</button>
           <button class="${ca ? "" : "on"}" data-action="cat-scope" data-val="0">Só ${esc(mname(mo))}</button>
         </div>
+        ${!ca ? monthNavBarHtml("below-fl") : ""}
         <div class="card">
           <div class="row">
             <div class="row" style="justify-content:flex-start;gap:10px">${ib(cd)}<b style="font-size:18px">${esc(cn(cd))}</b></div>
@@ -6016,17 +6043,24 @@
     function segTrackKey(fl) {
       if (!fl) return "";
       if (fl.id) return "id:" + fl.id;
-      const btns = [...fl.querySelectorAll("button:not(.bank-pill)")];
+      const btns = [...fl.querySelectorAll("button")];
       if (!btns.length) return "";
-      return btns.map(b => b.dataset.action || b.dataset.estVal || b.textContent.trim()).join("|");
+      return btns.map(b => b.dataset.bank || b.dataset.val || b.dataset.action || b.dataset.estVal || b.textContent.trim()).join("|");
     }
 
     /** Posiciona e anima o Sliding Thumb dentro de todos os Segmented Controls de um container */
     function syncSegThumbs(root, prevMap) {
       if (!root) return;
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      root.querySelectorAll(".fl:not(.bank-bar)").forEach(fl => {
-        const onBtn = fl.querySelector("button.on:not(.bank-pill)");
+      const bankClsOf = (btn) => {
+        const bk = btn && btn.dataset && btn.dataset.bank;
+        if (bk === "Santander") return "bank-santander";
+        if (bk === "Itaú") return "bank-itau";
+        if (bk === "Nubank") return "bank-nubank";
+        return "";
+      };
+      root.querySelectorAll(".fl").forEach(fl => {
+        const onBtn = fl.querySelector("button.on");
         if (!onBtn) return;
         let thumb = fl.querySelector(":scope > .seg-thumb");
         if (!thumb) {
@@ -6038,17 +6072,23 @@
         fl.classList.add("has-thumb");
         const toL = onBtn.offsetLeft;
         const toW = onBtn.offsetWidth;
+        const toBankCls = bankClsOf(onBtn);
         const key = segTrackKey(fl);
         const prev = prevMap && key ? prevMap[key] : null;
+        thumb.classList.remove("bank-santander", "bank-itau", "bank-nubank");
         if (prev && !reduced && (Math.abs(prev.left - toL) > 1 || Math.abs(prev.width - toW) > 1)) {
+          if (prev.bankCls) thumb.classList.add(prev.bankCls);
           thumb.style.transition = "none";
           thumb.style.width = prev.width + "px";
           thumb.style.transform = `translate3d(${prev.left}px, 0, 0)`;
           void thumb.offsetWidth;
           thumb.style.transition = "";
+          thumb.classList.remove("bank-santander", "bank-itau", "bank-nubank");
+          if (toBankCls) thumb.classList.add(toBankCls);
           thumb.style.width = toW + "px";
           thumb.style.transform = `translate3d(${toL}px, 0, 0)`;
         } else {
+          if (toBankCls) thumb.classList.add(toBankCls);
           thumb.style.transition = "none";
           thumb.style.width = toW + "px";
           thumb.style.transform = `translate3d(${toL}px, 0, 0)`;
@@ -6341,11 +6381,12 @@
           </div>`;
       } else if (tab === "list") {
         h = `
-          ${topHeader("Extrato", listScope === "month")}
+          ${topHeader("Extrato", false)}
           <div class="fl sm">
             <button class="${listScope === "month" ? "on" : ""}" data-action="list-scope" data-val="month">Neste mês</button>
             <button class="${listScope === "all" ? "on" : ""}" data-action="list-scope" data-val="all">Todos os meses</button>
           </div>
+          ${listScope === "month" ? monthNavBarHtml("below-fl") : ""}
           <div class="search-box">
             <span class="search-ic">🔍</span>
             <input id="listSearch" type="search" placeholder="Buscar por descrição ou categoria..." value="${esc(searchQ)}" autocomplete="off">
@@ -6688,11 +6729,13 @@
       const keepLeft = oldStrip ? oldStrip.scrollLeft : null;
 
       const prevThumbs = {};
-      appEl.querySelectorAll(".fl:not(.bank-bar)").forEach(fl => {
+      appEl.querySelectorAll(".fl").forEach(fl => {
         const key = segTrackKey(fl);
-        const onBtn = fl.querySelector("button.on:not(.bank-pill)");
+        const onBtn = fl.querySelector("button.on");
         if (key && onBtn) {
-          prevThumbs[key] = { left: onBtn.offsetLeft, width: onBtn.offsetWidth };
+          const bk = onBtn.dataset && onBtn.dataset.bank;
+          const bankCls = bk === "Santander" ? "bank-santander" : (bk === "Itaú" ? "bank-itau" : (bk === "Nubank" ? "bank-nubank" : ""));
+          prevThumbs[key] = { left: onBtn.offsetLeft, width: onBtn.offsetWidth, bankCls };
         }
       });
 
@@ -12699,7 +12742,7 @@
         closeNav();
         if (k === "import-csv") { cardCsvModal(); return; }
         if (k === "cards-audit") { cardAuditModal(); return; }
-        if (k === "rpg") { window.location.href = "./rpg.html"; return; }
+        if (k === "rpg") { window.location.replace("./rpg.html"); return; }
         if (k === "settings") { settingsModal(); return; }
         if (k === "undo") { undoModal(); return; }
       }
