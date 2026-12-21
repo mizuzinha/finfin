@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-title" content="Finfin">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#34c2ae" id="metaTheme">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
+  <meta name="theme-color" content="#16a390" id="metaTheme">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Fredoka:wght@500;600&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
   <link rel="icon" type="image/png" href="./favicon.png?v=5">
   <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=5">
   <style>
@@ -22,10 +22,10 @@
       --tx: #072936;
       --mut: #3c6573;
       --ln: #bae8f0;
-      --ac: #34c2ae;
-      --acd: #0d7a6f;
-      --ac2: #daf6f0;
-      --blue: #3ec3cf;
+      --ac: #16a390;
+      --acd: #0a6f64;
+      --ac2: #d8f6f0;
+      --blue: #1cb3bd;
       --pink: #c9356b;
       --neg: #c9356b;
       --pos: #0a7c72;
@@ -36,7 +36,13 @@
       --hb2: linear-gradient(135deg, rgba(180, 230, 255, .88), rgba(182, 246, 240, .88));
       --ht: #062a38;
       --hm: #1d5768;
-      --on-ac: #04322e;
+      --on-ac: #ffffff;
+      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--ac), var(--blue));
+      --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .44), 0 4px 12px rgba(10, 128, 122, .25);
+      --btn-tshd: 0 1px 1px rgba(0, 62, 58, .18);
+      --title-grad: linear-gradient(125deg, #066368, #129c8b 52%, #1caab8);
+      --title-glow: drop-shadow(0 1px 0 rgba(255, 255, 255, .62));
+      --font-disp: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
       box-sizing: border-box;
     }
 
@@ -63,6 +69,11 @@
         --ht: #f0fdff;
         --hm: #aee4ee;
         --on-ac: #032128;
+        --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--ac), var(--blue));
+        --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .52), 0 4px 14px rgba(2, 10, 20, .42);
+        --btn-tshd: none;
+        --title-grad: linear-gradient(125deg, #b8fff5, #47e8d8 52%, #68d8ff);
+        --title-glow: drop-shadow(0 2px 8px rgba(46, 230, 214, .22));
       }
     }
 
@@ -88,6 +99,11 @@
       --ht: #f0fdff;
       --hm: #aee4ee;
       --on-ac: #032128;
+      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--ac), var(--blue));
+      --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .52), 0 4px 14px rgba(2, 10, 20, .42);
+      --btn-tshd: none;
+      --title-grad: linear-gradient(125deg, #b8fff5, #47e8d8 52%, #68d8ff);
+      --title-glow: drop-shadow(0 2px 8px rgba(46, 230, 214, .22));
     }
 
     /* =========================================================================
@@ -169,17 +185,18 @@
     }
     .bp {
       display: block;
-      background: linear-gradient(135deg, var(--ac), var(--blue));
+      background: var(--btn-grad);
       padding: 11px 14px;
       border: 0;
       border-radius: 13px;
       color: var(--on-ac);
       font-weight: 700;
+      text-shadow: var(--btn-tshd);
       width: 100%;
       margin: 12px 0 8px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 3px 10px rgba(0, 114, 138, .18);
+      box-shadow: var(--btn-shd);
     }
-    .bp.sec { background: var(--ac2); color: var(--acd); box-shadow: none; }
+    .bp.sec { background: var(--ac2); color: var(--acd); box-shadow: none; text-shadow: none; }
     .bp + .fl, .bp + .card, .fl + .bp { margin-top: 12px; }
 
     .bsm {
@@ -192,7 +209,7 @@
       font-weight: 700;
       flex: none;
     }
-    .bsm.primary { background: var(--ac); color: var(--on-ac); }
+    .bsm.primary { background: var(--btn-grad); color: var(--on-ac); box-shadow: var(--btn-shd); text-shadow: var(--btn-tshd); }
     .bsm.ghost { background: transparent; color: var(--mut); }
     .bsm.xs { padding: 3px 8px; font-size: 11.5px; border-radius: 8px; margin-top: 3px; }
 
@@ -205,13 +222,14 @@
       height: 52px;
       border-radius: 50%;
       border: 0;
-      background: linear-gradient(135deg, var(--ac), var(--blue));
+      background: var(--btn-grad);
       color: var(--on-ac);
+      text-shadow: var(--btn-tshd);
       font-size: 28px;
       line-height: 1;
       display: grid;
       place-items: center;
-      box-shadow: 0 6px 18px rgba(12, 130, 155, .36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .48), 0 6px 18px rgba(10, 128, 122, .34);
       z-index: 14;
       opacity: .95;
       cursor: pointer;
@@ -261,7 +279,7 @@
       margin-left: 4px;
       vertical-align: middle;
     }
-    .b-sched { background: #2bb5bc; color: #04322e; }
+    .b-sched { background: linear-gradient(135deg, #17a0a8, #24b4c2); color: #ffffff; }
     .b-pend { background: #f4b8d3; color: #7a1c48; }
     .b-est { background: rgba(154, 126, 232, .12); color: #6e4ec4; border: 1px dashed #9a7ee8; }
     .b-real { background: var(--ac2); color: var(--acd); }
@@ -317,7 +335,7 @@
     /* Filtros segmentados */
     .fl { display: flex; gap: 8px; margin-top: 2px; margin-bottom: 12px; }
     .fl button { flex: 1; padding: 9px 8px; border-radius: 12px; border: 1px solid var(--ln); background: var(--card); font-size: 14px; font-weight: 500; }
-    .fl button.on { background: var(--ac); color: var(--on-ac); border-color: var(--ac); font-weight: 700; }
+    .fl button.on:not(.bank-pill) { background: var(--btn-grad); color: var(--on-ac); border-color: transparent; font-weight: 700; box-shadow: var(--btn-shd); text-shadow: var(--btn-tshd); }
     .fl.sm { margin-bottom: 10px; }
     .fl.sm button { padding: 7px 6px; font-size: 13px; border-radius: 10px; }
 
@@ -378,7 +396,7 @@
     .sc { border-left: 4px solid #2bb5bc; background: linear-gradient(90deg, rgba(43, 181, 188, .13), transparent); }
     .pd { border-left: 4px solid #e278a8; background: linear-gradient(90deg, rgba(244, 184, 211, .28), transparent); }
     .pr.nc { opacity: .75; }
-    .td { margin: 8px 12px; text-align: center; font-size: 12px; font-weight: 700; color: var(--on-ac); background: var(--ac); border-radius: 8px; padding: 3px; }
+    .td { margin: 8px 12px; text-align: center; font-size: 12px; font-weight: 700; color: var(--on-ac); background: var(--btn-grad); border-radius: 8px; padding: 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 2px 6px rgba(10, 128, 122, .18); text-shadow: var(--btn-tshd); }
 
     /* Alça de arrastar (Drag-to-reorder) */
     .drag-h {
@@ -466,9 +484,9 @@
 
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .chips button { border: 1px solid var(--ln); background: var(--bg); border-radius: 20px; padding: 8px 12px; font-size: 14px; }
-    .chips button.on { background: var(--ac); color: var(--on-ac); border-color: var(--ac); }
+    .chips button.on:not(.bank-pill) { background: var(--btn-grad); color: var(--on-ac); border-color: transparent; box-shadow: var(--btn-shd); text-shadow: var(--btn-tshd); }
 
-    .sv { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: linear-gradient(135deg, var(--ac), var(--blue)); color: var(--on-ac); font-weight: 700; margin-top: 8px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 3px 10px rgba(0, 114, 138, .18); }
+    .sv { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: var(--btn-grad); color: var(--on-ac); font-weight: 700; text-shadow: var(--btn-tshd); margin-top: 8px; box-shadow: var(--btn-shd); }
     .dl { width: 100%; padding: 12px; border: 0; background: none; color: var(--neg); margin-top: 4px; border-radius: 12px; font-weight: 600; }
     .dl.arm { background: var(--neg); color: #fff; }
     .dup { width: 100%; padding: 11px; border: 1px solid var(--ln); background: var(--bg); color: var(--tx); margin-top: 8px; border-radius: 12px; font-weight: 600; font-size: 14px; }
@@ -579,7 +597,7 @@
       background: var(--ctrl-bg);
       border-color: var(--card-ln);
     }
-    .fl button.on { background: var(--ac); border-color: var(--ac); color: var(--on-ac); }
+    .fl button.on:not(.bank-pill) { background: var(--btn-grad); border-color: transparent; color: var(--on-ac); box-shadow: var(--btn-shd); text-shadow: var(--btn-tshd); }
     .hero { background: var(--hb); border-color: var(--card-ln); }
     .hero.h2 { background: var(--hb2); }
     .pend-card { background: linear-gradient(90deg, var(--warn-bg), var(--card-glass) 62%); }
@@ -610,12 +628,73 @@
       min-width: 0;
     }
     .topbar-title {
-      font-size: 19px;
+      font-family: var(--font-disp);
+      font-size: 24px;
       font-weight: 700;
+      letter-spacing: -.45px;
+      line-height: 1.15;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      padding: 1px 4px;
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: var(--title-glow);
+    }
+    .mon-bar {
+      display: flex;
+      justify-content: center;
+      margin: -4px 0 12px;
+    }
+    .mon-bar .mon {
+      margin-bottom: 0;
+      justify-content: center;
+      gap: 6px;
+    }
+    .mon-bar .ib {
+      width: 34px;
+      height: 34px;
+      font-size: 16px;
+      border-radius: 10px;
+    }
+    .mon-bar .mon-btn {
+      font-size: 15.5px;
+      padding: 4px 10px;
+    }
+    .font-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      margin: 5px 0;
+      border-radius: 12px;
+      border: 1.5px solid var(--ln);
+      background: var(--bg);
+      text-align: left;
+    }
+    .font-opt.on {
+      border-color: var(--ac);
+      background: var(--ac2);
+    }
+    .font-opt .fo-sample {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -.3px;
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .font-opt .fo-meta {
+      font-size: 12px;
+      color: var(--mut);
+      text-align: right;
+      flex: none;
     }
     .topbar .mon {
       margin-bottom: 0;
@@ -895,9 +974,10 @@
     .m-pill .mp-v { font-size: 14px; font-weight: 700; color: var(--tx); }
     .m-pill .mp-v.neg { color: var(--neg); }
     .m-pill.on {
-      background: var(--ac);
-      border-color: var(--ac);
-      box-shadow: 0 4px 14px rgba(12, 154, 163, .28);
+      background: var(--btn-grad);
+      border-color: transparent;
+      box-shadow: var(--btn-shd);
+      text-shadow: var(--btn-tshd);
     }
     .m-pill.on .mp-m, .m-pill.on .mp-v { color: var(--on-ac); }
     :root[data-theme="dark"] .m-pill.on .mp-m, :root[data-theme="dark"] .m-pill.on .mp-v { color: #08202c; }
@@ -1062,8 +1142,10 @@
     /* Topo limpo e bem dimensionado em telas de celular */
     @media (max-width: 520px) {
       .topbar { gap: 5px; }
+      .topbar-title { font-size: 22px; }
       .ib { width: 38px; height: 38px; font-size: 17px; border-radius: 11px; }
-      .mon-btn { font-size: 15.5px; padding: 4px 4px; }
+      .mon-bar .ib { width: 32px; height: 32px; font-size: 15px; }
+      .mon-btn { font-size: 15px; padding: 4px 6px; }
     }
 
     /* Menu lateral fixo à DIREITA no iPad paisagem e computador */
@@ -2056,6 +2138,7 @@
        ========================================================================= */
     const STORAGE_KEY = "fin2026c";
     const THEME_KEY = "fin_theme";
+    const FONT_KEY = "fin_disp_font";
     const PRIV_KEY = "fin-privacy";
     const BKP_KEY = "fin-last-backup";
     const GS_URL_KEY = "fin_gs_url";
@@ -2780,6 +2863,20 @@
       if (lbl) lbl.textContent = !pref ? "Automático" : (pref === "dark" ? "Escuro" : "Claro");
     }
 
+    const DISP_FONTS = [
+      { id: "bricolage", name: "Bricolage Grotesque", tag: "display moderna", stack: '"Bricolage Grotesque", "DM Sans", sans-serif' },
+      { id: "outfit", name: "Outfit", tag: "geométrica leve", stack: '"Outfit", "DM Sans", sans-serif' },
+      { id: "jakarta", name: "Plus Jakarta Sans", tag: "limpa e premium", stack: '"Plus Jakarta Sans", "DM Sans", sans-serif' },
+      { id: "fredoka", name: "Fredoka", tag: "redondinha suave", stack: '"Fredoka", "DM Sans", sans-serif' },
+      { id: "fraunces", name: "Fraunces", tag: "serifa macia", stack: '"Fraunces", Georgia, serif' }
+    ];
+
+    function applyDispFont(id) {
+      const pick = DISP_FONTS.find(f => f.id === id) || DISP_FONTS[0];
+      document.documentElement.style.setProperty("--font-disp", pick.stack);
+      lsSet(FONT_KEY, pick.id);
+    }
+
     function applyTheme(pref) {
       if (pref === "dark" || pref === "light") {
         document.documentElement.setAttribute("data-theme", pref);
@@ -2789,7 +2886,7 @@
         lsDel(THEME_KEY);
       }
       const meta = document.getElementById("metaTheme");
-      if (meta) meta.setAttribute("content", isDarkActive() ? "#041320" : "#34c2ae");
+      if (meta) meta.setAttribute("content", isDarkActive() ? "#041320" : "#16a390");
       updateNavThemeLabel();
     }
 
@@ -2818,7 +2915,7 @@
           start_url: "./",
           display: "standalone",
           background_color: "#e4f8fa",
-          theme_color: "#34c2ae",
+          theme_color: "#16a390",
           icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml" }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
@@ -4265,24 +4362,19 @@
     const privBtn = () => `<button class="ib" data-action="toggle-priv" aria-label="Modo privacidade" aria-pressed="${privOn}" title="Modo privacidade">${eyeSvg(privOn)}</button>`;
     const undoBtn = () => undoStack.length ? `<button class="ib" data-action="open-undo" aria-label="Desfazer ações" title="Desfazer (${undoStack.length})">↩</button>` : "";
 
-    function topHeader(titleOnly) {
+    function topHeader(title, showMonthNav) {
       const left = `<div class="topbar-left"><span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
       const right = `<div class="topbar-right">${menuBtn()}</div>`;
-      if (titleOnly) {
-        return `<div class="topbar">${left}<div class="topbar-center"><span class="topbar-title">${esc(titleOnly)}</span></div>${right}</div>`;
-      }
+      const bar = `<div class="topbar">${left}<div class="topbar-center"><span class="topbar-title">${esc(title || "Finfin")}</span></div>${right}</div>`;
+      if (!showMonthNav) return bar;
       const isCur = mo === T0.slice(0, 7);
-      return `
-        <div class="topbar">
-          ${left}
-          <div class="topbar-center">
-            <div class="mon">
-              <button class="ib" data-action="shift-month" data-dir="-1" aria-label="Mês anterior">‹</button>
-              <button type="button" class="mon-btn" data-action="go-today" title="${isCur ? "Mês atual" : "Toque para voltar ao mês atual"}">${esc(mname(mo))}</button>
-              <button class="ib" data-action="shift-month" data-dir="1" aria-label="Próximo mês">›</button>
-            </div>
+      return `${bar}
+        <div class="mon-bar">
+          <div class="mon">
+            <button class="ib" data-action="shift-month" data-dir="-1" aria-label="Mês anterior">‹</button>
+            <button type="button" class="mon-btn" data-action="go-today" title="${isCur ? "Mês atual" : "Toque para voltar ao mês atual"}">${esc(mname(mo))}</button>
+            <button class="ib" data-action="shift-month" data-dir="1" aria-label="Próximo mês">›</button>
           </div>
-          ${right}
         </div>`;
     }
 
@@ -4666,7 +4758,7 @@
       const cntDetail = cntParts.length > 1 ? ` (${cntParts.join(" · ")})` : "";
 
       return `
-        ${ca ? topHeader(cn(cd)) : topHeader()}
+        ${topHeader(cn(cd), !ca)}
         <div class="row" style="margin-bottom:6px">
           <button class="bk" data-action="close-cat">‹ Categorias</button>
           <button class="bk" data-action="edit-cat" data-cat="${esc(cd)}">Editar categoria</button>
@@ -5557,7 +5649,7 @@
           : "";
 
         h = `
-          ${topHeader()}
+          ${topHeader("Resumo", true)}
           ${heroTodayHtml}
           ${isHomeCurMonth ? upcomingDueCardHtml() : ""}
           ${isHomeCurMonth ? pendHtml : ""}
@@ -5592,7 +5684,7 @@
           </div>`;
       } else if (tab === "list") {
         h = `
-          ${listScope === "all" ? topHeader("Extrato") : topHeader()}
+          ${topHeader("Extrato", listScope === "month")}
           <div class="fl sm">
             <button class="${listScope === "month" ? "on" : ""}" data-action="list-scope" data-val="month">Neste mês</button>
             <button class="${listScope === "all" ? "on" : ""}" data-action="list-scope" data-val="all">Todos os meses</button>
@@ -5703,7 +5795,7 @@
           };
 
           h = `
-            ${topHeader()}
+            ${topHeader("Categorias", true)}
             ${goalsCardHtml(bd)}
             <div class="card">
               <div class="mut">Total de saídas realizadas</div>
@@ -6201,6 +6293,20 @@
           ` : ""}
         </div>
 
+        <div style="margin-top:14px;padding-bottom:14px;border-bottom:1px solid var(--ln)">
+          <b>Fonte dos títulos</b>
+          <div class="mut" style="margin:3px 0 8px">Toque para testar ao vivo nos títulos das abas:</div>
+          <div id="fontPickList">
+            ${DISP_FONTS.map(f => {
+              const curF = lsGet(FONT_KEY) || "bricolage";
+              return `<button type="button" class="font-opt${curF === f.id ? " on" : ""}" data-font="${esc(f.id)}">
+                <span class="fo-sample" style="font-family:${f.stack}">Resumo · Previsão</span>
+                <span class="fo-meta"><b>${esc(f.name)}</b><br>${esc(f.tag)}</span>
+              </button>`;
+            }).join("")}
+          </div>
+        </div>
+
         <div style="margin-top:14px">
           <b>Backup de segurança</b>
           <div id="bkpInfo" class="${info.stale ? "neg" : "mut"}" style="margin:4px 0 8px">${esc(info.text)}</div>
@@ -6214,6 +6320,13 @@
         if (e.target === o) { o.remove(); return; }
         const b = e.target.closest("button");
         if (!b) return;
+        if (b.dataset.font) {
+          applyDispFont(b.dataset.font);
+          o.querySelectorAll(".font-opt").forEach(el => el.classList.toggle("on", el.dataset.font === b.dataset.font));
+          const fObj = DISP_FONTS.find(x => x.id === b.dataset.font);
+          if (fObj) showToast(`Fonte: ${fObj.name} ✓`);
+          return;
+        }
         const a = b.dataset.a;
         if (a === "gsSave") {
           const u = o.querySelector("#gsUrl").value.trim();
@@ -11868,6 +11981,7 @@
     // Boot
     try {
       applyTheme(lsGet(THEME_KEY));
+      applyDispFont(lsGet(FONT_KEY));
       initManifest();
       initData();
       privOn = lsGet(PRIV_KEY) === "1";
