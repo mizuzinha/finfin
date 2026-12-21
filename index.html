@@ -864,7 +864,7 @@
       right: 0;
       left: auto;
       bottom: 0;
-      width: 256px;
+      width: 272px;
       flex-direction: column;
       align-items: stretch;
       gap: 3px;
@@ -1221,10 +1221,10 @@
 
     /* Menu lateral fixo à DIREITA no iPad paisagem e computador */
     @media (min-width: 820px) {
-      body { padding-right: 256px; padding-left: 0; }
+      body { padding-right: 272px; padding-left: 0; }
       .tabs { transform: none !important; box-shadow: none; }
       .nav-backdrop, .menu-btn { display: none !important; }
-      .fab { right: 280px; bottom: 24px; }
+      .fab { right: 296px; bottom: 24px; }
       .m-strip { margin: 0 0 12px; padding: 2px 0 6px; }
     }
 
@@ -1389,6 +1389,7 @@
       align-items: center;
       gap: 4px;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     /* Botão compacto de auditoria na linha de ações dos cartões */
@@ -1681,6 +1682,7 @@
       padding-top: 10px;
       border-top: 1px solid rgba(15, 45, 36, .14);
     }
+    .hero-safe .row > b { white-space: nowrap; flex: none; }
     :root[data-theme="dark"] .hero-safe { border-top-color: rgba(255, 255, 255, .14); }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) .hero-safe { border-top-color: rgba(255, 255, 255, .14); }
@@ -2422,6 +2424,8 @@
       font-weight: 700;
       color: var(--acd);
       cursor: pointer;
+      white-space: nowrap;
+      flex: none;
     }
     .act-link:hover { background: var(--ac2); }
     .hero .act-link { color: var(--ht); opacity: .9; }
@@ -2624,7 +2628,7 @@
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) .mar-lvl-top { border-bottom-color: rgba(126, 247, 236, .22); }
     }
-    .mar-lvl-left { display: flex; align-items: center; gap: 7px; min-width: 0; cursor: pointer; }
+    .mar-lvl-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; cursor: pointer; }
     .mar-lv-pill {
       font-size: 11px;
       font-weight: 800;
@@ -2652,9 +2656,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
       font-size: 11.5px;
       margin-bottom: 4px;
     }
+    .mar-xp-head > span { white-space: nowrap; }
     .mar-xp-track {
       height: 7px;
       border-radius: 999px;
@@ -2674,7 +2681,18 @@
     }
 
     /* Selos de Condições da Maré (Modo Mar) */
-    .mar-buffs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .mar-buffs {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .mar-buffs::-webkit-scrollbar { display: none; }
     .mar-buff {
       display: inline-flex;
       align-items: center;
@@ -2687,6 +2705,11 @@
       background: rgba(255, 255, 255, .58);
       color: var(--ht);
       cursor: pointer;
+      white-space: nowrap;
+      flex: none;
+    }
+    @media (max-width: 520px) {
+      .mar-buff { font-size: 10.5px; padding: 3.5px 7px; gap: 3px; }
     }
     .mar-buff.debuff {
       border-color: rgba(201, 53, 107, .40);
@@ -2857,14 +2880,27 @@
       display: flex !important;
       align-items: center !important;
       justify-content: flex-start !important;
+      flex-wrap: nowrap !important;
       text-align: left !important;
       border-radius: 0 !important;
-      padding: 11px 12px !important;
-      gap: 11px !important;
+      padding: 11px 11px !important;
+      gap: 9px !important;
       color: var(--tx) !important;
-      font-size: 14px !important;
+      font-size: 13.5px !important;
       font-weight: 600 !important;
       width: 100% !important;
+    }
+    .tabs .nav-grp button svg {
+      flex: none;
+      width: 19px;
+      height: 19px;
+    }
+    .tabs .nav-grp button > span:first-of-type {
+      font-size: 13.5px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .tabs .nav-grp button + button {
       border-top: 1px solid var(--ln) !important;
@@ -2875,16 +2911,18 @@
       font-weight: 700 !important;
     }
     .nav-grp .nav-chev {
+      flex: none;
       margin-left: auto;
       opacity: .48;
       font-weight: 800;
       font-size: 15px !important;
     }
     .nav-xp-pill {
+      flex: none;
       margin-left: auto;
-      font-size: 11px !important;
+      font-size: 10.5px !important;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 999px;
       background: var(--ac2);
       color: var(--acd);
@@ -3026,20 +3064,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
     }
     .xp-stage-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
       background: var(--ac2);
       color: var(--acd);
       border: 1px solid var(--ln);
+      white-space: nowrap;
+      flex: none;
     }
     .xp-stage-wrap {
       position: relative;
@@ -3264,6 +3304,7 @@
     }
     .chal-row:first-of-type { margin-top: 6px; }
     .chal-row.done { opacity: .68; }
+    .chal-row .bsm { white-space: nowrap; flex: none; }
     .chal-m { flex: 1; min-width: 0; }
     .chal-m b { font-size: 13.5px; display: block; }
     .chal-tip {
@@ -6983,7 +7024,7 @@
         pills.push({ cls: "debuff", text: "⚠️ Maré Baixa", desc: `O saldo previsto no fim do mês está em ${R(endCur)}. Toque em "ver previsão" para enxergar qual dia aperta.` });
       }
       if (emgMonths >= emg.months) {
-        pills.push({ cls: "gold", text: "✨ Reserva Completa", desc: `Sua reserva cobre ${emgMonths.toFixed(1).replace(".", ",")} meses — meta de ${emg.months} meses atingida!` });
+        pills.push({ cls: "gold", text: "✨ Reserva 100%", desc: `Sua reserva cobre ${emgMonths.toFixed(1).replace(".", ",")} meses — meta de ${emg.months} meses atingida!` });
       } else if (emgMonths >= 1) {
         pills.push({ cls: "gold", text: `🐚 ${emgMonths.toFixed(1).replace(".", ",")}m Reserva`, desc: `Sua reserva de emergência já cobre ${emgMonths.toFixed(1).replace(".", ",")} meses de tranquilidade.` });
       }
