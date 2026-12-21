@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#16a390" id="metaTheme">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Coiny&family=DM+Sans:wght@400;500;700&family=DynaPuff:wght@600;700&family=Pixelify+Sans:wght@600;700&family=Righteous&family=Silkscreen:wght@700&family=Titan+One&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=DM+Sans:wght@400;500;700&family=Jersey+10&family=Pixelify+Sans:wght@600;700&family=Press+Start+2P&family=Silkscreen:wght@700&family=VT323&display=swap">
   <link rel="icon" type="image/png" href="./favicon.png?v=5">
   <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=5">
   <style>
@@ -40,12 +40,14 @@
       --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--ac), var(--blue));
       --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .44), 0 4px 12px rgba(10, 128, 122, .25);
       --btn-tshd: 0 1px 1px rgba(0, 62, 58, .18);
-      --title-col: #054a54;
-      --title-shd: 0 0 16px rgba(255, 255, 255, .98), 0 0 7px rgba(255, 255, 255, .95), 0 1.5px 0 rgba(255, 255, 255, .92);
-      --title-grad: linear-gradient(125deg, #054a54, #0d7a72 55%, #1293a1);
+      --title-col: #054d58;
+      --title-shd: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(255, 255, 255, .72);
+      --title-grad: linear-gradient(125deg, #054d58, #0d7a72 55%, #1293a1);
       --title-glow: none;
-      --font-disp: "DynaPuff", "DM Sans", system-ui, sans-serif;
-      --font-disp-size: 25px;
+      --font-disp: "Silkscreen", "DM Sans", monospace;
+      --font-disp-size: 30px;
+      --font-disp-mob: 26px;
+      --font-disp-ls: -0.04em;
       box-sizing: border-box;
     }
 
@@ -76,7 +78,7 @@
         --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .52), 0 4px 14px rgba(2, 10, 20, .42);
         --btn-tshd: none;
         --title-grad: linear-gradient(125deg, #b8fff5, #47e8d8 52%, #68d8ff);
-        --title-glow: drop-shadow(0 2px 8px rgba(46, 230, 214, .22));
+        --title-glow: drop-shadow(2px 2px 0 rgba(3, 18, 30, .88)) drop-shadow(0 0 7px rgba(46, 230, 214, .28));
       }
     }
 
@@ -106,7 +108,7 @@
       --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .52), 0 4px 14px rgba(2, 10, 20, .42);
       --btn-tshd: none;
       --title-grad: linear-gradient(125deg, #b8fff5, #47e8d8 52%, #68d8ff);
-      --title-glow: drop-shadow(0 2px 8px rgba(46, 230, 214, .22));
+      --title-glow: drop-shadow(2px 2px 0 rgba(3, 18, 30, .88)) drop-shadow(0 0 7px rgba(46, 230, 214, .28));
     }
 
     /* =========================================================================
@@ -642,18 +644,20 @@
     }
     .topbar-title {
       font-family: var(--font-disp);
-      font-size: var(--font-disp-size, 25px);
+      font-size: var(--font-disp-size, 30px);
       font-weight: 700;
-      letter-spacing: 0px;
-      line-height: 1.18;
+      letter-spacing: var(--font-disp-ls, -0.04em);
+      text-transform: uppercase;
+      line-height: 1.08;
       text-align: center;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 2px 8px;
+      overflow: visible;
+      padding: 4px 6px;
       color: var(--title-col);
       text-shadow: var(--title-shd);
     }
+    .topbar-title.is-med { font-size: calc(var(--font-disp-size, 30px) * 0.86); }
+    .topbar-title.is-long { font-size: calc(var(--font-disp-size, 30px) * 0.66); }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) .topbar-title {
         background: var(--title-grad);
@@ -724,9 +728,10 @@
     .font-opt .fo-sample {
       font-size: 19px;
       font-weight: 700;
+      text-transform: uppercase;
       letter-spacing: 0px;
       color: var(--title-col);
-      line-height: 1.2;
+      line-height: 1.15;
     }
     .font-opt .fo-meta {
       font-size: 12px;
@@ -1186,7 +1191,9 @@
     /* Topo limpo e bem dimensionado em telas de celular */
     @media (max-width: 520px) {
       .topbar { gap: 5px; }
-      .topbar-title { font-size: calc(var(--font-disp-size, 25px) - 2px); }
+      .topbar-title { font-size: var(--font-disp-mob, 26px); }
+      .topbar-title.is-med { font-size: calc(var(--font-disp-mob, 26px) * 0.80); }
+      .topbar-title.is-long { font-size: calc(var(--font-disp-mob, 26px) * 0.62); }
       .ib { width: 38px; height: 38px; font-size: 17px; border-radius: 11px; }
       .mon-bar .ib { width: 32px; height: 32px; font-size: 15px; }
       .mon-btn { font-size: 15px; padding: 4px 6px; }
@@ -2908,18 +2915,20 @@
     }
 
     const DISP_FONTS = [
-      { id: "dynapuff", name: "DynaPuff", tag: "gordinha fofa (vibe Lemon Ice)", stack: '"DynaPuff", "DM Sans", sans-serif', size: "26px" },
-      { id: "coiny", name: "Coiny", tag: "bolha grossinha divertida", stack: '"Coiny", "DM Sans", sans-serif', size: "25px" },
-      { id: "titan", name: "Titan One", tag: "super encorpada e marcante", stack: '"Titan One", "DM Sans", sans-serif', size: "25px" },
-      { id: "righteous", name: "Righteous", tag: "geométrica estilosa", stack: '"Righteous", "DM Sans", sans-serif', size: "25px" },
-      { id: "pixelify", name: "Pixelify Sans", tag: "pixel moderna bem legível", stack: '"Pixelify Sans", "DM Sans", sans-serif', size: "26px" },
-      { id: "silkscreen", name: "Silkscreen", tag: "bitmap game bem nítida", stack: '"Silkscreen", "DM Sans", sans-serif', size: "19px" }
+      { id: "silkscreen", name: "Silkscreen", tag: "bitmap game nítida (padrão)", stack: '"Silkscreen", "DM Sans", monospace', size: "30px", mob: "26px", ls: "-0.04em", pSize: "17px" },
+      { id: "jersey", name: "Jersey 10", tag: "pixel alta e encorpada", stack: '"Jersey 10", "DM Sans", sans-serif', size: "37px", mob: "33px", ls: "0.02em", pSize: "24px" },
+      { id: "pixelify", name: "Pixelify Sans", tag: "pixel moderna bem aberta", stack: '"Pixelify Sans", "DM Sans", sans-serif', size: "32px", mob: "28px", ls: "0.01em", pSize: "20px" },
+      { id: "vt323", name: "VT323", tag: "RPG / terminal bem legível", stack: '"VT323", monospace', size: "38px", mob: "34px", ls: "0.03em", pSize: "25px" },
+      { id: "press2p", name: "Press Start 2P", tag: "arcade 8-bit clássico", stack: '"Press Start 2P", monospace', size: "22px", mob: "18px", ls: "-0.02em", pSize: "13px" },
+      { id: "chakra", name: "Chakra Petch", tag: "HUD gamer super nítida", stack: '"Chakra Petch", "DM Sans", sans-serif', size: "31px", mob: "27px", ls: "0.04em", pSize: "19px" }
     ];
 
     function applyDispFont(id) {
       const pick = DISP_FONTS.find(f => f.id === id) || DISP_FONTS[0];
       document.documentElement.style.setProperty("--font-disp", pick.stack);
-      document.documentElement.style.setProperty("--font-disp-size", pick.size || "25px");
+      document.documentElement.style.setProperty("--font-disp-size", pick.size || "30px");
+      document.documentElement.style.setProperty("--font-disp-mob", pick.mob || "26px");
+      document.documentElement.style.setProperty("--font-disp-ls", pick.ls || "0px");
       lsSet(FONT_KEY, pick.id);
     }
 
@@ -4411,7 +4420,9 @@
     function topHeader(title, showMonthNav) {
       const left = `<div class="topbar-left"><span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
       const right = `<div class="topbar-right">${menuBtn()}</div>`;
-      const bar = `<div class="topbar">${left}<div class="topbar-center"><span class="topbar-title">${esc(title || "Finfin")}</span></div>${right}</div>`;
+      const tStr = String(title || "Finfin");
+      const tCls = tStr.length > 15 ? " is-long" : (tStr.length >= 12 ? " is-med" : "");
+      const bar = `<div class="topbar">${left}<div class="topbar-center"><span class="topbar-title${tCls}">${esc(tStr)}</span></div>${right}</div>`;
       if (!showMonthNav) return bar;
       const isCur = mo === T0.slice(0, 7);
       return `${bar}
@@ -6347,7 +6358,7 @@
               const savedF = lsGet(FONT_KEY);
               const curF = DISP_FONTS.some(x => x.id === savedF) ? savedF : DISP_FONTS[0].id;
               return `<button type="button" class="font-opt${curF === f.id ? " on" : ""}" data-font="${esc(f.id)}">
-                <span class="fo-sample" style="font-family:${f.stack};${f.id === "silkscreen" ? "font-size:15px" : ""}">Resumo · Cartões</span>
+                <span class="fo-sample" style="font-family:${f.stack};font-size:${esc(f.pSize || "18px")};letter-spacing:${esc(f.ls || "0px")}">Resumo · Cartões</span>
                 <span class="fo-meta"><b>${esc(f.name)}</b><br>${esc(f.tag)}</span>
               </button>`;
             }).join("")}
