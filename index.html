@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#16a390" id="metaTheme">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;700&family=Handjet:wght@700&family=Jersey+25&family=Press+Start+2P&family=Rubik+Mono+One&family=Silkscreen:wght@700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Press+Start+2P&family=Silkscreen:wght@700&family=Sora:wght@700;800&display=swap">
   <link rel="icon" type="image/png" href="./favicon.png?v=5">
   <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=5">
   <style>
@@ -40,15 +40,19 @@
       --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--ac), var(--blue));
       --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .44), 0 4px 12px rgba(10, 128, 122, .25);
       --btn-tshd: 0 1px 1px rgba(0, 62, 58, .18);
-      --title-col: #054d58;
-      --title-shd: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(255, 255, 255, .72);
-      --title-grad: linear-gradient(125deg, #054d58, #0d7a72 55%, #1293a1);
+      --title-col: #053e48;
+      --title-shd: 0 1px 10px rgba(255, 255, 255, .42);
+      --title-shd-px: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(255, 255, 255, .65);
+      --title-grad: linear-gradient(125deg, #053e48, #0d7a72 55%, #1293a1);
       --title-glow: none;
-      --font-disp: 'Silkscreen', 'DM Sans', monospace;
-      --font-disp-wt: 700;
-      --font-disp-size: 30px;
-      --font-disp-mob: 26px;
-      --font-disp-ls: -0.04em;
+      --title-glow-px: drop-shadow(2px 2px 0 rgba(3, 18, 30, .88)) drop-shadow(0 0 7px rgba(46, 230, 214, .28));
+      --top-mist: linear-gradient(180deg, rgba(240, 252, 255, .64) 0%, rgba(240, 252, 255, .28) 54%, rgba(240, 252, 255, 0) 100%);
+      --seg-bg: rgba(255, 255, 255, .56);
+      --font-disp: 'Sora', 'DM Sans', sans-serif;
+      --font-disp-wt: 800;
+      --font-disp-size: 28px;
+      --font-disp-mob: 24px;
+      --font-disp-ls: 0.10em;
       box-sizing: border-box;
     }
 
@@ -78,8 +82,11 @@
         --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--ac), var(--blue));
         --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .52), 0 4px 14px rgba(2, 10, 20, .42);
         --btn-tshd: none;
-        --title-grad: linear-gradient(125deg, #b8fff5, #47e8d8 52%, #68d8ff);
-        --title-glow: drop-shadow(2px 2px 0 rgba(3, 18, 30, .88)) drop-shadow(0 0 7px rgba(46, 230, 214, .28));
+        --title-grad: linear-gradient(125deg, #c6fff7, #56ece0 52%, #74dcff);
+        --title-glow: drop-shadow(0 2px 10px rgba(4, 18, 32, .45));
+        --title-glow-px: drop-shadow(2px 2px 0 rgba(3, 18, 30, .90)) drop-shadow(0 0 7px rgba(46, 230, 214, .28));
+        --top-mist: linear-gradient(180deg, rgba(4, 15, 28, .66) 0%, rgba(4, 15, 28, .28) 54%, rgba(4, 15, 28, 0) 100%);
+        --seg-bg: rgba(9, 24, 42, .62);
       }
     }
 
@@ -108,8 +115,11 @@
       --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--ac), var(--blue));
       --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .52), 0 4px 14px rgba(2, 10, 20, .42);
       --btn-tshd: none;
-      --title-grad: linear-gradient(125deg, #b8fff5, #47e8d8 52%, #68d8ff);
-      --title-glow: drop-shadow(2px 2px 0 rgba(3, 18, 30, .88)) drop-shadow(0 0 7px rgba(46, 230, 214, .28));
+      --title-grad: linear-gradient(125deg, #c6fff7, #56ece0 52%, #74dcff);
+      --title-glow: drop-shadow(0 2px 10px rgba(4, 18, 32, .45));
+      --title-glow-px: drop-shadow(2px 2px 0 rgba(3, 18, 30, .90)) drop-shadow(0 0 7px rgba(46, 230, 214, .28));
+      --top-mist: linear-gradient(180deg, rgba(4, 15, 28, .66) 0%, rgba(4, 15, 28, .28) 54%, rgba(4, 15, 28, 0) 100%);
+      --seg-bg: rgba(9, 24, 42, .62);
     }
 
     /* =========================================================================
@@ -765,7 +775,7 @@
       text-transform: capitalize;
       text-align: center;
       color: var(--tx);
-      text-shadow: 0 0 12px rgba(255, 255, 255, .88), 0 1px 0 rgba(255, 255, 255, .75);
+      text-shadow: 0 1px 8px rgba(255, 255, 255, .52);
       line-height: 1.15;
     }
     @media (prefers-color-scheme: dark) {
@@ -2143,10 +2153,314 @@
     @media (max-width: 520px) {
       .ic svg.picto { width: 19px; height: 19px; }
     }
+
+    /* =========================================================================
+       BUTTON MOTION: SPRING PHYSICS, GLOSSY SHEEN & TOUCH RIPPLE
+       ========================================================================= */
+    :root {
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    button {
+      transition:
+        transform 260ms var(--ease-spring),
+        box-shadow 220ms var(--ease-out),
+        background-color 180ms ease,
+        border-color 180ms ease,
+        filter 180ms ease,
+        opacity 180ms ease;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Contenção de ripple e brilho interno sem mexer em fixed/sticky */
+    .bp, .sv, .bsm, .fl button, .chips button, .ib, .m-pill, .dup,
+    .cat-ic-btn, .font-opt, .sign-pill, .nav-sync, .nav-add,
+    .tabs button[data-t], .tabs button[data-nav-act], .bnav button {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .fab {
+      overflow: hidden;
+      isolation: isolate;
+      animation: fabPop 420ms var(--ease-spring) both;
+    }
+
+    /* Física tátil de clique/toque (press-down + mola ao soltar) */
+    .bp:active, .sv:active, .dup:active, .sign-pill:active, .nav-add:active {
+      transform: translateY(1.5px) scale(0.97);
+    }
+    .bp:not(.sec):active, .sv:active, .bsm.primary:active,
+    .fl button.on:not(.bank-pill):active, .chips button.on:not(.bank-pill):active,
+    .m-pill.on:active {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 4px rgba(10, 128, 122, .22);
+      filter: brightness(0.97);
+    }
+    .bsm:active, .fl button:active, .chips button:active, .ib:active,
+    .m-pill:active, .cat-ic-btn:active, .font-opt:active, .calc-bar button:active {
+      transform: scale(0.94);
+    }
+    .fab:active {
+      transform: scale(0.88) rotate(12deg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 2px 10px rgba(10, 128, 122, .30);
+    }
+    .bnav button:active {
+      transform: scale(0.88);
+    }
+    .bnav button svg {
+      transition: transform 300ms var(--ease-spring);
+    }
+    .bnav button.on svg {
+      animation: navIconPop 340ms var(--ease-spring);
+    }
+
+    /* Assentamento suave nos botões ativos (filtros e meses) */
+    .fl button.on:not(.bank-pill),
+    .chips button.on:not(.bank-pill),
+    .m-pill.on {
+      animation: pillSettle 240ms var(--ease-spring);
+    }
+
+    /* Botões de banco (mantém borda limpa quando inativo) */
+    .fl button.bank-pill:active, .chips button.bank-pill:active {
+      transform: scale(0.93);
+    }
+    .fl button.bank-pill.on, .chips button.bank-pill.on {
+      transform: scale(1.02);
+    }
+
+    /* Reflexo de luz (glossy sheen) nos botões principais e ativos */
+    .bp:not(.sec)::after,
+    .sv::after,
+    .bsm.primary::after,
+    .fl button.on:not(.bank-pill)::after,
+    .chips button.on:not(.bank-pill)::after,
+    .m-pill.on::after,
+    .fab::after,
+    .nav-add::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .34) 50%, rgba(255, 255, 255, 0) 100%);
+      transform: translateX(-160%) skewX(-18deg);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .btn-sheen-go::after {
+      animation: btnSheen 520ms var(--ease-out);
+    }
+
+    /* Hover suave apenas em dispositivos com mouse/trackpad */
+    @media (hover: hover) and (pointer: fine) {
+      .bp:not(.sec):hover, .sv:hover, .bsm.primary:hover, .nav-add:hover {
+        transform: translateY(-1.5px);
+        filter: brightness(1.04);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .52), 0 7px 16px rgba(10, 128, 122, .30);
+      }
+      .bp:not(.sec):hover::after,
+      .sv:hover::after,
+      .bsm.primary:hover::after,
+      .fl button.on:not(.bank-pill):hover::after,
+      .chips button.on:not(.bank-pill):hover::after,
+      .m-pill.on:hover::after,
+      .fab:hover::after,
+      .nav-add:hover::after {
+        animation: btnSheen 560ms var(--ease-out);
+      }
+      .bp.sec:hover, .bsm:not(.primary):not(.ghost):hover, .ib:hover,
+      .fl button:not(.on):not(.bank-pill):hover,
+      .chips button:not(.on):not(.bank-pill):hover,
+      .m-pill:not(.on):hover, .dup:hover, .font-opt:hover {
+        transform: translateY(-1px);
+        filter: brightness(0.985);
+      }
+      .fab:hover {
+        transform: translateY(-2px) scale(1.07);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 22px rgba(10, 128, 122, .40);
+      }
+      .fl button.bank-pill:hover, .chips button.bank-pill:hover {
+        opacity: .92;
+        transform: translateY(-1px) scale(1.03);
+      }
+    }
+
+    /* Onda de toque/clique (ripple) */
+    .btn-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .24;
+      transform: scale(0);
+      pointer-events: none;
+      z-index: 2;
+      animation: btnRipple 480ms var(--ease-out) forwards;
+    }
+    .bp:not(.sec) .btn-ripple,
+    .sv .btn-ripple,
+    .bsm.primary .btn-ripple,
+    .fl button.on:not(.bank-pill) .btn-ripple,
+    .chips button.on:not(.bank-pill) .btn-ripple,
+    .m-pill.on .btn-ripple,
+    .fab .btn-ripple,
+    .bank-pill .btn-ripple,
+    .sign-pill .btn-ripple {
+      background: rgba(255, 255, 255, .62);
+      opacity: .42;
+    }
+
+    @keyframes btnRipple {
+      to { transform: scale(2.6); opacity: 0; }
+    }
+    @keyframes btnSheen {
+      0% { transform: translateX(-160%) skewX(-18deg); }
+      100% { transform: translateX(340%) skewX(-18deg); }
+    }
+    @keyframes pillSettle {
+      0% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+    @keyframes navIconPop {
+      0% { transform: scale(0.84) translateY(2px); }
+      60% { transform: scale(1.14) translateY(-1.5px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes fabPop {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: .95; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button, .bnav button svg, .fab {
+        transition: none !important;
+        animation: none !important;
+      }
+      .btn-ripple, .btn-sheen-go::after {
+        display: none !important;
+      }
+    }
+
+    /* =========================================================================
+       POLISH PRO: NÉVOA NO TOPO, TRILHO SEGMENTADO, FAIXA DO BANCO & TRANSIÇÃO
+       ========================================================================= */
+    .top-mist {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(114px + env(safe-area-inset-top, 0px));
+      background: var(--top-mist);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Sombra dura em 45° mantida especificamente nas fontes pixel (Silkscreen / Press Start 2P) */
+    :root[data-font-kind="pixel"] .topbar-title {
+      text-shadow: var(--title-shd-px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root[data-font-kind="pixel"]:not([data-theme="light"]) .topbar-title {
+        text-shadow: none;
+        filter: var(--title-glow-px);
+      }
+    }
+    :root[data-theme="dark"][data-font-kind="pixel"] .topbar-title {
+      text-shadow: none;
+      filter: var(--title-glow-px);
+    }
+
+    /* Filtros em trilho único (Segmented Control): todos os botões visíveis e clicáveis, sem excesso de caixinhas */
+    .fl:not(.bank-bar) {
+      background: var(--seg-bg);
+      padding: 4px;
+      border-radius: 15px;
+      gap: 4px;
+      box-shadow: inset 0 0 0 1px var(--card-ln);
+    }
+    .fl.sm:not(.bank-bar) {
+      border-radius: 13px;
+      padding: 3.5px;
+    }
+    .fl:not(.bank-bar) button:not(.bank-pill):not(.on) {
+      background: transparent;
+      box-shadow: none;
+      color: var(--mut);
+    }
+    .fl:not(.bank-bar) button:not(.bank-pill) {
+      border-radius: 11px;
+    }
+    .fl.sm:not(.bank-bar) button:not(.bank-pill) {
+      border-radius: 9.5px;
+    }
+
+    /* Assinatura discreta de cor em cada cartão (Santander, Itaú, Nubank) */
+    .card.bank-accent {
+      border-left: 4px solid var(--bank-c, var(--ac));
+    }
+    .card.bank-accent.due-urgent-card {
+      border-left-color: var(--bank-c, #dc2626);
+    }
+    .card.bank-accent.due-soon-card {
+      border-left-color: var(--bank-c, #d97706);
+    }
+
+    /* Arrastar cards de fatura em aberto para reordenar */
+    .card-sort-list {
+      display: block;
+    }
+    .card-drag-h {
+      width: 20px;
+      height: 28px;
+      margin-left: -6px;
+      margin-right: 2px;
+      opacity: .55;
+      font-size: 14px;
+    }
+    .card.card-dragging {
+      opacity: .5;
+      transform: scale(0.985);
+      box-shadow: 0 10px 26px rgba(10, 40, 52, .22);
+    }
+    .card.card-drop-before {
+      box-shadow: 0 -4px 0 0 var(--ac), var(--shd);
+    }
+    .card.card-drop-after {
+      box-shadow: 0 4px 0 0 var(--ac), var(--shd);
+    }
+    .card-order-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -4px 2px 8px;
+    }
+    .card-order-reset {
+      background: none;
+      border: 0;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--acd);
+      border-radius: 8px;
+    }
+
+    /* Transição suave ao trocar de aba ou mês */
+    #app.app-enter {
+      animation: viewEnter 200ms var(--ease-out);
+    }
+    @keyframes viewEnter {
+      0% { opacity: 0.68; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #app.app-enter { animation: none !important; }
+    }
   </style>
 </head>
 <body>
   <div class="sea-bg" aria-hidden="true"></div>
+  <div class="top-mist" aria-hidden="true"></div>
   <div class="ptr-pill" id="ptrPill" aria-hidden="true">↓ Puxe para atualizar</div>
   <div class="back-edge-pill" id="backEdgePill" aria-hidden="true">‹ Voltar</div>
   <div class="w" id="app"></div>
@@ -2925,21 +3239,20 @@
     }
 
     const DISP_FONTS = [
-      { id: "silkscreen", name: "Silkscreen", tag: "bitmap game nítida", stack: "'Silkscreen', 'DM Sans', monospace", wt: "700", size: "30px", mob: "26px", ls: "-0.04em", pSize: "18px" },
-      { id: "jersey25", name: "Jersey 25", tag: "pixel quadrada e grossinha", stack: "'Jersey 25', 'DM Sans', sans-serif", wt: "400", size: "35px", mob: "31px", ls: "0.02em", pSize: "24px" },
-      { id: "handjet", name: "Handjet", tag: "pixel/bitmap com acentos grandes", stack: "'Handjet', 'DM Sans', sans-serif", wt: "700", size: "35px", mob: "31px", ls: "0.04em", pSize: "24px" },
-      { id: "bungee", name: "Bungee", tag: "arcade grossa (acentos cheios)", stack: "'Bungee', 'DM Sans', sans-serif", wt: "400", size: "29px", mob: "25px", ls: "0.01em", pSize: "19px" },
-      { id: "rubikmono", name: "Rubik Mono One", tag: "larga e blocada estilo game", stack: "'Rubik Mono One', monospace", wt: "400", size: "24px", mob: "20px", ls: "-0.04em", pSize: "15px" },
-      { id: "press2p", name: "Press Start 2P", tag: "8-bit clássico (encolhe acento)", stack: "'Press Start 2P', monospace", wt: "400", size: "22px", mob: "18px", ls: "-0.02em", pSize: "13px" }
+      { id: "sora", name: "Sora", tag: "geométrica bold e espaçada (padrão)", stack: "'Sora', 'DM Sans', sans-serif", wt: "800", size: "28px", mob: "24px", ls: "0.10em", pSize: "19px", pixel: false },
+      { id: "fraunces", name: "Fraunces", tag: "serifa editorial forte", stack: "'Fraunces', Georgia, serif", wt: "800", size: "29px", mob: "25px", ls: "0.08em", pSize: "20px", pixel: false },
+      { id: "silkscreen", name: "Silkscreen", tag: "bitmap game (com sombra 45°)", stack: "'Silkscreen', 'DM Sans', monospace", wt: "700", size: "30px", mob: "26px", ls: "0.03em", pSize: "17px", pixel: true },
+      { id: "press2p", name: "Press Start 2P", tag: "arcade 8-bit (com sombra 45°)", stack: "'Press Start 2P', monospace", wt: "400", size: "22px", mob: "18px", ls: "0.02em", pSize: "13px", pixel: true }
     ];
 
     function applyDispFont(id) {
       const pick = DISP_FONTS.find(f => f.id === id) || DISP_FONTS[0];
       document.documentElement.style.setProperty("--font-disp", pick.stack);
-      document.documentElement.style.setProperty("--font-disp-wt", pick.wt || "700");
-      document.documentElement.style.setProperty("--font-disp-size", pick.size || "30px");
-      document.documentElement.style.setProperty("--font-disp-mob", pick.mob || "26px");
-      document.documentElement.style.setProperty("--font-disp-ls", pick.ls || "0px");
+      document.documentElement.style.setProperty("--font-disp-wt", pick.wt || "800");
+      document.documentElement.style.setProperty("--font-disp-size", pick.size || "28px");
+      document.documentElement.style.setProperty("--font-disp-mob", pick.mob || "24px");
+      document.documentElement.style.setProperty("--font-disp-ls", pick.ls || "0.08em");
+      document.documentElement.setAttribute("data-font-kind", pick.pixel ? "pixel" : "clean");
       lsSet(FONT_KEY, pick.id);
     }
 
@@ -3581,7 +3894,7 @@
        5. CARTÕES, ASSINATURAS, PARCELAS, METAS E INVESTIMENTOS
        ========================================================================= */
     const CARD_NAMES = ["Nubank", "Santander", "Itaú", "Não identificado"];
-    const CARD_COLORS = { "Nubank": "#8a05be", "Santander": "#ec0000", "Itaú": "#ff7a00", "Não identificado": "#8f95ab" };
+    const CARD_COLORS = { "Nubank": "#820ad1", "Santander": "#ec0000", "Itaú": "#ff6200", "Não identificado": "#8f95ab" };
     const FREQ_LABEL = { mensal: "mês", trimestral: "tri", anual: "ano" };
     const CARD_DEF = { "Santander": { close: 24, pay: 3, off: 1 }, "Itaú": { close: 24, pay: 3, off: 1 }, "Nubank": { close: 5, pay: 12, off: 0 } };
 
@@ -3614,6 +3927,86 @@
       if (dt.getUTCFullYear() !== yyyy || dt.getUTCMonth() !== mm - 1 || dt.getUTCDate() !== dd) return null;
       return `${yyyy}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
     };
+
+    /** Formata dígitos puros como moeda brasileira (auto-centavos estilo Itaú: 256390 -> 2.563,90) */
+    function formatCentsBr(raw, allowNeg) {
+      const s = String(raw || "");
+      const neg = allowNeg && /^\s*-/.test(s);
+      const digits = s.replace(/\D/g, "").replace(/^0+/, "");
+      if (!digits) return neg ? "-" : "";
+      const cents = Number(digits.slice(0, 12));
+      const fmt = (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return (neg ? "-" : "") + fmt;
+    }
+
+    /** Formata número para exibição com 2 casas decimais no campo de valor */
+    function fmtInputMoney(v) {
+      if (!Number.isFinite(v)) return "";
+      return round2(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    /** Aplica auto-centavos estilo Itaú em todos os campos de valor do modal (compatível com + − × ÷ =) */
+    function enhanceMoneyInputs(root) {
+      if (!root) return;
+      root.querySelectorAll('input[inputmode="decimal"], input[data-money]').forEach(inp => {
+        if (inp.dataset.moneyEnhanced) return;
+        inp.dataset.moneyEnhanced = "1";
+        const allowNeg = inp.id === "cbBankVal" || inp.dataset.allowNeg === "1";
+        const hasCalc = ["fv", "fVal", "eVal"].includes(inp.id) && !!(root.querySelector && root.querySelector(".calc-bar"));
+        if (!allowNeg) inp.setAttribute("inputmode", "numeric");
+
+        // Normaliza valor inicial (ex.: 12,5 -> 12,50) para que backspace/digitação não desloquem casas
+        if (inp.value && inp.value.trim()) {
+          const initNum = parseMoney(inp.value);
+          if (Number.isFinite(initNum) && (allowNeg || initNum > 0 || inp.value.trim() === "0" || inp.value.trim() === "0,00")) {
+            inp.value = fmtInputMoney(allowNeg ? initNum : Math.abs(initNum));
+          }
+        }
+
+        const formatLive = () => {
+          const raw = inp.value;
+          if (!raw) return;
+          if (hasCalc) {
+            const m = raw.match(/^(.*[+\-−×xX*\/÷]\s*)([^+\-−×xX*\/÷]*)$/);
+            if (m) {
+              const prefix = m[1];
+              const tail = m[2];
+              const opCh = prefix.trim().slice(-1);
+              // Depois de × ou ÷, deixa número livre (ex.: 100,00 / 2 pessoas -> 2, não 0,02!)
+              if (/[×xX*\/÷]/.test(opCh)) return;
+              // Depois de + ou −, aplica auto-centavos na nova parcela em reais
+              const fmtTail = tail.trim() ? formatCentsBr(tail, false) : "";
+              const next = prefix + fmtTail;
+              if (next !== raw) {
+                inp.value = next;
+                try { inp.setSelectionRange(next.length, next.length); } catch (e) {}
+              }
+              return;
+            }
+          }
+          const next = formatCentsBr(raw, allowNeg);
+          if (next !== raw) {
+            inp.value = next;
+            try { inp.setSelectionRange(next.length, next.length); } catch (e) {}
+          }
+        };
+
+        // Cola inteligente: "12,5" ou "R$ 80" cola como "12,50" / "80,00" sem perder o decimal
+        inp.addEventListener("paste", (e) => {
+          const text = (e.clipboardData || window.clipboardData)?.getData("text");
+          if (!text) return;
+          const ev = evalMoney(text);
+          if (Number.isFinite(ev.val) && (allowNeg || ev.val >= 0)) {
+            e.preventDefault();
+            inp.value = fmtInputMoney(allowNeg ? ev.val : Math.abs(ev.val));
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        });
+
+        // Registra em fase de captura (antes de oninput do modal) para o preview já ler o valor formatado
+        inp.addEventListener("input", formatLive, true);
+      });
+    }
 
     /** Converte visualmente todos os <input type="date"> de um container para DD/MM/AAAA mantendo o calendário nativo no ícone 📅 */
     function enhanceBrDates(root) {
@@ -5026,7 +5419,7 @@
       return `
         ${topHeader(cn(cardCat))}
         <button class="bk" data-action="card-cat-back">‹ Faturas</button>
-        <div class="fl sm">
+        <div class="fl sm bank-bar">
           <button class="${cardFilter === "all" ? "on" : ""}" data-action="cards-card" data-val="all">Todos</button>
           ${cardsAvail.map(c => bankBtn(c, cardFilter === c, `data-action="cards-card" data-val="${esc(c)}"`)).join("")}
         </div>
@@ -5054,6 +5447,38 @@
         }).join("") || '<div class="card mut">Nenhum lançamento desta categoria neste filtro.</div>'}`;
     }
 
+    /** Ordena os cartões em foco: ordem arrastada pela usuária ou ordem cronológica por vencimento (em aberto/não paga primeiro) */
+    function sortFocusCards(entries) {
+      const custom = Array.isArray((cartoes.cfg || {})._cardOrder) ? cartoes.cfg._cardOrder : null;
+      const dueKey = (e) => {
+        if (!e) return "9999-99-99";
+        if (e.invc) return dueOf(e.invc) || "9999-99-99";
+        if (e.s && e.s.d) return e.s.d;
+        return "9999-99-99";
+      };
+      const paidRank = (e) => {
+        if (!e) return 2;
+        if (e.invc) return isInvoicePaid(e.invc) ? 1 : 0;
+        if (e.s) return e.s.paid ? 1 : 0;
+        return 2;
+      };
+      const bankName = (e) => e.bank || (e.invc && e.invc.card) || (e.s && e.s.card) || "";
+      return entries.slice().sort((a, b) => {
+        if (custom && custom.length) {
+          const ia = custom.indexOf(bankName(a));
+          const ib = custom.indexOf(bankName(b));
+          if (ia !== -1 || ib !== -1) {
+            if (ia === -1) return 1;
+            if (ib === -1) return -1;
+            if (ia !== ib) return ia - ib;
+          }
+        }
+        const pa = paidRank(a), pb = paidRank(b);
+        if (pa !== pb) return pa - pb;
+        return dueKey(a).localeCompare(dueKey(b)) || bankName(a).localeCompare(bankName(b));
+      });
+    }
+
     function renderCardFaturas() {
       const FIRST = ["Santander", "Itaú", "Nubank"];
       const cardsAvail = [...new Set([...FIRST, ...cartoes.invoices.map(i => i.card)])];
@@ -5076,15 +5501,15 @@
       const visibleBanks = BANKS.filter(b => cardFilter === "all" || cardFilter === b);
       const isAtualMode = cardMonth === "atual";
 
-      // Seleciona as faturas em foco para o card de Total + exibição principal
-      const focusByBank = visibleBanks.map(b => {
+      // Seleciona as faturas em foco para o card de Total + exibição principal (cronológico por vencimento ou ordem arrastada)
+      const focusByBank = sortFocusCards(visibleBanks.map(b => {
         if (isAtualMode) {
           return { bank: b, invc: openInvs.find(i => i.card === b) || null };
         }
         const match = invs.filter(i => i.card === b && invPayMonth(i) === cardMonth)
           .sort((a, b2) => b2.close.localeCompare(a.close))[0] || null;
         return { bank: b, invc: match };
-      });
+      }));
 
       const heroTotal = round2(sum(focusByBank.filter(x => x.invc), x => invCurrent(x.invc)));
       const heroLabel = isAtualMode
@@ -5139,7 +5564,8 @@
           <div class="bar"><i style="width:${(v / mx * 100).toFixed(1)}%;background:${esc(cc(c))}"></i></div>
         </div>`).join("") || '<div class="mut">Sem gastos neste filtro.</div>';
 
-      const invoiceCard = (invc) => {
+      const canDragCards = cardFilter === "all" && isAtualMode && focusByBank.length > 1;
+      const invoiceCard = (invc, draggable) => {
         const its = items.filter(x => x.inv === invc.id).sort((a, b) => a.d.localeCompare(b.d));
         const par = sum(its.filter(x => x.par), x => x.v);
         const expanded = openInv === invc.id;
@@ -5225,14 +5651,20 @@
           diffBannerHtml = `<div class="mut" style="margin-top:5px">Extrato (${esc(dmy(payTx.d))}): <b>${esc(R(paidV))}</b> · <span class="pos"><b>${diffInfo.okDismissed ? "conferido ✓" : "bate ✓"}</b></span></div>`;
         }
 
+        const bankColor = CARD_COLORS[invc.card] || "#8f95ab";
+        const dragAttr = draggable ? ` data-bank-card="${esc(invc.card)}"` : "";
+        const dragHandleHtml = draggable ? `<span class="drag-h card-drag-h" data-drag-bank="${esc(invc.card)}" title="Arrastar para reordenar" aria-label="Reordenar ${esc(invc.card)}">⋮⋮</span>` : "";
         return `
-          <div class="card${cardDueClass}" data-inv-card="${esc(invc.id)}">
+          <div class="card bank-accent${cardDueClass}" style="--bank-c:${esc(bankColor)}" data-inv-card="${esc(invc.id)}"${dragAttr}>
             <div class="row" data-action="inv-open" data-id="${esc(invc.id)}" style="cursor:pointer">
-              <div>
-                <div>${cardDot(invc.card)}<b>${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b>${isCurrentBadge}${payBadge}${dueUrgencyBadge}</div>
-                <div class="mut">${invc.est ? "fecha ~" : "fecha "}${esc(dmy(invc.close))}${dueStr ? ` · vence ${esc(dmy(dueStr))}` : ""} · ${its.length} lanç.${par ? ` · parc. ${esc(R(par))}` : ""}</div>
+              <div style="display:flex;align-items:center;gap:4px;min-width:0;flex:1">
+                ${dragHandleHtml}
+                <div style="min-width:0">
+                  <div>${cardDot(invc.card)}<b>${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b>${isCurrentBadge}${payBadge}${dueUrgencyBadge}</div>
+                  <div class="mut">${invc.est ? "fecha ~" : "fecha "}${esc(dmy(invc.close))}${dueStr ? ` · vence ${esc(dmy(dueStr))}` : ""} · ${its.length} lanç.${par ? ` · parc. ${esc(R(par))}` : ""}</div>
+                </div>
               </div>
-              <div style="text-align:right"><b style="font-size:18px">${esc(R(cur))}</b><div class="mut">${invc.open ? (hasReal ? "real " : "lançado ") : ""}${expanded ? "▲" : "▼"}</div></div>
+              <div style="text-align:right;flex:none"><b style="font-size:18px">${esc(R(cur))}</b><div class="mut">${invc.open ? (hasReal ? "real " : "lançado ") : ""}${expanded ? "▲" : "▼"}</div></div>
             </div>
             ${dueWeekendNote}
             ${diffBannerHtml}
@@ -5267,34 +5699,48 @@
           </div>`;
       };
 
-      const focusCardsHtml = focusByBank.map(({ bank, invc }) => {
-        if (invc) return invoiceCard(invc);
+      const hasCustomCardOrder = Array.isArray((cartoes.cfg || {})._cardOrder) && cartoes.cfg._cardOrder.length > 0;
+      const focusCardsInner = focusByBank.map(({ bank, invc }) => {
+        if (invc) return invoiceCard(invc, canDragCards);
+        const bankColor = CARD_COLORS[bank] || "#8f95ab";
+        const dragAttr = canDragCards ? ` data-bank-card="${esc(bank)}"` : "";
+        const dragHandleHtml = canDragCards ? `<span class="drag-h card-drag-h" data-drag-bank="${esc(bank)}" title="Arrastar para reordenar" aria-label="Reordenar ${esc(bank)}">⋮⋮</span>` : "";
         return `
-          <div class="card" style="padding:13px 16px">
+          <div class="card bank-accent" style="padding:13px 16px;--bank-c:${esc(bankColor)}"${dragAttr}>
             <div class="row">
-              <div>${cardDot(bank)}<b>${esc(bank)}</b><div class="mut">${isAtualMode ? "Sem fatura em aberto carregada" : `Sem fatura em ${esc(mname(cardMonth))}`}</div></div>
+              <div style="display:flex;align-items:center;gap:4px">
+                ${dragHandleHtml}
+                <div>${cardDot(bank)}<b>${esc(bank)}</b><div class="mut">${isAtualMode ? "Sem fatura em aberto carregada" : `Sem fatura em ${esc(mname(cardMonth))}`}</div></div>
+              </div>
               <button class="bsm" data-launch-card="${esc(bank)}">+ Lançar</button>
             </div>
           </div>`;
       }).join("");
+      const focusCardsHtml = canDragCards
+        ? `${hasCustomCardOrder ? '<div class="card-order-bar"><button type="button" class="card-order-reset" data-action="reset-card-order">↻ Ordenar por vencimento</button></div>' : ""}<div class="card-sort-list">${focusCardsInner}</div>`
+        : focusCardsInner;
 
       const futureInvs = openInvs.filter(i => !currentOpenIds.has(i.id));
       const byBank = (list) => BANKS.filter(b => list.some(i => i.card === b))
-        .map(b => list.filter(i => i.card === b).map(invoiceCard).join("")).join("");
+        .map(b => list.filter(i => i.card === b).map(i => invoiceCard(i, false)).join("")).join("");
+
+      const searchHtml = cardFilter === "all"
+        ? `<div class="search-box">
+             <span class="search-ic">🔍</span>
+             <input id="cardSearch" type="search" placeholder="Buscar compra, loja ou categoria nos cartões..." value="${esc(cardSearch)}" autocomplete="off">
+             ${cardSearch ? '<button class="search-clr" data-action="clear-card-search" aria-label="Limpar busca">×</button>' : ""}
+           </div>
+           <div id="cardSearchResults">${renderCardSearchResults()}</div>`
+        : "";
 
       return `
-        <div class="fl sm">
+        <div class="fl sm bank-bar">
           <button class="${cardFilter === "all" ? "on" : ""}" data-action="cards-card" data-val="all">Todos</button>
           ${cardsAvail.map(c => bankBtn(c, cardFilter === c, `data-action="cards-card" data-val="${esc(c)}"`)).join("")}
         </div>
         ${heroHtml}
         ${applePayReviewHtml(true)}
-        <div class="search-box">
-          <span class="search-ic">🔍</span>
-          <input id="cardSearch" type="search" placeholder="Buscar compra, loja ou categoria nos cartões..." value="${esc(cardSearch)}" autocomplete="off">
-          ${cardSearch ? '<button class="search-clr" data-action="clear-card-search" aria-label="Limpar busca">×</button>' : ""}
-        </div>
-        <div id="cardSearchResults">${renderCardSearchResults()}</div>
+        ${searchHtml}
         ${focusCardsHtml}
         <div class="card">
           <div class="row" style="margin-bottom:6px">
@@ -5562,21 +6008,21 @@
         const cmHome = T0.slice(0, 7);
         const isHomeCurMonth = mo === cmHome;
         const schedAll = cardInvoiceSchedule();
-        const homeCardEntries = ["Santander", "Itaú", "Nubank"].map(b => {
+        const homeCardEntries = sortFocusCards(["Santander", "Itaú", "Nubank"].map(b => {
           if (isHomeCurMonth) {
             const openInvB = cartoes.invoices.filter(i => i.open && i.card === b).sort((a, b2) => a.close.localeCompare(b2.close))[0] || null;
-            return openInvB ? { kind: "inv", invc: openInvB } : null;
+            return openInvB ? { kind: "inv", bank: b, invc: openInvB } : null;
           }
           const byDue = cartoes.invoices
             .filter(i => i.card === b && (i.due ? i.due.slice(0, 7) : invPayMonth(i)) === mo)
             .sort((a, b2) => b2.close.localeCompare(a.close))[0] || null;
-          if (byDue) return { kind: "inv", invc: byDue };
+          if (byDue) return { kind: "inv", bank: b, invc: byDue };
           if (mo > cmHome) {
             const predS = schedAll.find(s => s.card === b && s.payMon === mo && s.pred.value > 0);
-            if (predS) return { kind: "pred", s: predS };
+            if (predS) return { kind: "pred", bank: b, s: predS };
           }
           return null;
-        }).filter(Boolean);
+        }).filter(Boolean));
 
         const homeCardsTot = round2(sum(homeCardEntries, e => e.kind === "inv" ? invCurrent(e.invc) : e.s.pred.value));
         const homeCardsTitle = isHomeCurMonth
@@ -6098,7 +6544,15 @@
       const appEl = document.getElementById("app");
       const oldStrip = tab === "prev" ? appEl.querySelector("#prevStrip") : null;
       const keepLeft = oldStrip ? oldStrip.scrollLeft : null;
+      const viewKey = `${tab}|${mo}|${cardTab}|${cardFilter}|${cardMonth}|${cd || ""}|${cardCat || ""}|${catTab}|${catPeriod}|${listScope}`;
+      const viewChanged = !!(window._lastViewKey && window._lastViewKey !== viewKey);
+      window._lastViewKey = viewKey;
       appEl.innerHTML = h;
+      if (viewChanged) {
+        appEl.classList.remove("app-enter");
+        void appEl.offsetWidth;
+        appEl.classList.add("app-enter");
+      }
       if (tab === "prev") {
         const st = appEl.querySelector("#prevStrip");
         const active = appEl.querySelector("[data-active-pill]");
@@ -6166,7 +6620,7 @@
         if (el.id === "fv" || el.id === "fVal" || el.id === "eVal") {
           const ev = evalMoney(el.value);
           if (ev.isExpr && Number.isFinite(ev.val) && ev.val > 0) {
-            el.value = String(ev.val).replace(".", ",");
+            el.value = fmtInputMoney(ev.val);
             el.dispatchEvent(new Event("input", { bubbles: true }));
           }
         }
@@ -6273,6 +6727,7 @@
 
       document.body.appendChild(o);
       enhanceBrDates(o);
+      enhanceMoneyInputs(o);
       if (overlayCount === 0) { bodyOverflowBefore = document.body.style.overflow || ""; document.body.style.overflow = "hidden"; }
       overlayCount++;
       const removeEl = o.remove.bind(o);
@@ -6458,7 +6913,7 @@
           const ev = evalMoney(inputEl.value);
           if (ev.isExpr && Number.isFinite(ev.val) && ev.val > 0) {
             if (setSavedExpr) setSavedExpr(ev.expr, ev.val);
-            inputEl.value = String(ev.val).replace(".", ",");
+            inputEl.value = fmtInputMoney(ev.val);
             onUpdate();
           }
           return;
@@ -7374,8 +7829,8 @@
         ${(p.overridden || hasOvDate) ? '<button class="bp" data-a="reset" style="background:#6b7280">Voltar à estimativa</button>' : ""}
         <button class="dl" data-a="skip" style="color:var(--mut)">Ignorar esta fatura na previsão</button>`);
       const q = (s) => o.querySelector(s);
-      q("#fVal").value = String(p.value).replace(".", ",");
-      q("#fAvul").value = String(p.avg).replace(".", ",");
+      q("#fVal").value = fmtInputMoney(p.value);
+      q("#fAvul").value = fmtInputMoney(p.avg);
       q("#fPay").value = cfg.pay;
       o.onclick = (e) => {
         if (e.target === o) { o.remove(); return; }
@@ -7621,7 +8076,7 @@
         <button class="sv" data-a="ok">Salvar</button>
         <button class="dl" data-a="clear" style="color:var(--mut)">Remover valor real</button>`);
       const inp = o.querySelector("#fReal");
-      inp.value = Number.isFinite(invc.realVal) ? String(invc.realVal).replace(".", ",") : "";
+      inp.value = Number.isFinite(invc.realVal) ? fmtInputMoney(invc.realVal) : "";
       inp.focus();
       o.onclick = (e) => {
         if (e.target === o) { o.remove(); return; }
@@ -11366,7 +11821,7 @@
         <button class="sv" data-a="ok">${pre && pre.reactivate ? "Confirmar reativação" : "Salvar"}</button>
         ${id ? '<button class="dl" data-a="del">Excluir</button>' : ""}`);
       const q = (sel) => o.querySelector(sel);
-      q("#fName").value = s.n; q("#fVal").value = s.v ? String(s.v).replace(".", ",") : "";
+      q("#fName").value = s.n; q("#fVal").value = s.v ? fmtInputMoney(s.v) : "";
       q("#fDay").value = s.day || ""; q("#fNote").value = s.note || "";
 
       const bindYmMask = (el) => {
@@ -11612,7 +12067,7 @@
       }
 
       if (Date.now() - lastDragTs < 250) return;
-      if (e.target.closest("[data-drag-tx], [data-drag-est], [data-drag-inv]")) return;
+      if (e.target.closest("[data-drag-tx], [data-drag-est], [data-drag-inv], [data-drag-bank]")) return;
 
       const actEl = e.target.closest("[data-action]");
       if (actEl) {
@@ -11650,7 +12105,8 @@
         if (act === "cards-sub") { cardCat = null; cardTab = actEl.dataset.val; draw(); return; }
         if (act === "toggle-future") { showFuture = !showFuture; draw(); return; }
         if (act === "toggle-closed") { showClosed = !showClosed; draw(); return; }
-        if (act === "cards-card") { cardFilter = actEl.dataset.val; draw(); return; }
+        if (act === "cards-card") { cardFilter = actEl.dataset.val; if (cardFilter !== "all") cardSearch = ""; draw(); return; }
+        if (act === "reset-card-order") { if (cartoes.cfg) delete cartoes.cfg._cardOrder; save(false, "Ordenou cartões por vencimento"); draw(); showToast("Cartões ordenados por vencimento ✓"); return; }
         if (act === "inv-open") { openInv = openInv === actEl.dataset.id ? null : actEl.dataset.id; draw(); return; }
         if (act === "new-sub") { subModal(null); return; }
         if (act === "new-citem") { citemNewModal(); return; }
@@ -12107,7 +12563,7 @@
           if (dragState) return;
           const t = e.touches[0];
           const target = e.target;
-          if (target && target.closest && target.closest("input, textarea, select, [data-drag-tx], [data-drag-est], [data-drag-inv]")) return;
+          if (target && target.closest && target.closest("input, textarea, select, [data-drag-tx], [data-drag-est], [data-drag-inv], [data-drag-bank]")) return;
 
           const hasOv = !!document.querySelector(".ov");
           const navOpen = document.body.classList.contains("nav-open");
@@ -12249,6 +12705,106 @@
       document.addEventListener("gesturestart", (e) => { e.preventDefault(); }, { passive: false });
       document.addEventListener("gesturechange", (e) => { if (e.scale > 1) e.preventDefault(); }, { passive: false });
       document.addEventListener("touchmove", (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+      // Arrastar cards de fatura em aberto para reordenar em Cartões -> Todos
+      (function initCardDragReorder() {
+        let cDrag = null;
+        const clearMarkers = () => {
+          document.querySelectorAll(".card-drop-before, .card-drop-after").forEach(el => {
+            el.classList.remove("card-drop-before", "card-drop-after");
+          });
+        };
+        document.getElementById("app").addEventListener("pointerdown", (e) => {
+          const handle = e.target && e.target.closest ? e.target.closest("[data-drag-bank]") : null;
+          if (!handle) return;
+          const cardEl = handle.closest(".card[data-bank-card]");
+          const list = cardEl && cardEl.closest(".card-sort-list");
+          if (!cardEl || !list) return;
+          e.preventDefault();
+          e.stopPropagation();
+          try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+          cDrag = { bank: handle.dataset.dragBank, cardEl, list, pointerId: e.pointerId, target: null, pos: "after" };
+          cardEl.classList.add("card-dragging");
+        });
+        document.addEventListener("pointermove", (e) => {
+          if (!cDrag || e.pointerId !== cDrag.pointerId) return;
+          e.preventDefault();
+          clearMarkers();
+          const cards = [...cDrag.list.querySelectorAll(".card[data-bank-card]")].filter(c => c !== cDrag.cardEl);
+          let best = null, pos = "after";
+          for (const c of cards) {
+            const rect = c.getBoundingClientRect();
+            if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
+              best = c;
+              pos = e.clientY < rect.top + rect.height / 2 ? "before" : "after";
+              break;
+            }
+          }
+          if (!best && cards.length) {
+            const firstR = cards[0].getBoundingClientRect();
+            const lastR = cards[cards.length - 1].getBoundingClientRect();
+            if (e.clientY < firstR.top) { best = cards[0]; pos = "before"; }
+            else if (e.clientY > lastR.bottom) { best = cards[cards.length - 1]; pos = "after"; }
+          }
+          if (best) {
+            best.classList.add(pos === "before" ? "card-drop-before" : "card-drop-after");
+            cDrag.target = best;
+            cDrag.pos = pos;
+          }
+        }, { passive: false });
+        const finishCardDrag = (e) => {
+          if (!cDrag || (e && e.pointerId !== undefined && e.pointerId !== cDrag.pointerId)) return;
+          const { bank, cardEl, list, target, pos } = cDrag;
+          cardEl.classList.remove("card-dragging");
+          clearMarkers();
+          cDrag = null;
+          lastDragTs = Date.now();
+          if (!target) return;
+          const order = [...list.querySelectorAll(".card[data-bank-card]")].map(c => c.dataset.bankCard).filter(Boolean);
+          const filtered = order.filter(b => b !== bank);
+          const idx = filtered.indexOf(target.dataset.bankCard);
+          if (idx < 0) return;
+          filtered.splice(pos === "before" ? idx : idx + 1, 0, bank);
+          cartoes.cfg = cartoes.cfg || {};
+          cartoes.cfg._cardOrder = filtered;
+          save(false, "Reordenou cards dos cartões");
+          draw();
+          showToast("Ordem dos cartões salva ✓");
+        };
+        document.addEventListener("pointerup", finishCardDrag);
+        document.addEventListener("pointercancel", finishCardDrag);
+      })();
+
+      // Motion tátil nos botões (onda de toque/clique + brilho deslizante)
+      (function initButtonMotion() {
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+        const RIPPLE_SEL = ".bp, .sv, .bsm, .fl button, .chips button, .ib, .fab, .m-pill, .dup, .cat-ic-btn, .font-opt, .sign-pill, .nav-sync, .nav-add, .tabs button[data-t], .tabs button[data-nav-act], .bnav button";
+        const SHEEN_SEL = ".bp:not(.sec), .sv, .bsm.primary, .fl button.on:not(.bank-pill), .chips button.on:not(.bank-pill), .m-pill.on, .fab, .nav-add";
+        document.addEventListener("pointerdown", (e) => {
+          if (reduced && reduced.matches) return;
+          if (e.button && e.button !== 0) return;
+          const btn = e.target && e.target.closest ? e.target.closest(RIPPLE_SEL) : null;
+          if (!btn || btn.disabled) return;
+          const rect = btn.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height, 40);
+          const rip = document.createElement("span");
+          rip.className = "btn-ripple";
+          rip.style.width = size + "px";
+          rip.style.height = size + "px";
+          rip.style.left = (e.clientX - rect.left - size / 2) + "px";
+          rip.style.top = (e.clientY - rect.top - size / 2) + "px";
+          btn.appendChild(rip);
+          const rm = () => { if (rip.parentNode) rip.remove(); };
+          rip.addEventListener("animationend", rm, { once: true });
+          setTimeout(rm, 560);
+          if (btn.matches(SHEEN_SEL)) {
+            btn.classList.remove("btn-sheen-go");
+            void btn.offsetWidth;
+            btn.classList.add("btn-sheen-go");
+            setTimeout(() => btn.classList.remove("btn-sheen-go"), 580);
+          }
+        }, { passive: true });
+      })();
 
       draw();
       if (isGsConnected()) gsPull(true);
