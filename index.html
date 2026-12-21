@@ -2589,23 +2589,23 @@
       border-top: 1.5px dotted var(--ac);
     }
 
-    /* Fundos do Modo Mar (Dia cristalino e Noite bioluminescente) */
+    /* Fundos do Modo Mar (Dia cristalino e Noite bioluminescente — aceita .jpg, .jpeg ou .png) */
     :root {
-      --bg-img: url("./bg_mar_dia.jpg");
+      --bg-img: url("./bg_mar_dia.jpg"), url("./bg_mar_dia.jpeg"), url("./bg_mar_dia.png"), url("./bg-dia.jpg"), linear-gradient(180deg, #b8eef6 0%, #86dfe4 52%, #55cbd8 100%);
       --bg-wash: rgba(242, 252, 255, .08);
       --card-glass: rgba(255, 255, 255, .78);
       --card-ln: rgba(255, 255, 255, .78);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg-img: url("./bg_mar_noite.jpg");
+        --bg-img: url("./bg_mar_noite.jpg"), url("./bg_mar_noite.jpeg"), url("./bg_mar_noite.png"), url("./bg-noite.jpg"), linear-gradient(180deg, #041624 0%, #062436 52%, #031522 100%);
         --bg-wash: rgba(3, 12, 24, .16);
         --card-glass: rgba(10, 26, 46, .76);
         --card-ln: rgba(120, 224, 228, .24);
       }
     }
     :root[data-theme="dark"] {
-      --bg-img: url("./bg_mar_noite.jpg");
+      --bg-img: url("./bg_mar_noite.jpg"), url("./bg_mar_noite.jpeg"), url("./bg_mar_noite.png"), url("./bg-noite.jpg"), linear-gradient(180deg, #041624 0%, #062436 52%, #031522 100%);
       --bg-wash: rgba(3, 12, 24, .16);
       --card-glass: rgba(10, 26, 46, .76);
       --card-ln: rgba(120, 224, 228, .24);
@@ -6917,7 +6917,7 @@
                 <div class="mar-xp-track"><i class="mar-xp-fill" style="width:${mLv.xpInLvl}%"></i></div>
               </div>
               <div class="mar-buffs">
-                ${marConditions(P, S).map(b => `<button type="button" class="mar-buff ${b.cls}" data-buff-desc="${esc(b.desc)}" title="Toque para entender">${esc(b.text)} <span style="opacity:.55;font-size:10px">?</span></button>`).join("")}
+                ${marConditions(P, S).map(b => `<button type="button" class="mar-buff ${b.cls}" data-buff-desc="${esc(b.desc)}" title="Toque para entender">${esc(b.text)}</button>`).join("")}
               </div>
               ${safeToSpendInlineHtml(P, tot)}
             </div>`
