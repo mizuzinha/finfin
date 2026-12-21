@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#16a390" id="metaTheme">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Fredoka:wght@500;600&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Coiny&family=DM+Sans:wght@400;500;700&family=DynaPuff:wght@600;700&family=Pixelify+Sans:wght@600;700&family=Righteous&family=Silkscreen:wght@700&family=Titan+One&display=swap">
   <link rel="icon" type="image/png" href="./favicon.png?v=5">
   <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=5">
   <style>
@@ -40,9 +40,12 @@
       --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--ac), var(--blue));
       --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .44), 0 4px 12px rgba(10, 128, 122, .25);
       --btn-tshd: 0 1px 1px rgba(0, 62, 58, .18);
-      --title-grad: linear-gradient(125deg, #066368, #129c8b 52%, #1caab8);
-      --title-glow: drop-shadow(0 1px 0 rgba(255, 255, 255, .62));
-      --font-disp: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+      --title-col: #054a54;
+      --title-shd: 0 0 16px rgba(255, 255, 255, .98), 0 0 7px rgba(255, 255, 255, .95), 0 1.5px 0 rgba(255, 255, 255, .92);
+      --title-grad: linear-gradient(125deg, #054a54, #0d7a72 55%, #1293a1);
+      --title-glow: none;
+      --font-disp: "DynaPuff", "DM Sans", system-ui, sans-serif;
+      --font-disp-size: 25px;
       box-sizing: border-box;
     }
 
@@ -334,10 +337,10 @@
 
     /* Filtros segmentados */
     .fl { display: flex; gap: 8px; margin-top: 2px; margin-bottom: 12px; }
-    .fl button { flex: 1; padding: 9px 8px; border-radius: 12px; border: 1px solid var(--ln); background: var(--card); font-size: 14px; font-weight: 500; }
-    .fl button.on:not(.bank-pill) { background: var(--btn-grad); color: var(--on-ac); border-color: transparent; font-weight: 700; box-shadow: var(--btn-shd); text-shadow: var(--btn-tshd); }
+    .fl button { flex: 1; padding: 10px 9px; border-radius: 12px; border: 0; box-shadow: inset 0 0 0 1px var(--ln); background: var(--card); font-size: 14px; font-weight: 500; }
+    .fl button.on:not(.bank-pill) { background: var(--btn-grad); color: var(--on-ac); border: 0; font-weight: 700; box-shadow: var(--btn-shd); text-shadow: var(--btn-tshd); }
     .fl.sm { margin-bottom: 10px; }
-    .fl.sm button { padding: 7px 6px; font-size: 13px; border-radius: 10px; }
+    .fl.sm button { padding: 8px 7px; font-size: 13px; border-radius: 10px; }
 
     .subbar {
       display: flex;
@@ -483,8 +486,8 @@
     input:focus, select:focus { outline: 2px solid var(--ac); }
 
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-    .chips button { border: 1px solid var(--ln); background: var(--bg); border-radius: 20px; padding: 8px 12px; font-size: 14px; }
-    .chips button.on:not(.bank-pill) { background: var(--btn-grad); color: var(--on-ac); border-color: transparent; box-shadow: var(--btn-shd); text-shadow: var(--btn-tshd); }
+    .chips button { border: 0; box-shadow: inset 0 0 0 1px var(--ln); background: var(--bg); border-radius: 20px; padding: 9px 13px; font-size: 14px; }
+    .chips button.on:not(.bank-pill) { border: 0; background: var(--btn-grad); color: var(--on-ac); box-shadow: var(--btn-shd); text-shadow: var(--btn-tshd); }
 
     .sv { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: var(--btn-grad); color: var(--on-ac); font-weight: 700; text-shadow: var(--btn-tshd); margin-top: 8px; box-shadow: var(--btn-shd); }
     .dl { width: 100%; padding: 12px; border: 0; background: none; color: var(--neg); margin-top: 4px; border-radius: 12px; font-weight: 600; }
@@ -597,7 +600,17 @@
       background: var(--ctrl-bg);
       border-color: var(--card-ln);
     }
-    .fl button.on:not(.bank-pill) { background: var(--btn-grad); border-color: transparent; color: var(--on-ac); box-shadow: var(--btn-shd); text-shadow: var(--btn-tshd); }
+    .fl button:not(.bank-pill):not(.on) {
+      border: 0;
+      box-shadow: inset 0 0 0 1px var(--card-ln);
+    }
+    .fl button.on:not(.bank-pill) {
+      border: 0;
+      background: var(--btn-grad);
+      color: var(--on-ac);
+      box-shadow: var(--btn-shd);
+      text-shadow: var(--btn-tshd);
+    }
     .hero { background: var(--hb); border-color: var(--card-ln); }
     .hero.h2 { background: var(--hb2); }
     .pend-card { background: linear-gradient(90deg, var(--warn-bg), var(--card-glass) 62%); }
@@ -629,20 +642,47 @@
     }
     .topbar-title {
       font-family: var(--font-disp);
-      font-size: 24px;
+      font-size: var(--font-disp-size, 25px);
       font-weight: 700;
-      letter-spacing: -.45px;
-      line-height: 1.15;
+      letter-spacing: 0px;
+      line-height: 1.18;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      padding: 1px 4px;
+      padding: 2px 8px;
+      color: var(--title-col);
+      text-shadow: var(--title-shd);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .topbar-title {
+        background: var(--title-grad);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: none;
+        filter: var(--title-glow);
+      }
+      :root:not([data-theme="light"]) .font-opt .fo-sample {
+        background: var(--title-grad);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+    }
+    :root[data-theme="dark"] .topbar-title {
       background: var(--title-grad);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      text-shadow: none;
       filter: var(--title-glow);
+    }
+    :root[data-theme="dark"] .font-opt .fo-sample {
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     .mon-bar {
       display: flex;
@@ -682,13 +722,11 @@
       background: var(--ac2);
     }
     .font-opt .fo-sample {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 700;
-      letter-spacing: -.3px;
-      background: var(--title-grad);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      letter-spacing: 0px;
+      color: var(--title-col);
+      line-height: 1.2;
     }
     .font-opt .fo-meta {
       font-size: 12px;
@@ -713,8 +751,13 @@
       text-transform: capitalize;
       text-align: center;
       color: var(--tx);
+      text-shadow: 0 0 12px rgba(255, 255, 255, .88), 0 1px 0 rgba(255, 255, 255, .75);
       line-height: 1.15;
     }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .mon-btn { text-shadow: none; }
+    }
+    :root[data-theme="dark"] .mon-btn { text-shadow: none; }
     .mon-btn:hover { background: var(--ac2); }
 
     /* Alerta discreto no topo só quando sincronizando ou com erro */
@@ -961,9 +1004,10 @@
     .m-pill {
       flex: 0 0 auto;
       min-width: 96px;
-      padding: 9px 12px;
+      padding: 10px 13px;
       border-radius: 14px;
-      border: 1.5px solid var(--card-ln);
+      border: 0;
+      box-shadow: inset 0 0 0 1.5px var(--card-ln);
       background: var(--card-glass);
       text-align: left;
       display: flex;
@@ -974,8 +1018,8 @@
     .m-pill .mp-v { font-size: 14px; font-weight: 700; color: var(--tx); }
     .m-pill .mp-v.neg { color: var(--neg); }
     .m-pill.on {
+      border: 0;
       background: var(--btn-grad);
-      border-color: transparent;
       box-shadow: var(--btn-shd);
       text-shadow: var(--btn-tshd);
     }
@@ -1142,7 +1186,7 @@
     /* Topo limpo e bem dimensionado em telas de celular */
     @media (max-width: 520px) {
       .topbar { gap: 5px; }
-      .topbar-title { font-size: 22px; }
+      .topbar-title { font-size: calc(var(--font-disp-size, 25px) - 2px); }
       .ib { width: 38px; height: 38px; font-size: 17px; border-radius: 11px; }
       .mon-bar .ib { width: 32px; height: 32px; font-size: 15px; }
       .mon-btn { font-size: 15px; padding: 4px 6px; }
@@ -2864,16 +2908,18 @@
     }
 
     const DISP_FONTS = [
-      { id: "bricolage", name: "Bricolage Grotesque", tag: "display moderna", stack: '"Bricolage Grotesque", "DM Sans", sans-serif' },
-      { id: "outfit", name: "Outfit", tag: "geométrica leve", stack: '"Outfit", "DM Sans", sans-serif' },
-      { id: "jakarta", name: "Plus Jakarta Sans", tag: "limpa e premium", stack: '"Plus Jakarta Sans", "DM Sans", sans-serif' },
-      { id: "fredoka", name: "Fredoka", tag: "redondinha suave", stack: '"Fredoka", "DM Sans", sans-serif' },
-      { id: "fraunces", name: "Fraunces", tag: "serifa macia", stack: '"Fraunces", Georgia, serif' }
+      { id: "dynapuff", name: "DynaPuff", tag: "gordinha fofa (vibe Lemon Ice)", stack: '"DynaPuff", "DM Sans", sans-serif', size: "26px" },
+      { id: "coiny", name: "Coiny", tag: "bolha grossinha divertida", stack: '"Coiny", "DM Sans", sans-serif', size: "25px" },
+      { id: "titan", name: "Titan One", tag: "super encorpada e marcante", stack: '"Titan One", "DM Sans", sans-serif', size: "25px" },
+      { id: "righteous", name: "Righteous", tag: "geométrica estilosa", stack: '"Righteous", "DM Sans", sans-serif', size: "25px" },
+      { id: "pixelify", name: "Pixelify Sans", tag: "pixel moderna bem legível", stack: '"Pixelify Sans", "DM Sans", sans-serif', size: "26px" },
+      { id: "silkscreen", name: "Silkscreen", tag: "bitmap game bem nítida", stack: '"Silkscreen", "DM Sans", sans-serif', size: "19px" }
     ];
 
     function applyDispFont(id) {
       const pick = DISP_FONTS.find(f => f.id === id) || DISP_FONTS[0];
       document.documentElement.style.setProperty("--font-disp", pick.stack);
+      document.documentElement.style.setProperty("--font-disp-size", pick.size || "25px");
       lsSet(FONT_KEY, pick.id);
     }
 
@@ -6298,9 +6344,10 @@
           <div class="mut" style="margin:3px 0 8px">Toque para testar ao vivo nos títulos das abas:</div>
           <div id="fontPickList">
             ${DISP_FONTS.map(f => {
-              const curF = lsGet(FONT_KEY) || "bricolage";
+              const savedF = lsGet(FONT_KEY);
+              const curF = DISP_FONTS.some(x => x.id === savedF) ? savedF : DISP_FONTS[0].id;
               return `<button type="button" class="font-opt${curF === f.id ? " on" : ""}" data-font="${esc(f.id)}">
-                <span class="fo-sample" style="font-family:${f.stack}">Resumo · Previsão</span>
+                <span class="fo-sample" style="font-family:${f.stack};${f.id === "silkscreen" ? "font-size:15px" : ""}">Resumo · Cartões</span>
                 <span class="fo-meta"><b>${esc(f.name)}</b><br>${esc(f.tag)}</span>
               </button>`;
             }).join("")}
