@@ -2406,28 +2406,34 @@
       border-left-color: var(--bank-c, #d97706);
     }
 
-    /* Arrastar cards de fatura em aberto para reordenar */
+    /* Arrastar cards de fatura em aberto (FLIP ao vivo + encaixe suave ao soltar) */
     .card-sort-list {
       display: block;
+      position: relative;
+    }
+    .card-sort-list .card[data-bank-card] {
+      will-change: transform;
     }
     .card-drag-h {
-      width: 20px;
-      height: 28px;
-      margin-left: -6px;
+      width: 24px;
+      height: 34px;
+      margin-left: -8px;
       margin-right: 2px;
-      opacity: .55;
-      font-size: 14px;
+      opacity: .58;
+      font-size: 15px;
     }
     .card.card-dragging {
-      opacity: .5;
-      transform: scale(0.985);
-      box-shadow: 0 10px 26px rgba(10, 40, 52, .22);
+      position: relative;
+      z-index: 25;
+      opacity: .96;
+      box-shadow: 0 18px 38px rgba(4, 34, 48, .24), 0 4px 12px rgba(0, 0, 0, .10);
+      transition: box-shadow 180ms ease !important;
+      pointer-events: none;
     }
-    .card.card-drop-before {
-      box-shadow: 0 -4px 0 0 var(--ac), var(--shd);
-    }
-    .card.card-drop-after {
-      box-shadow: 0 4px 0 0 var(--ac), var(--shd);
+    .card.card-settling {
+      position: relative;
+      z-index: 25;
+      transition: transform 240ms var(--ease-spring), box-shadow 220ms var(--ease-out) !important;
     }
     .card-order-bar {
       display: flex;
@@ -12706,13 +12712,22 @@
       document.addEventListener("gesturechange", (e) => { if (e.scale > 1) e.preventDefault(); }, { passive: false });
       document.addEventListener("touchmove", (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
-      // Arrastar cards de fatura em aberto para reordenar em Cartões -> Todos
+      // Arrastar cards de fatura em aberto com animação ao vivo (FLIP + encaixe suave ao soltar)
       (function initCardDragReorder() {
         let cDrag = null;
-        const clearMarkers = () => {
-          document.querySelectorAll(".card-drop-before, .card-drop-after").forEach(el => {
-            el.classList.remove("card-drop-before", "card-drop-after");
-          });
+        const flipAnimate = (el, oldVisualTop) => {
+          el.style.transition = "none";
+          el.style.transform = "";
+          const newNatTop = el.getBoundingClientRect().top;
+          const delta = oldVisualTop - newNatTop;
+          if (Math.abs(delta) < 0.5) return;
+          el.style.transform = `translate3d(0, ${delta}px, 0)`;
+          void el.offsetWidth;
+          el.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+          el.style.transform = "translate3d(0, 0, 0)";
+          const clean = () => { el.style.transition = ""; el.style.transform = ""; };
+          el.addEventListener("transitionend", clean, { once: true });
+          setTimeout(clean, 260);
         };
         document.getElementById("app").addEventListener("pointerdown", (e) => {
           const handle = e.target && e.target.closest ? e.target.closest("[data-drag-bank]") : null;
@@ -12723,53 +12738,81 @@
           e.preventDefault();
           e.stopPropagation();
           try { handle.setPointerCapture(e.pointerId); } catch (err) {}
-          cDrag = { bank: handle.dataset.dragBank, cardEl, list, pointerId: e.pointerId, target: null, pos: "after" };
+          const listTop = list.getBoundingClientRect().top;
+          const initOrder = [...list.querySelectorAll(".card[data-bank-card]")].map(c => c.dataset.bankCard);
+          cDrag = {
+            cardEl,
+            list,
+            pointerId: e.pointerId,
+            grabOffsetY: e.clientY - (listTop + cardEl.offsetTop),
+            cardH: cardEl.offsetHeight,
+            initOrder
+          };
+          cardEl.classList.remove("card-settling");
           cardEl.classList.add("card-dragging");
+          cardEl.style.transform = "translate3d(0, 0, 0) scale(1.025)";
         });
         document.addEventListener("pointermove", (e) => {
           if (!cDrag || e.pointerId !== cDrag.pointerId) return;
           e.preventDefault();
-          clearMarkers();
-          const cards = [...cDrag.list.querySelectorAll(".card[data-bank-card]")].filter(c => c !== cDrag.cardEl);
-          let best = null, pos = "after";
-          for (const c of cards) {
-            const rect = c.getBoundingClientRect();
-            if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
-              best = c;
-              pos = e.clientY < rect.top + rect.height / 2 ? "before" : "after";
-              break;
+          const { cardEl, list, grabOffsetY, cardH } = cDrag;
+          const listTop = list.getBoundingClientRect().top;
+          const desiredOffsetTop = (e.clientY - listTop) - grabOffsetY;
+          const desiredCenter = desiredOffsetTop + cardH / 2;
+
+          let swapped = true;
+          let guard = 0;
+          while (swapped && guard++ < 8) {
+            swapped = false;
+            const prev = cardEl.previousElementSibling;
+            if (prev && prev.matches && prev.matches(".card[data-bank-card]")) {
+              if (desiredCenter < prev.offsetTop + prev.offsetHeight * 0.55) {
+                const oldTop = prev.getBoundingClientRect().top;
+                list.insertBefore(cardEl, prev);
+                flipAnimate(prev, oldTop);
+                swapped = true;
+                continue;
+              }
+            }
+            const next = cardEl.nextElementSibling;
+            if (next && next.matches && next.matches(".card[data-bank-card]")) {
+              if (desiredCenter > next.offsetTop + next.offsetHeight * 0.45) {
+                const oldTop = next.getBoundingClientRect().top;
+                list.insertBefore(next, cardEl);
+                flipAnimate(next, oldTop);
+                swapped = true;
+              }
             }
           }
-          if (!best && cards.length) {
-            const firstR = cards[0].getBoundingClientRect();
-            const lastR = cards[cards.length - 1].getBoundingClientRect();
-            if (e.clientY < firstR.top) { best = cards[0]; pos = "before"; }
-            else if (e.clientY > lastR.bottom) { best = cards[cards.length - 1]; pos = "after"; }
-          }
-          if (best) {
-            best.classList.add(pos === "before" ? "card-drop-before" : "card-drop-after");
-            cDrag.target = best;
-            cDrag.pos = pos;
-          }
+
+          const dy = desiredOffsetTop - cardEl.offsetTop;
+          cardEl.style.transform = `translate3d(0, ${dy}px, 0) scale(1.025)`;
         }, { passive: false });
         const finishCardDrag = (e) => {
           if (!cDrag || (e && e.pointerId !== undefined && e.pointerId !== cDrag.pointerId)) return;
-          const { bank, cardEl, list, target, pos } = cDrag;
-          cardEl.classList.remove("card-dragging");
-          clearMarkers();
+          const { cardEl, list, initOrder } = cDrag;
           cDrag = null;
           lastDragTs = Date.now();
-          if (!target) return;
-          const order = [...list.querySelectorAll(".card[data-bank-card]")].map(c => c.dataset.bankCard).filter(Boolean);
-          const filtered = order.filter(b => b !== bank);
-          const idx = filtered.indexOf(target.dataset.bankCard);
-          if (idx < 0) return;
-          filtered.splice(pos === "before" ? idx : idx + 1, 0, bank);
-          cartoes.cfg = cartoes.cfg || {};
-          cartoes.cfg._cardOrder = filtered;
-          save(false, "Reordenou cards dos cartões");
-          draw();
-          showToast("Ordem dos cartões salva ✓");
+          const newOrder = [...list.querySelectorAll(".card[data-bank-card]")].map(c => c.dataset.bankCard).filter(Boolean);
+          const changed = newOrder.join("|") !== initOrder.join("|");
+
+          cardEl.classList.remove("card-dragging");
+          cardEl.classList.add("card-settling");
+          requestAnimationFrame(() => {
+            cardEl.style.transform = "translate3d(0, 0, 0) scale(1)";
+          });
+
+          setTimeout(() => {
+            cardEl.classList.remove("card-settling");
+            cardEl.style.transform = "";
+            if (changed) {
+              cartoes.cfg = cartoes.cfg || {};
+              cartoes.cfg._cardOrder = newOrder;
+              save(false, "Reordenou cards dos cartões");
+              draw();
+              showToast("Ordem dos cartões salva ✓");
+            }
+          }, 240);
         };
         document.addEventListener("pointerup", finishCardDrag);
         document.addEventListener("pointercancel", finishCardDrag);
