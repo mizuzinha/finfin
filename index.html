@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-title" content="Finfin">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#007a8c" id="metaTheme">
+  <meta name="theme-color" content="#139c8c" id="metaTheme">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
   <link rel="icon" type="image/png" href="./favicon.png?v=5">
   <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=5">
@@ -22,10 +22,10 @@
       --tx: #072936;
       --mut: #3c6573;
       --ln: #bae8f0;
-      --ac: #007a8c;
-      --acd: #055666;
-      --ac2: #d8f8fa;
-      --blue: #0277a8;
+      --ac: #139c8c;
+      --acd: #0b6b61;
+      --ac2: #daf6f0;
+      --blue: #189ba6;
       --pink: #c9356b;
       --neg: #c9356b;
       --pos: #0a7c72;
@@ -230,8 +230,8 @@
     .li:last-child { border: 0; }
     .li.sched {
       opacity: 1;
-      border-left: 4px solid #0d8ea8;
-      background: linear-gradient(90deg, rgba(13, 142, 168, .11), transparent);
+      border-left: 4px solid #199ca3;
+      background: linear-gradient(90deg, rgba(25, 156, 163, .12), transparent);
       padding-left: 8px;
       margin-left: -4px;
       border-radius: 4px;
@@ -261,7 +261,7 @@
       margin-left: 4px;
       vertical-align: middle;
     }
-    .b-sched { background: #0d8ea8; color: #fff; }
+    .b-sched { background: #199ca3; color: #fff; }
     .b-pend { background: #f4b8d3; color: #7a1c48; }
     .b-est { background: rgba(154, 126, 232, .12); color: #6e4ec4; border: 1px dashed #9a7ee8; }
     .b-real { background: var(--ac2); color: var(--acd); }
@@ -375,7 +375,7 @@
     .rv .mut { font-size: 11px; }
     .pp { opacity: .62; }
     .es { border-left: 3px dashed #9a7ee8; background: linear-gradient(90deg, rgba(154, 126, 232, .12), transparent); }
-    .sc { border-left: 4px solid #0d8ea8; background: linear-gradient(90deg, rgba(13, 142, 168, .11), transparent); }
+    .sc { border-left: 4px solid #199ca3; background: linear-gradient(90deg, rgba(25, 156, 163, .12), transparent); }
     .pd { border-left: 4px solid #e278a8; background: linear-gradient(90deg, rgba(244, 184, 211, .28), transparent); }
     .pr.nc { opacity: .75; }
     .td { margin: 8px 12px; text-align: center; font-size: 12px; font-weight: 700; color: var(--on-ac); background: var(--acd); border-radius: 8px; padding: 2px; }
@@ -446,7 +446,7 @@
       padding: 0;
     }
 
-    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]), select, textarea {
       font: inherit;
       font-size: 16px;
       color: var(--tx);
@@ -1926,26 +1926,30 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 12px;
+      width: 100%;
+      padding: 9px 12px;
       border-radius: 12px;
       background: var(--bg);
       border: 1px solid var(--ln);
       margin: 6px 0 8px;
       cursor: pointer;
+      overflow: hidden;
     }
     .color-wheel-row input[type="color"] {
       -webkit-appearance: none;
       appearance: none;
-      width: 36px;
-      height: 36px;
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px;
+      flex: 0 0 38px;
       border: 2px solid var(--ln);
       border-radius: 50%;
-      padding: 0;
-      margin: 0;
+      padding: 0 !important;
+      margin: 0 !important;
       background: none;
       cursor: pointer;
-      flex: none;
       overflow: hidden;
+      display: block;
     }
     .color-wheel-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     .color-wheel-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
@@ -2780,7 +2784,7 @@
         lsDel(THEME_KEY);
       }
       const meta = document.getElementById("metaTheme");
-      if (meta) meta.setAttribute("content", isDarkActive() ? "#041320" : "#007a8c");
+      if (meta) meta.setAttribute("content", isDarkActive() ? "#041320" : "#139c8c");
       updateNavThemeLabel();
     }
 
@@ -2809,7 +2813,7 @@
           start_url: "./",
           display: "standalone",
           background_color: "#e4f8fa",
-          theme_color: "#007a8c",
+          theme_color: "#139c8c",
           icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml" }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
@@ -4732,14 +4736,39 @@
       const all = Object.values(inv);
       const dates = [...new Set(all.flatMap(i => (i.h || []).map(p => p[0])))].sort();
       const lastVal = (i, d) => { let v = 0; (i.h || []).forEach(p => { if (p[0] <= d) v = p[1]; }); return v; };
-      const shift = (ds, n) => new Date(Date.parse(ds) + n * 864e5).toISOString().slice(0, 10);
       const totals = dates.map(d => round2(sum(all, i => lastVal(i, d))));
-      return dates.map((d, n) => {
+      const invTxs = tx.filter(x => invOf(x) && isRealized(x));
+      const rows = [];
+      for (let n = 0; n < dates.length; n++) {
+        const d = dates[n];
         const prev = n ? dates[n - 1] : null;
         const diff = n ? round2(totals[n] - totals[n - 1]) : 0;
-        const moved = prev ? tx.some(x => invOf(x) && isRealized(x) && x.d >= shift(prev, -3) && x.d <= shift(d, 3)) : false;
-        return { d, prev, total: totals[n], diff, moved };
-      });
+        const days = prev ? Math.max(1, Math.round((Date.parse(d) - Date.parse(prev)) / 864e5)) : 1;
+        let moved = false;
+        if (prev) {
+          // Movimentações estritamente dentro do intervalo (prev, d]
+          const txsIn = invTxs.filter(x => x.d > prev && x.d <= d);
+          if (txsIn.length) {
+            const netIn = round2(sum(txsIn, x => -x.v));
+            const grossIn = round2(sum(txsIn, x => Math.abs(x.v)));
+            // Se houve movimentação no dia d, só marca se o saldo realmente refletiu algo compatível (evita marcar R$ 0,03 quando a movimentação ainda não entrou no saldo)
+            const tinyDiffVsBigFlow = Math.abs(netIn) >= 10 && Math.abs(diff) < Math.min(15, Math.abs(netIn) * 0.15);
+            if (!tinyDiffVsBigFlow && grossIn > 0) moved = true;
+          }
+          // Caso especial: movimentação feita no dia `prev` DEPOIS da atualização do saldo daquele dia (só refletiu em `d`)
+          if (!moved && !(rows[n - 1] && rows[n - 1].moved)) {
+            const txsPrev = invTxs.filter(x => x.d === prev);
+            if (txsPrev.length) {
+              const netPrev = round2(sum(txsPrev, x => -x.v));
+              if (Math.abs(netPrev) >= 10 && Math.abs(diff - netPrev) <= Math.max(40, Math.abs(netPrev) * 0.15)) {
+                moved = true;
+              }
+            }
+          }
+        }
+        rows.push({ d, prev, days, total: totals[n], diff, moved });
+      }
+      return rows;
     }
 
     function invDailyCardHtml() {
@@ -4747,7 +4776,8 @@
       if (!rows.length) return "";
       const last = rows.slice(-8).reverse();
       const clean = rows.slice(-10).filter(r => !r.moved);
-      const avg = clean.length ? round2(sum(clean, r => r.diff) / clean.length) : 0;
+      const cleanDays = sum(clean, r => r.days || 1);
+      const avg = clean.length && cleanDays > 0 ? round2(sum(clean, r => r.diff) / cleanDays) : 0;
       const cur = last[0];
       const sg = (v) => (v >= 0 ? "+" : "−") + R(Math.abs(v));
       const col = (v) => (v < 0 ? "neg" : "pos");
@@ -6990,9 +7020,9 @@
           <input type="color" id="cPick" value="${esc(color)}">
           <div style="flex:1;min-width:0">
             <div style="font-weight:700;font-size:14px">Escolher cor livre</div>
-            <div class="mut">Saturação, brilho e conta-gotas</div>
+            <div class="mut" style="font-size:12px">Espectro e conta-gotas</div>
           </div>
-          <span class="mut" id="cHex" style="font-weight:700">${esc(color.toUpperCase())}</span>
+          <span class="mut" id="cHex" style="flex:none;font-size:12px;font-weight:700">${esc(color.toUpperCase())}</span>
         </label>
         <div class="chips" id="ccol"></div>
         <button class="sv">Salvar</button>
