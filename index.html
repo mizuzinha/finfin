@@ -2589,35 +2589,89 @@
       border-top: 1.5px dotted var(--ac);
     }
 
-    /* Fundo 100% em código do Modo Mar (Dia luminoso com ondas orgânicas e Noite bioluminescente) */
+    /* Fundos do Modo Mar (Dia cristalino e Noite bioluminescente) */
     :root {
-      --bg-img:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 520 Q 240 465 480 515 T 960 510 T 1440 525 L1440 900 L0 900 Z' fill='%2322c7c0' opacity='.16'/%3E%3Cpath d='M0 615 Q 300 560 600 618 T 1200 605 T 1440 622 L1440 900 L0 900 Z' fill='%2316a8b8' opacity='.18'/%3E%3Cpath d='M0 715 Q 260 675 540 720 T 1120 708 T 1440 725 L1440 900 L0 900 Z' fill='%230b8f9c' opacity='.20'/%3E%3Cpath d='M0 520 Q 240 465 480 515 T 960 510 T 1440 525' fill='none' stroke='%23ffffff' stroke-width='2.5' opacity='.55'/%3E%3Cpath d='M0 615 Q 300 560 600 618 T 1200 605 T 1440 622' fill='none' stroke='%23ffffff' stroke-width='2' opacity='.42'/%3E%3Ccircle cx='210' cy='140' r='3' fill='%23ffffff' opacity='.75'/%3E%3Ccircle cx='228' cy='156' r='2' fill='%23ffffff' opacity='.55'/%3E%3Ccircle cx='1160' cy='190' r='3.5' fill='%23ffffff' opacity='.70'/%3E%3Ccircle cx='1210' cy='165' r='2' fill='%23ffffff' opacity='.50'/%3E%3Cpath d='M860 555 h44' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' opacity='.55'/%3E%3Cpath d='M320 650 h62' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' opacity='.48'/%3E%3Cpath d='M1040 745 h52' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' opacity='.40'/%3E%3C/svg%3E"),
-        radial-gradient(ellipse 72% 42% at 80% 6%, rgba(255, 250, 224, .82), transparent 62%),
-        radial-gradient(ellipse 64% 46% at 14% 16%, rgba(126, 245, 234, .52), transparent 64%),
-        radial-gradient(ellipse 75% 44% at 50% 94%, rgba(18, 174, 184, .34), transparent 68%),
-        linear-gradient(180deg, #e7fbff 0%, #cef5f7 44%, #b5ecec 100%);
-      --bg-wash: rgba(244, 253, 255, .10);
+      --bg-img: url("./bg_mar_dia.jpg");
+      --bg-wash: rgba(242, 252, 255, .08);
+      --card-glass: rgba(255, 255, 255, .78);
+      --card-ln: rgba(255, 255, 255, .78);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg-img:
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 525 Q 240 475 480 520 T 960 515 T 1440 530 L1440 900 L0 900 Z' fill='%23128090' opacity='.22'/%3E%3Cpath d='M0 625 Q 300 570 600 628 T 1200 615 T 1440 632 L1440 900 L0 900 Z' fill='%230d6278' opacity='.28'/%3E%3Cpath d='M0 730 Q 260 690 540 735 T 1120 722 T 1440 740 L1440 900 L0 900 Z' fill='%23073d56' opacity='.36'/%3E%3Cpath d='M0 525 Q 240 475 480 520 T 960 515 T 1440 530' fill='none' stroke='%235bf2e6' stroke-width='2' opacity='.36'/%3E%3Cpath d='M0 625 Q 300 570 600 628 T 1200 615 T 1440 632' fill='none' stroke='%2338d9f5' stroke-width='1.8' opacity='.28'/%3E%3Ccircle cx='180' cy='90' r='2' fill='%23e8fdff' opacity='.72'/%3E%3Ccircle cx='420' cy='62' r='1.6' fill='%237ef7ec' opacity='.65'/%3E%3Ccircle cx='780' cy='115' r='2.2' fill='%23ffffff' opacity='.70'/%3E%3Ccircle cx='1060' cy='76' r='1.8' fill='%237ef7ec' opacity='.65'/%3E%3Ccircle cx='1290' cy='142' r='2.2' fill='%23ffffff' opacity='.68'/%3E%3Ccircle cx='280' cy='670' r='2.2' fill='%234efce8' opacity='.42'/%3E%3Ccircle cx='980' cy='760' r='2.4' fill='%234efce8' opacity='.38'/%3E%3Cpath d='M680 565 h58' stroke='%2399fff5' stroke-width='2' stroke-linecap='round' opacity='.32'/%3E%3Cpath d='M710 645 h36' stroke='%2399fff5' stroke-width='1.8' stroke-linecap='round' opacity='.26'/%3E%3C/svg%3E"),
-          radial-gradient(ellipse 56% 36% at 76% 10%, rgba(126, 247, 236, .22), transparent 60%),
-          radial-gradient(ellipse 68% 44% at 18% 18%, rgba(28, 179, 189, .24), transparent 62%),
-          radial-gradient(ellipse 80% 45% at 50% 92%, rgba(10, 128, 122, .26), transparent 66%),
-          linear-gradient(180deg, #03111f 0%, #051e32 48%, #042538 100%);
-        --bg-wash: rgba(3, 14, 26, .18);
+        --bg-img: url("./bg_mar_noite.jpg");
+        --bg-wash: rgba(3, 12, 24, .16);
+        --card-glass: rgba(10, 26, 46, .76);
+        --card-ln: rgba(120, 224, 228, .24);
       }
     }
     :root[data-theme="dark"] {
-      --bg-img:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 525 Q 240 475 480 520 T 960 515 T 1440 530 L1440 900 L0 900 Z' fill='%23128090' opacity='.22'/%3E%3Cpath d='M0 625 Q 300 570 600 628 T 1200 615 T 1440 632 L1440 900 L0 900 Z' fill='%230d6278' opacity='.28'/%3E%3Cpath d='M0 730 Q 260 690 540 735 T 1120 722 T 1440 740 L1440 900 L0 900 Z' fill='%23073d56' opacity='.36'/%3E%3Cpath d='M0 525 Q 240 475 480 520 T 960 515 T 1440 530' fill='none' stroke='%235bf2e6' stroke-width='2' opacity='.36'/%3E%3Cpath d='M0 625 Q 300 570 600 628 T 1200 615 T 1440 632' fill='none' stroke='%2338d9f5' stroke-width='1.8' opacity='.28'/%3E%3Ccircle cx='180' cy='90' r='2' fill='%23e8fdff' opacity='.72'/%3E%3Ccircle cx='420' cy='62' r='1.6' fill='%237ef7ec' opacity='.65'/%3E%3Ccircle cx='780' cy='115' r='2.2' fill='%23ffffff' opacity='.70'/%3E%3Ccircle cx='1060' cy='76' r='1.8' fill='%237ef7ec' opacity='.65'/%3E%3Ccircle cx='1290' cy='142' r='2.2' fill='%23ffffff' opacity='.68'/%3E%3Ccircle cx='280' cy='670' r='2.2' fill='%234efce8' opacity='.42'/%3E%3Ccircle cx='980' cy='760' r='2.4' fill='%234efce8' opacity='.38'/%3E%3Cpath d='M680 565 h58' stroke='%2399fff5' stroke-width='2' stroke-linecap='round' opacity='.32'/%3E%3Cpath d='M710 645 h36' stroke='%2399fff5' stroke-width='1.8' stroke-linecap='round' opacity='.26'/%3E%3C/svg%3E"),
-        radial-gradient(ellipse 56% 36% at 76% 10%, rgba(126, 247, 236, .22), transparent 60%),
-        radial-gradient(ellipse 68% 44% at 18% 18%, rgba(28, 179, 189, .24), transparent 62%),
-        radial-gradient(ellipse 80% 45% at 50% 92%, rgba(10, 128, 122, .26), transparent 66%),
-        linear-gradient(180deg, #03111f 0%, #051e32 48%, #042538 100%);
-      --bg-wash: rgba(3, 14, 26, .18);
+      --bg-img: url("./bg_mar_noite.jpg");
+      --bg-wash: rgba(3, 12, 24, .16);
+      --card-glass: rgba(10, 26, 46, .76);
+      --card-ln: rgba(120, 224, 228, .24);
+    }
+
+    /* Nível & barra de progresso da reserva no Modo Mar */
+    .mar-lvl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(10, 111, 100, .20);
+    }
+    :root[data-theme="dark"] .mar-lvl-top { border-bottom-color: rgba(126, 247, 236, .22); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .mar-lvl-top { border-bottom-color: rgba(126, 247, 236, .22); }
+    }
+    .mar-lvl-left { display: flex; align-items: center; gap: 7px; min-width: 0; cursor: pointer; }
+    .mar-lv-pill {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--btn-grad);
+      color: var(--on-ac);
+      box-shadow: 0 2px 6px rgba(10, 128, 122, .22);
+      flex: none;
+    }
+    .mar-lv-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ht);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mar-xp-wrap {
+      margin-top: 9px;
+      cursor: pointer;
+    }
+    .mar-xp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+    .mar-xp-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(10, 111, 100, .14);
+      overflow: hidden;
+    }
+    :root[data-theme="dark"] .mar-xp-track { background: rgba(255, 255, 255, .14); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .mar-xp-track { background: rgba(255, 255, 255, .14); }
+    }
+    .mar-xp-fill {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--ac), var(--blue));
+      transition: width 320ms var(--ease-out);
     }
 
     /* Selos de Condições da Maré (Modo Mar) */
@@ -2723,6 +2777,20 @@
       color: var(--acd);
     }
     .cmp-tag.quest { background: rgba(28, 179, 189, .18); color: var(--acd); }
+
+    .bkp-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .bkp-row .bp {
+      margin: 0;
+      padding: 9px 6px;
+      font-size: 12.5px;
+      text-align: center;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -2757,7 +2825,6 @@
 
     <button type="button" data-nav-act="undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Desfazer</span><span class="nav-sub" id="navUndoLbl"></span></button>
     <button type="button" data-nav-act="theme"><span id="navThemeIc" style="font-size:18px;width:20px;text-align:center;line-height:1">🌓</span><span>Tema</span><span class="nav-sub" id="navThemeLbl">Automático</span></button>
-    <button type="button" data-nav-act="compass"><span style="font-size:17px;width:20px;text-align:center;line-height:1">🧭</span><span>Bússola do Dia</span><span class="nav-sub">Rumo</span></button>
     <button type="button" data-nav-act="rpg"><span style="font-size:17px;width:20px;text-align:center;line-height:1">⚔️</span><span>Modo RPG</span><span class="nav-sub">D&amp;D</span></button>
     <button type="button" data-nav-act="settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configurações</span></button>
 
@@ -6322,6 +6389,25 @@
     /* =========================================================================
        MODO MAR: CONDIÇÕES DA MARÉ (POPOVER) + BÚSSOLA DO DIA
        ========================================================================= */
+    function marLevelMetrics() {
+      const es = emgStats();
+      const base = emg.base === "fixas" ? es.fixas : es.total;
+      const emgMonths = base > 0 ? es.value / base : 0;
+      const lvl = Math.max(1, Math.floor(emgMonths) + 1);
+      const xpInLvl = Math.min(99, Math.max(4, Math.round((emgMonths - Math.floor(emgMonths)) * 100)));
+      const titles = [
+        "Brisa da Manhã",
+        "Navegante Curiosa",
+        "Capitã da Maré",
+        "Guardiã das Águas",
+        "Mestra dos Corais",
+        "Farol do Horizonte",
+        "Rainha dos Mares"
+      ];
+      const title = titles[Math.min(titles.length - 1, Math.floor((lvl - 1) / 1.5))];
+      return { lvl, xpInLvl, title, emgMonths };
+    }
+
     function marConditions(P, S) {
       const es = emgStats();
       const base = emg.base === "fixas" ? es.fixas : es.total;
@@ -6806,18 +6892,30 @@
           : "";
 
         const endCur = P.end(P.ms[0]);
+        const mLv = marLevelMetrics();
         const heroTodayHtml = isHomeCurMonth
           ? `<div class="card hero">
-              <div class="row">
-                <span class="mut">Em conta hoje</span>
+              <div class="mar-lvl-top">
+                <div class="mar-lvl-left" data-action="go-inv" title="Abrir Investimentos">
+                  <span class="mar-lv-pill">NV.${mLv.lvl}</span>
+                  <span class="mar-lv-title">${esc(mLv.title)}</span>
+                </div>
                 <button type="button" class="act-link" data-action="check-bank-bal">Conferir saldo ›</button>
               </div>
+              <div class="mut">Em conta hoje</div>
               <button type="button" class="bal-tap" data-action="check-bank-bal" title="Conferir com o saldo do banco">
                 <div class="big">${esc(R(tot))}</div>
               </button>
               <button type="button" class="act-link" style="margin-top:2px;font-weight:600" data-action="go-prev-month" data-val="${esc(P.ms[0])}" title="Abrir fluxo na Previsão">
                 Fim do mês (${esc(monthEndDm(P.ms[0]))}): <b class="${endCur < 0 ? "neg" : ""}" style="${endCur < 0 ? "" : "color:var(--ht)"}">${esc(R(endCur))}</b> · ver previsão ›
               </button>
+              <div class="mar-xp-wrap" data-action="go-inv" title="Cada mês completo de reserva sobe seu nível">
+                <div class="mar-xp-head">
+                  <span class="mut" style="font-weight:700">🐚 Reserva ${mLv.emgMonths.toFixed(1).replace(".", ",")}m → NV.${mLv.lvl + 1}</span>
+                  <span class="mut" style="font-weight:700">${mLv.xpInLvl}%</span>
+                </div>
+                <div class="mar-xp-track"><i class="mar-xp-fill" style="width:${mLv.xpInLvl}%"></i></div>
+              </div>
               <div class="mar-buffs">
                 ${marConditions(P, S).map(b => `<button type="button" class="mar-buff ${b.cls}" data-buff-desc="${esc(b.desc)}" title="Toque para entender">${esc(b.text)} <span style="opacity:.55;font-size:10px">?</span></button>`).join("")}
               </div>
@@ -7529,27 +7627,16 @@
           ` : ""}
         </div>
 
-        <div style="margin-top:14px;padding-bottom:14px;border-bottom:1px solid var(--ln)">
-          <b>Fonte dos títulos</b>
-          <div class="mut" style="margin:3px 0 8px">Toque para testar ao vivo nos títulos das abas:</div>
-          <div id="fontPickList">
-            ${DISP_FONTS.map(f => {
-              const savedF = lsGet(FONT_KEY);
-              const curF = DISP_FONTS.some(x => x.id === savedF) ? savedF : DISP_FONTS[0].id;
-              return `<button type="button" class="font-opt${curF === f.id ? " on" : ""}" data-font="${esc(f.id)}">
-                <span class="fo-head"><b>${esc(f.name)}</b><span>${esc(f.tag)}</span></span>
-                <span class="fo-sample" style="font-family:${esc(f.stack)};font-weight:${esc(f.wt || "700")};font-size:${esc(f.pSize || "18px")};letter-spacing:${esc(f.ls || "0px")}">Previsão · Cartões</span>
-              </button>`;
-            }).join("")}
+        <div style="margin-top:12px">
+          <div class="row" style="align-items:baseline">
+            <b>Backup de segurança</b>
+            <span id="bkpInfo" class="${info.stale ? "neg" : "mut"}" style="font-size:12px;text-align:right">${esc(info.text.replace("Último backup JSON: ", "").replace("Nenhum backup JSON feito ainda neste aparelho.", "Nenhum feito ainda"))}</span>
           </div>
-        </div>
-
-        <div style="margin-top:14px">
-          <b>Backup de segurança</b>
-          <div id="bkpInfo" class="${info.stale ? "neg" : "mut"}" style="margin:4px 0 8px">${esc(info.text)}</div>
-          <button class="bp" data-a="csv">Exportar planilha (CSV)</button>
-          <button class="bp" style="background:#52636b" data-a="json">Exportar backup completo (JSON)</button>
-          <button class="bp sec" data-a="imp">Importar backup (JSON)</button>
+          <div class="bkp-row">
+            <button class="bp" data-a="csv">Exportar CSV</button>
+            <button class="bp" style="background:#52636b" data-a="json">Salvar JSON</button>
+            <button class="bp sec" data-a="imp">Importar</button>
+          </div>
         </div>
       `);
 
@@ -7588,7 +7675,7 @@
           exportData("json");
           const i2 = backupInfo();
           const el = o.querySelector("#bkpInfo");
-          if (el) { el.className = i2.stale ? "neg" : "mut"; el.textContent = i2.text; }
+          if (el) { el.className = i2.stale ? "neg" : "mut"; el.textContent = i2.text.replace("Último backup JSON: ", "").replace("Nenhum backup JSON feito ainda neste aparelho.", "Nenhum feito ainda"); }
           return;
         }
         if (a === "imp") { o.remove(); const inp = document.getElementById("impFile"); if (inp) { inp.value = ""; inp.click(); } return; }

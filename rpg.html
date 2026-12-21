@@ -2548,8 +2548,7 @@
        FINFIN RPG: TAVERNA D&D + NEON GAMER PIXEL ART THEME
        ========================================================================= */
     :root,
-    :root[data-theme="dark"],
-    :root[data-theme="light"] {
+    :root[data-theme="dark"] {
       --bg: #0b071c;
       --bg2: #140e2e;
       --card: #171133;
@@ -2895,6 +2894,311 @@
       border-left: 1.5px dotted var(--ac);
       border-top: 1.5px dotted var(--ac);
     }
+
+    .bkp-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .bkp-row .bp {
+      margin: 0;
+      padding: 9px 6px;
+      font-size: 12.5px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       FINFIN RPG DIA (TEMA CLARO · PERGAMINHO ILUMINADO COM BRILHINHOS)
+       ========================================================================= */
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+      --bg: #f6f0e2;
+      --bg2: #fbf7ee;
+      --card: #fffdf7;
+      --card-glass: rgba(255, 253, 246, .84);
+      --card-ln: rgba(15, 148, 138, .36);
+      --nav-glass: rgba(252, 248, 238, .97);
+      --ctrl-bg: rgba(255, 252, 245, .90);
+      --seg-bg: rgba(240, 233, 218, .86);
+      --tx: #1f1738;
+      --mut: #62587e;
+      --ln: rgba(114, 96, 166, .22);
+      --ac: #0e9e8e;
+      --acd: #096f65;
+      --ac2: rgba(14, 158, 142, .14);
+      --blue: #7055e8;
+      --pink: #d62d6c;
+      --neg: #d62d6c;
+      --pos: #0b8768;
+      --warn: #b86e00;
+      --warn-bg: rgba(255, 214, 130, .28);
+      --gold: #a96900;
+      --xp: #6e48e6;
+      --shd: 0 4px 0 rgba(58, 46, 94, .14), 0 8px 20px rgba(38, 30, 68, .08);
+      --hb: linear-gradient(135deg, rgba(255, 248, 224, .92), rgba(226, 250, 246, .90) 54%, rgba(238, 230, 255, .92));
+      --hb2: linear-gradient(135deg, rgba(235, 228, 255, .92), rgba(224, 250, 244, .90));
+      --ht: #1c1434;
+      --hm: #594f78;
+      --on-ac: #ffffff;
+      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, #10a896, #7055e8);
+      --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 0 rgba(46, 36, 86, .22), 0 4px 12px rgba(16, 168, 150, .22);
+      --btn-tshd: 0 1px 1px rgba(24, 16, 54, .22);
+      --title-col: #2d1e5c;
+      --title-grad: linear-gradient(125deg, #8c5200, #0d8f82 48%, #5e3fd4);
+      --title-shd: 2px 2px 0 rgba(255, 255, 255, .92), 0 0 8px rgba(14, 158, 142, .18);
+      --title-shd-px: 2px 2px 0 rgba(255, 255, 255, .92), 0 0 8px rgba(14, 158, 142, .18);
+      --title-glow: drop-shadow(2px 2px 0 rgba(255, 255, 255, .95));
+      --title-glow-px: drop-shadow(2px 2px 0 rgba(255, 255, 255, .95));
+      --top-mist: linear-gradient(180deg, rgba(249, 244, 232, .78) 0%, rgba(249, 244, 232, .30) 56%, rgba(249, 244, 232, 0) 100%);
+      --bnav-bg: linear-gradient(180deg, #faf3e4, #efe6d4);
+      --bnav-ln: rgba(14, 158, 142, .30);
+      --bnav-ic: #6a5f8a;
+      --bnav-on: #09756a;
+      }
+    :root:not([data-theme="dark"]) .sea-bg {
+      background-color: #f6f0e2 !important;
+      background-image:
+        url("./bg_rpg_dia.jpg"),
+        radial-gradient(ellipse 68% 42% at 86% 10%, rgba(162, 235, 232, .45), transparent 62%),
+        radial-gradient(ellipse 65% 44% at 14% 88%, rgba(212, 198, 245, .42), transparent 62%),
+        linear-gradient(180deg, #faf5e8 0%, #f5efe0 55%, #efe9da 100%) !important;
+      background-size: cover, cover, cover, cover !important;
+      background-repeat: no-repeat !important;
+      background-position: center center !important;
+    }
+    :root:not([data-theme="dark"]) .sea-bg::after {
+      background: rgba(255, 251, 242, .08) !important;
+    }
+    :root:not([data-theme="dark"]) .card {
+      border: 2px solid var(--card-ln);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .85), 0 4px 0 rgba(62, 48, 98, .15), 0 6px 18px rgba(42, 32, 74, .07);
+    }
+    :root:not([data-theme="dark"]) .card.hero {
+      border-color: rgba(196, 134, 18, .48);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .85), 0 5px 0 rgba(120, 82, 16, .18), 0 8px 22px rgba(112, 85, 232, .12);
+    }
+    :root:not([data-theme="dark"]) .topbar-title {
+      filter: drop-shadow(2px 2px 0 rgba(255, 255, 255, .95)) !important;
+    }
+    :root:not([data-theme="dark"]) .bar, :root:not([data-theme="dark"]) .stk, :root:not([data-theme="dark"]) .rpg-track, :root:not([data-theme="dark"]) .boss-bar {
+      background: rgba(94, 78, 136, .14);
+      border-color: rgba(94, 78, 136, .24);
+      box-shadow: inset 0 1px 3px rgba(42, 32, 74, .12);
+    }
+    :root:not([data-theme="dark"]) .rpg-hud-top {
+      border-bottom-color: rgba(169, 105, 0, .28);
+    }
+    :root:not([data-theme="dark"]) .rpg-bars {
+      border-top-color: rgba(94, 78, 136, .16);
+    }
+    :root:not([data-theme="dark"]) .rpg-bar-tag.hp { color: #0a8a68; }
+    :root:not([data-theme="dark"]) .rpg-bar-tag.hp-low { color: #d62d6c; }
+    :root:not([data-theme="dark"]) .rpg-bar-tag.xp { color: #6340d6; }
+    :root:not([data-theme="dark"]) .rpg-lv {
+      background: linear-gradient(135deg, #ffd166, #f59e0b);
+      color: #24143a;
+      box-shadow: 0 2px 0 rgba(120, 74, 10, .28);
+    }
+    :root:not([data-theme="dark"]) .rpg-buff {
+      border-color: rgba(14, 158, 142, .36);
+      background: rgba(255, 255, 255, .72);
+      color: #08665d;
+    }
+    :root:not([data-theme="dark"]) .rpg-buff.debuff {
+      border-color: rgba(214, 45, 108, .40);
+      background: rgba(255, 230, 240, .86);
+      color: #9e1b4d;
+    }
+    :root:not([data-theme="dark"]) .rpg-buff.gold {
+      border-color: rgba(186, 122, 12, .40);
+      background: rgba(255, 245, 212, .86);
+      color: #7d4e00;
+    }
+    :root:not([data-theme="dark"]) .rpg-buff.active { outline-color: #0e9e8e; }
+    :root:not([data-theme="dark"]) .fin-pop {
+      background: #fffdf7;
+      color: #1f1738;
+      border: 1.5px dotted #0e9e8e;
+      box-shadow: 0 6px 0 rgba(58, 46, 94, .16), 0 10px 24px rgba(32, 24, 62, .14);
+    }
+    :root:not([data-theme="dark"]) .fin-pop::after { background: #fffdf7; }
+    :root:not([data-theme="dark"]) .d20-btn {
+      color: #9e6200 !important;
+      border-color: rgba(186, 122, 12, .45) !important;
+      background: linear-gradient(135deg, rgba(255, 236, 180, .82), rgba(232, 224, 255, .78)) !important;
+      box-shadow: 0 3px 0 rgba(88, 66, 118, .18);
+    }
+    :root:not([data-theme="dark"]) .fab {
+      border-color: rgba(255, 255, 255, .80);
+      box-shadow: 0 4px 0 rgba(48, 36, 86, .26), 0 8px 18px rgba(14, 158, 142, .30);
+    }
+    :root:not([data-theme="dark"]) .d20-quest-box {
+      background: #f7f1e3;
+      border-color: rgba(14, 158, 142, .40);
+    }
+    :root:not([data-theme="dark"]) .d20-tier { color: #9e6200; }
+    :root:not([data-theme="dark"]) .d20-tier.ok { color: #0b8768; }
+    :root:not([data-theme="dark"]) .d20-tier.fumble { color: #d62d6c; }
+    :root:not([data-theme="dark"]) .d20-kind-tag {
+      background: rgba(14, 158, 142, .14);
+      color: #08665d;
+      border-color: rgba(14, 158, 142, .34);
+    }
+    :root:not([data-theme="dark"]) .d20-kind-tag.quest {
+      background: rgba(245, 158, 11, .18);
+      color: #8a5200;
+      border-color: rgba(186, 122, 12, .40);
+    }
+    :root:not([data-theme="dark"]) .xp-float {
+      color: #a96900;
+      text-shadow: 2px 2px 0 #ffffff, 0 0 10px rgba(255, 209, 102, .65);
+    }
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f0e2;
+      --bg2: #fbf7ee;
+      --card: #fffdf7;
+      --card-glass: rgba(255, 253, 246, .84);
+      --card-ln: rgba(15, 148, 138, .36);
+      --nav-glass: rgba(252, 248, 238, .97);
+      --ctrl-bg: rgba(255, 252, 245, .90);
+      --seg-bg: rgba(240, 233, 218, .86);
+      --tx: #1f1738;
+      --mut: #62587e;
+      --ln: rgba(114, 96, 166, .22);
+      --ac: #0e9e8e;
+      --acd: #096f65;
+      --ac2: rgba(14, 158, 142, .14);
+      --blue: #7055e8;
+      --pink: #d62d6c;
+      --neg: #d62d6c;
+      --pos: #0b8768;
+      --warn: #b86e00;
+      --warn-bg: rgba(255, 214, 130, .28);
+      --gold: #a96900;
+      --xp: #6e48e6;
+      --shd: 0 4px 0 rgba(58, 46, 94, .14), 0 8px 20px rgba(38, 30, 68, .08);
+      --hb: linear-gradient(135deg, rgba(255, 248, 224, .92), rgba(226, 250, 246, .90) 54%, rgba(238, 230, 255, .92));
+      --hb2: linear-gradient(135deg, rgba(235, 228, 255, .92), rgba(224, 250, 244, .90));
+      --ht: #1c1434;
+      --hm: #594f78;
+      --on-ac: #ffffff;
+      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, #10a896, #7055e8);
+      --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 0 rgba(46, 36, 86, .22), 0 4px 12px rgba(16, 168, 150, .22);
+      --btn-tshd: 0 1px 1px rgba(24, 16, 54, .22);
+      --title-col: #2d1e5c;
+      --title-grad: linear-gradient(125deg, #8c5200, #0d8f82 48%, #5e3fd4);
+      --title-shd: 2px 2px 0 rgba(255, 255, 255, .92), 0 0 8px rgba(14, 158, 142, .18);
+      --title-shd-px: 2px 2px 0 rgba(255, 255, 255, .92), 0 0 8px rgba(14, 158, 142, .18);
+      --title-glow: drop-shadow(2px 2px 0 rgba(255, 255, 255, .95));
+      --title-glow-px: drop-shadow(2px 2px 0 rgba(255, 255, 255, .95));
+      --top-mist: linear-gradient(180deg, rgba(249, 244, 232, .78) 0%, rgba(249, 244, 232, .30) 56%, rgba(249, 244, 232, 0) 100%);
+      --bnav-bg: linear-gradient(180deg, #faf3e4, #efe6d4);
+      --bnav-ln: rgba(14, 158, 142, .30);
+      --bnav-ic: #6a5f8a;
+      --bnav-on: #09756a;
+    }
+    :root[data-theme="light"] .sea-bg {
+      background-color: #f6f0e2 !important;
+      background-image:
+        url("./bg_rpg_dia.jpg"),
+        radial-gradient(ellipse 68% 42% at 86% 10%, rgba(162, 235, 232, .45), transparent 62%),
+        radial-gradient(ellipse 65% 44% at 14% 88%, rgba(212, 198, 245, .42), transparent 62%),
+        linear-gradient(180deg, #faf5e8 0%, #f5efe0 55%, #efe9da 100%) !important;
+      background-size: cover, cover, cover, cover !important;
+      background-repeat: no-repeat !important;
+      background-position: center center !important;
+    }
+    :root[data-theme="light"] .sea-bg::after {
+      background: rgba(255, 251, 242, .08) !important;
+    }
+    :root[data-theme="light"] .card {
+      border: 2px solid var(--card-ln);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .85), 0 4px 0 rgba(62, 48, 98, .15), 0 6px 18px rgba(42, 32, 74, .07);
+    }
+    :root[data-theme="light"] .card.hero {
+      border-color: rgba(196, 134, 18, .48);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .85), 0 5px 0 rgba(120, 82, 16, .18), 0 8px 22px rgba(112, 85, 232, .12);
+    }
+    :root[data-theme="light"] .topbar-title {
+      filter: drop-shadow(2px 2px 0 rgba(255, 255, 255, .95)) !important;
+    }
+    :root[data-theme="light"] .bar, :root[data-theme="light"] .stk, :root[data-theme="light"] .rpg-track, :root[data-theme="light"] .boss-bar {
+      background: rgba(94, 78, 136, .14);
+      border-color: rgba(94, 78, 136, .24);
+      box-shadow: inset 0 1px 3px rgba(42, 32, 74, .12);
+    }
+    :root[data-theme="light"] .rpg-hud-top {
+      border-bottom-color: rgba(169, 105, 0, .28);
+    }
+    :root[data-theme="light"] .rpg-bars {
+      border-top-color: rgba(94, 78, 136, .16);
+    }
+    :root[data-theme="light"] .rpg-bar-tag.hp { color: #0a8a68; }
+    :root[data-theme="light"] .rpg-bar-tag.hp-low { color: #d62d6c; }
+    :root[data-theme="light"] .rpg-bar-tag.xp { color: #6340d6; }
+    :root[data-theme="light"] .rpg-lv {
+      background: linear-gradient(135deg, #ffd166, #f59e0b);
+      color: #24143a;
+      box-shadow: 0 2px 0 rgba(120, 74, 10, .28);
+    }
+    :root[data-theme="light"] .rpg-buff {
+      border-color: rgba(14, 158, 142, .36);
+      background: rgba(255, 255, 255, .72);
+      color: #08665d;
+    }
+    :root[data-theme="light"] .rpg-buff.debuff {
+      border-color: rgba(214, 45, 108, .40);
+      background: rgba(255, 230, 240, .86);
+      color: #9e1b4d;
+    }
+    :root[data-theme="light"] .rpg-buff.gold {
+      border-color: rgba(186, 122, 12, .40);
+      background: rgba(255, 245, 212, .86);
+      color: #7d4e00;
+    }
+    :root[data-theme="light"] .rpg-buff.active { outline-color: #0e9e8e; }
+    :root[data-theme="light"] .fin-pop {
+      background: #fffdf7;
+      color: #1f1738;
+      border: 1.5px dotted #0e9e8e;
+      box-shadow: 0 6px 0 rgba(58, 46, 94, .16), 0 10px 24px rgba(32, 24, 62, .14);
+    }
+    :root[data-theme="light"] .fin-pop::after { background: #fffdf7; }
+    :root[data-theme="light"] .d20-btn {
+      color: #9e6200 !important;
+      border-color: rgba(186, 122, 12, .45) !important;
+      background: linear-gradient(135deg, rgba(255, 236, 180, .82), rgba(232, 224, 255, .78)) !important;
+      box-shadow: 0 3px 0 rgba(88, 66, 118, .18);
+    }
+    :root[data-theme="light"] .fab {
+      border-color: rgba(255, 255, 255, .80);
+      box-shadow: 0 4px 0 rgba(48, 36, 86, .26), 0 8px 18px rgba(14, 158, 142, .30);
+    }
+    :root[data-theme="light"] .d20-quest-box {
+      background: #f7f1e3;
+      border-color: rgba(14, 158, 142, .40);
+    }
+    :root[data-theme="light"] .d20-tier { color: #9e6200; }
+    :root[data-theme="light"] .d20-tier.ok { color: #0b8768; }
+    :root[data-theme="light"] .d20-tier.fumble { color: #d62d6c; }
+    :root[data-theme="light"] .d20-kind-tag {
+      background: rgba(14, 158, 142, .14);
+      color: #08665d;
+      border-color: rgba(14, 158, 142, .34);
+    }
+    :root[data-theme="light"] .d20-kind-tag.quest {
+      background: rgba(245, 158, 11, .18);
+      color: #8a5200;
+      border-color: rgba(186, 122, 12, .40);
+    }
+    :root[data-theme="light"] .xp-float {
+      color: #a96900;
+      text-shadow: 2px 2px 0 #ffffff, 0 0 10px rgba(255, 209, 102, .65);
+    }
+
   </style>
 </head>
 <body>
@@ -2913,8 +3217,8 @@
       <b>Finfin RPG</b>
     </div>
 
-    <button data-t="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 3A2.5 2.5 0 0 0 4 5.5V18a3 3 0 0 0 3 3h10.5a2.5 2.5 0 0 0 2.5-2.5V17a1 1 0 0 0-1-1h-1.5V5.5A2.5 2.5 0 0 0 15 3H6.5zm2 4.5a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2h-4a1 1 0 0 1-1-1zm0 3.5a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.5a1 1 0 0 1 1-1h3a1 1 0 1 1 0 2h-3a1 1 0 0 1-1-1zM7 18a1 1 0 0 1 1-1h9.5v1.5a.5.5 0 0 1-.5.5H8a1 1 0 0 1-1-1z"/></svg><span>Diário</span></button>
-    <button data-t="list"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 2.5A1.5 1.5 0 0 0 3 4v16.4l2.1-1.6 2.1 1.6 2.1-1.6 2.1 1.6 2.1-1.6 2.1 1.6V17h1.4a3.5 3.5 0 0 0 0-7h-1.4V4a1.5 1.5 0 0 0-1.5-1.5h-9.6zm11.1 9.5v3h1.2a1.5 1.5 0 0 0 0-3h-1.2zM6.2 7a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.8a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.8a1 1 0 0 1 1-1h3.2a1 1 0 1 1 0 2H7.2a1 1 0 0 1-1-1z"/></svg><span>Taverna</span></button>
+    <button data-t="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12.6 2.3c-.2 2.4-2.1 3.7-3.4 5.4-1.2 1.6-1.9 3.2-1.9 5.1 0 2.7 2.1 4.7 4.7 4.7s4.7-2 4.7-4.7c0-2.1-.9-3.9-2.2-5.4-.3 1.2-1 2.1-2 2.5.4-1.9.8-4.7.1-7.6zm-.6 13.4c-1.2 0-2.1-.9-2.1-2.1 0-1.1.7-2 1.8-2.9.2 1 .8 1.7 1.6 2.1.5.3.8.8.8 1.4 0 .8-.9 1.5-2.1 1.5z"/><path d="M5.2 18.2l13.6 2.6a1 1 0 0 1-.4 2L4.8 20.2a1 1 0 0 1 .4-2z"/><path d="M18.8 18.2L5.2 20.8a1 1 0 0 0 .4 2l13.6-2.6a1 1 0 0 0-.4-2z"/></svg><span>Diário</span></button>
+    <button data-t="list"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V21l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21V3.5zm3 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg><span>Taverna</span></button>
     <button data-t="prev"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm-1.4 3.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zm4.8 4.4l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1zM7 18.8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.4a1.8 1.8 0 0 1-1.8 1.8H8.8A1.8 1.8 0 0 1 7 19.2v-.4z"/></svg><span>Oráculo</span></button>
     <button data-t="cards"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.3 3.7a1 1 0 0 0-.7-.3h-3.4a1 1 0 0 0-.7.3L12 7.2 8.5 3.7a1 1 0 0 0-.7-.3H4.4a1 1 0 0 0-1 1v3.4c0 .27.1.52.3.7l5.8 5.8-2.1 2.1-1.2-1.2a1 1 0 1 0-1.4 1.4l1.2 1.2-1.9 1.9a1.2 1.2 0 1 0 1.7 1.7l1.9-1.9 1.2 1.2a1 1 0 1 0 1.4-1.4l-1.2-1.2 2.1-2.1 2.1 2.1-1.2 1.2a1 1 0 1 0 1.4 1.4l1.2-1.2 1.9 1.9a1.2 1.2 0 1 0 1.7-1.7l-1.9-1.9 1.2-1.2a1 1 0 1 0-1.4-1.4l-1.2 1.2-2.1-2.1 5.8-5.8a1 1 0 0 0 .3-.7V4.4a1 1 0 0 0-.3-.7z"/></svg><span>Chefões</span></button>
     <button data-t="inv"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 4.5A3.5 3.5 0 0 0 1.5 8v2.5h21V8A3.5 3.5 0 0 0 19 4.5H5zm-3.5 7.5v6.5A2.5 2.5 0 0 0 4 21h16a2.5 2.5 0 0 0 2.5-2.5V12H15v1.6a1.4 1.4 0 0 1-1.4 1.4h-3.2A1.4 1.4 0 0 1 9 13.6V12H1.5zm9 0v1.5h3V12h-3z"/></svg><span>Baús</span></button>
@@ -2929,7 +3233,6 @@
 
     <button type="button" data-nav-act="undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Desfazer</span><span class="nav-sub" id="navUndoLbl"></span></button>
     <button type="button" data-nav-act="theme"><span id="navThemeIc" style="font-size:18px;width:20px;text-align:center;line-height:1">🌓</span><span>Tema</span><span class="nav-sub" id="navThemeLbl">Automático</span></button>
-    <button type="button" data-nav-act="roll-d20"><span style="font-size:17px;width:20px;text-align:center;line-height:1">🎲</span><span>Rolar D20</span><span class="nav-sub">Oráculo</span></button>
     <button type="button" data-nav-act="classic"><span style="font-size:17px;width:20px;text-align:center;line-height:1">🌊</span><span>Modo Mar</span><span class="nav-sub">Finfin</span></button>
     <button type="button" data-nav-act="settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configurações</span></button>
 
@@ -2943,8 +3246,8 @@
   </nav>
 
   <nav class="bnav" aria-label="Navegação inferior">
-    <button type="button" data-t="home" aria-label="Diário" title="Diário"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 3A2.5 2.5 0 0 0 4 5.5V18a3 3 0 0 0 3 3h10.5a2.5 2.5 0 0 0 2.5-2.5V17a1 1 0 0 0-1-1h-1.5V5.5A2.5 2.5 0 0 0 15 3H6.5zm2 4.5a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2h-4a1 1 0 0 1-1-1zm0 3.5a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.5a1 1 0 0 1 1-1h3a1 1 0 1 1 0 2h-3a1 1 0 0 1-1-1zM7 18a1 1 0 0 1 1-1h9.5v1.5a.5.5 0 0 1-.5.5H8a1 1 0 0 1-1-1z"/></svg><i class="bn-dot"></i></button>
-    <button type="button" data-t="list" aria-label="Taverna" title="Taverna"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 2.5A1.5 1.5 0 0 0 3 4v16.4l2.1-1.6 2.1 1.6 2.1-1.6 2.1 1.6 2.1-1.6 2.1 1.6V17h1.4a3.5 3.5 0 0 0 0-7h-1.4V4a1.5 1.5 0 0 0-1.5-1.5h-9.6zm11.1 9.5v3h1.2a1.5 1.5 0 0 0 0-3h-1.2zM6.2 7a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.8a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.8a1 1 0 0 1 1-1h3.2a1 1 0 1 1 0 2H7.2a1 1 0 0 1-1-1z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="home" aria-label="Diário" title="Diário"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12.6 2.3c-.2 2.4-2.1 3.7-3.4 5.4-1.2 1.6-1.9 3.2-1.9 5.1 0 2.7 2.1 4.7 4.7 4.7s4.7-2 4.7-4.7c0-2.1-.9-3.9-2.2-5.4-.3 1.2-1 2.1-2 2.5.4-1.9.8-4.7.1-7.6zm-.6 13.4c-1.2 0-2.1-.9-2.1-2.1 0-1.1.7-2 1.8-2.9.2 1 .8 1.7 1.6 2.1.5.3.8.8.8 1.4 0 .8-.9 1.5-2.1 1.5z"/><path d="M5.2 18.2l13.6 2.6a1 1 0 0 1-.4 2L4.8 20.2a1 1 0 0 1 .4-2z"/><path d="M18.8 18.2L5.2 20.8a1 1 0 0 0 .4 2l13.6-2.6a1 1 0 0 0-.4-2z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="list" aria-label="Taverna" title="Taverna"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V21l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21V3.5zm3 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg><i class="bn-dot"></i></button>
     <button type="button" data-t="prev" aria-label="Oráculo" title="Oráculo"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm-1.4 3.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zm4.8 4.4l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1zM7 18.8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.4a1.8 1.8 0 0 1-1.8 1.8H8.8A1.8 1.8 0 0 1 7 19.2v-.4z"/></svg><i class="bn-dot"></i></button>
     <button type="button" data-t="cards" aria-label="Chefões" title="Chefões"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.3 3.7a1 1 0 0 0-.7-.3h-3.4a1 1 0 0 0-.7.3L12 7.2 8.5 3.7a1 1 0 0 0-.7-.3H4.4a1 1 0 0 0-1 1v3.4c0 .27.1.52.3.7l5.8 5.8-2.1 2.1-1.2-1.2a1 1 0 1 0-1.4 1.4l1.2 1.2-1.9 1.9a1.2 1.2 0 1 0 1.7 1.7l1.9-1.9 1.2 1.2a1 1 0 1 0 1.4-1.4l-1.2-1.2 2.1-2.1 2.1 2.1-1.2 1.2a1 1 0 1 0 1.4 1.4l1.2-1.2 1.9 1.9a1.2 1.2 0 1 0 1.7-1.7l-1.9-1.9 1.2-1.2a1 1 0 1 0-1.4-1.4l-1.2 1.2-2.1-2.1 5.8-5.8a1 1 0 0 0 .3-.7V4.4a1 1 0 0 0-.3-.7z"/></svg><i class="bn-dot"></i></button>
     <button type="button" data-t="inv" aria-label="Baús" title="Baús"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 4.5A3.5 3.5 0 0 0 1.5 8v2.5h21V8A3.5 3.5 0 0 0 19 4.5H5zm-3.5 7.5v6.5A2.5 2.5 0 0 0 4 21h16a2.5 2.5 0 0 0 2.5-2.5V12H15v1.6a1.4 1.4 0 0 1-1.4 1.4h-3.2A1.4 1.4 0 0 1 9 13.6V12H1.5zm9 0v1.5h3V12h-3z"/></svg><i class="bn-dot"></i></button>
@@ -3712,7 +4015,7 @@
         lsDel(THEME_KEY);
       }
       const meta = document.getElementById("metaTheme");
-      if (meta) meta.setAttribute("content", isDarkActive() ? "#041320" : "#16a390");
+      if (meta) meta.setAttribute("content", isDarkActive() ? "#0b071c" : "#f6f0e2");
       updateNavThemeLabel();
     }
 
@@ -7843,27 +8146,16 @@
           ` : ""}
         </div>
 
-        <div style="margin-top:14px;padding-bottom:14px;border-bottom:1px solid var(--ln)">
-          <b>Fonte dos títulos</b>
-          <div class="mut" style="margin:3px 0 8px">Toque para testar ao vivo nos títulos das abas:</div>
-          <div id="fontPickList">
-            ${DISP_FONTS.map(f => {
-              const savedF = lsGet(FONT_KEY);
-              const curF = DISP_FONTS.some(x => x.id === savedF) ? savedF : DISP_FONTS[0].id;
-              return `<button type="button" class="font-opt${curF === f.id ? " on" : ""}" data-font="${esc(f.id)}">
-                <span class="fo-head"><b>${esc(f.name)}</b><span>${esc(f.tag)}</span></span>
-                <span class="fo-sample" style="font-family:${esc(f.stack)};font-weight:${esc(f.wt || "700")};font-size:${esc(f.pSize || "18px")};letter-spacing:${esc(f.ls || "0px")}">Previsão · Cartões</span>
-              </button>`;
-            }).join("")}
+        <div style="margin-top:12px">
+          <div class="row" style="align-items:baseline">
+            <b>Backup de segurança</b>
+            <span id="bkpInfo" class="${info.stale ? "neg" : "mut"}" style="font-size:12px;text-align:right">${esc(info.text.replace("Último backup JSON: ", "").replace("Nenhum backup JSON feito ainda neste aparelho.", "Nenhum feito ainda"))}</span>
           </div>
-        </div>
-
-        <div style="margin-top:14px">
-          <b>Backup de segurança</b>
-          <div id="bkpInfo" class="${info.stale ? "neg" : "mut"}" style="margin:4px 0 8px">${esc(info.text)}</div>
-          <button class="bp" data-a="csv">Exportar planilha (CSV)</button>
-          <button class="bp" style="background:#52636b" data-a="json">Exportar backup completo (JSON)</button>
-          <button class="bp sec" data-a="imp">Importar backup (JSON)</button>
+          <div class="bkp-row">
+            <button class="bp" data-a="csv">Exportar CSV</button>
+            <button class="bp" style="background:#52636b" data-a="json">Salvar JSON</button>
+            <button class="bp sec" data-a="imp">Importar</button>
+          </div>
         </div>
       `);
 
@@ -7902,7 +8194,7 @@
           exportData("json");
           const i2 = backupInfo();
           const el = o.querySelector("#bkpInfo");
-          if (el) { el.className = i2.stale ? "neg" : "mut"; el.textContent = i2.text; }
+          if (el) { el.className = i2.stale ? "neg" : "mut"; el.textContent = i2.text.replace("Último backup JSON: ", "").replace("Nenhum backup JSON feito ainda neste aparelho.", "Nenhum feito ainda"); }
           return;
         }
         if (a === "imp") { o.remove(); const inp = document.getElementById("impFile"); if (inp) { inp.value = ""; inp.click(); } return; }
