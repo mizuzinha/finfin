@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-title" content="Finfin">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#139c8c" id="metaTheme">
+  <meta name="theme-color" content="#34c2ae" id="metaTheme">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
   <link rel="icon" type="image/png" href="./favicon.png?v=5">
   <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=5">
@@ -22,10 +22,10 @@
       --tx: #072936;
       --mut: #3c6573;
       --ln: #bae8f0;
-      --ac: #139c8c;
-      --acd: #0b6b61;
+      --ac: #34c2ae;
+      --acd: #0d7a6f;
       --ac2: #daf6f0;
-      --blue: #189ba6;
+      --blue: #3ec3cf;
       --pink: #c9356b;
       --neg: #c9356b;
       --pos: #0a7c72;
@@ -36,7 +36,7 @@
       --hb2: linear-gradient(135deg, rgba(180, 230, 255, .88), rgba(182, 246, 240, .88));
       --ht: #062a38;
       --hm: #1d5768;
-      --on-ac: #ffffff;
+      --on-ac: #04322e;
       box-sizing: border-box;
     }
 
@@ -230,8 +230,8 @@
     .li:last-child { border: 0; }
     .li.sched {
       opacity: 1;
-      border-left: 4px solid #199ca3;
-      background: linear-gradient(90deg, rgba(25, 156, 163, .12), transparent);
+      border-left: 4px solid #2bb5bc;
+      background: linear-gradient(90deg, rgba(43, 181, 188, .13), transparent);
       padding-left: 8px;
       margin-left: -4px;
       border-radius: 4px;
@@ -261,7 +261,7 @@
       margin-left: 4px;
       vertical-align: middle;
     }
-    .b-sched { background: #199ca3; color: #fff; }
+    .b-sched { background: #2bb5bc; color: #04322e; }
     .b-pend { background: #f4b8d3; color: #7a1c48; }
     .b-est { background: rgba(154, 126, 232, .12); color: #6e4ec4; border: 1px dashed #9a7ee8; }
     .b-real { background: var(--ac2); color: var(--acd); }
@@ -375,10 +375,10 @@
     .rv .mut { font-size: 11px; }
     .pp { opacity: .62; }
     .es { border-left: 3px dashed #9a7ee8; background: linear-gradient(90deg, rgba(154, 126, 232, .12), transparent); }
-    .sc { border-left: 4px solid #199ca3; background: linear-gradient(90deg, rgba(25, 156, 163, .12), transparent); }
+    .sc { border-left: 4px solid #2bb5bc; background: linear-gradient(90deg, rgba(43, 181, 188, .13), transparent); }
     .pd { border-left: 4px solid #e278a8; background: linear-gradient(90deg, rgba(244, 184, 211, .28), transparent); }
     .pr.nc { opacity: .75; }
-    .td { margin: 8px 12px; text-align: center; font-size: 12px; font-weight: 700; color: var(--on-ac); background: var(--acd); border-radius: 8px; padding: 2px; }
+    .td { margin: 8px 12px; text-align: center; font-size: 12px; font-weight: 700; color: var(--on-ac); background: var(--ac); border-radius: 8px; padding: 3px; }
 
     /* Alça de arrastar (Drag-to-reorder) */
     .drag-h {
@@ -899,7 +899,7 @@
       border-color: var(--ac);
       box-shadow: 0 4px 14px rgba(12, 154, 163, .28);
     }
-    .m-pill.on .mp-m, .m-pill.on .mp-v { color: #fff; }
+    .m-pill.on .mp-m, .m-pill.on .mp-v { color: var(--on-ac); }
     :root[data-theme="dark"] .m-pill.on .mp-m, :root[data-theme="dark"] .m-pill.on .mp-v { color: #08202c; }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) .m-pill.on .mp-m,
@@ -938,8 +938,12 @@
       border: 0;
       font-weight: 700;
       font-size: 14px;
-      color: var(--on-ac);
+      color: #ffffff;
     }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .sign-pill { color: var(--on-ac); }
+    }
+    :root[data-theme="dark"] .sign-pill { color: var(--on-ac); }
     .sign-pill.out { background: var(--pink); }
     .sign-pill.in { background: var(--pos); }
     .sign-hint { font-size: 12px; color: var(--mut); }
@@ -2386,6 +2390,7 @@
     let showFuture = false;
     let showClosed = false;
     let showPastHome = false;
+    let showFutureHome = false;
     let prevMonth = T0.slice(0, 7);
     let catTab = "resumo"; // "resumo" | "gerenciar"
     let showBuiltInRules = false;
@@ -2784,7 +2789,7 @@
         lsDel(THEME_KEY);
       }
       const meta = document.getElementById("metaTheme");
-      if (meta) meta.setAttribute("content", isDarkActive() ? "#041320" : "#139c8c");
+      if (meta) meta.setAttribute("content", isDarkActive() ? "#041320" : "#34c2ae");
       updateNavThemeLabel();
     }
 
@@ -2813,7 +2818,7 @@
           start_url: "./",
           display: "standalone",
           background_color: "#e4f8fa",
-          theme_color: "#139c8c",
+          theme_color: "#34c2ae",
           icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml" }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
@@ -4737,8 +4742,9 @@
       const dates = [...new Set(all.flatMap(i => (i.h || []).map(p => p[0])))].sort();
       const lastVal = (i, d) => { let v = 0; (i.h || []).forEach(p => { if (p[0] <= d) v = p[1]; }); return v; };
       const totals = dates.map(d => round2(sum(all, i => lastVal(i, d))));
-      const invTxs = tx.filter(x => invOf(x) && isRealized(x));
+      const invTxs = tx.filter(x => (x.c === "Investimento" || invOf(x)) && isRealized(x));
       const rows = [];
+      let carryTxs = [];
       for (let n = 0; n < dates.length; n++) {
         const d = dates[n];
         const prev = n ? dates[n - 1] : null;
@@ -4746,25 +4752,33 @@
         const days = prev ? Math.max(1, Math.round((Date.parse(d) - Date.parse(prev)) / 864e5)) : 1;
         let moved = false;
         if (prev) {
-          // Movimentações estritamente dentro do intervalo (prev, d]
+          const base = Math.max(totals[n - 1], totals[n], 0);
+          const yieldCap = Math.max(50, round2(base * 0.0035 * Math.min(days, 10)));
           const txsIn = invTxs.filter(x => x.d > prev && x.d <= d);
-          if (txsIn.length) {
-            const netIn = round2(sum(txsIn, x => -x.v));
-            const grossIn = round2(sum(txsIn, x => Math.abs(x.v)));
-            // Se houve movimentação no dia d, só marca se o saldo realmente refletiu algo compatível (evita marcar R$ 0,03 quando a movimentação ainda não entrou no saldo)
-            const tinyDiffVsBigFlow = Math.abs(netIn) >= 10 && Math.abs(diff) < Math.min(15, Math.abs(netIn) * 0.15);
-            if (!tinyDiffVsBigFlow && grossIn > 0) moved = true;
-          }
-          // Caso especial: movimentação feita no dia `prev` DEPOIS da atualização do saldo daquele dia (só refletiu em `d`)
-          if (!moved && !(rows[n - 1] && rows[n - 1].moved)) {
-            const txsPrev = invTxs.filter(x => x.d === prev);
-            if (txsPrev.length) {
-              const netPrev = round2(sum(txsPrev, x => -x.v));
-              if (Math.abs(netPrev) >= 10 && Math.abs(diff - netPrev) <= Math.max(40, Math.abs(netPrev) * 0.15)) {
-                moved = true;
-              }
+          const validCarry = carryTxs.filter(x => Math.round((Date.parse(d) - Date.parse(x.d)) / 864e5) <= 4);
+          const netIn = round2(sum(txsIn, x => -x.v));
+          const netCarry = round2(sum(validCarry, x => -x.v));
+          const netBoth = round2(netIn + netCarry);
+          const matchesFlow = (dVal, flow) => {
+            if (Math.abs(flow) < 5) return false;
+            const tol = Math.max(yieldCap, Math.abs(flow) * 0.20);
+            return Math.abs(dVal - flow) <= tol;
+          };
+          let nextCarry = [];
+          if (txsIn.length && matchesFlow(diff, netIn)) {
+            moved = true;
+          } else if (validCarry.length && matchesFlow(diff, netCarry)) {
+            moved = true;
+            if (txsIn.length) nextCarry = txsIn;
+          } else if (txsIn.length && validCarry.length && matchesFlow(diff, netBoth)) {
+            moved = true;
+          } else {
+            if (txsIn.length) nextCarry = txsIn;
+            if (Math.abs(diff) > Math.max(80, round2(base * 0.004 * Math.min(days, 10)))) {
+              moved = true;
             }
           }
+          carryTxs = nextCarry;
         }
         rows.push({ d, prev, days, total: totals[n], diff, moved });
       }
@@ -5469,7 +5483,7 @@
              </div>`
           : "";
 
-        // Fluxo do mês selecionado (mo) — no mês atual, dias já passados ficam recolhidos no topo
+        // Fluxo do mês selecionado (mo) — compacto no celular: últimos 5 realizados + próximos 5 previstos
         const monthEvents = P.ev.filter(e => e.d.slice(0, 7) === mo);
         const cm = T0.slice(0, 7);
         const bm = monthBalances(mo);
@@ -5478,22 +5492,35 @@
         if (!monthEvents.length) {
           flowRows = '<div class="mut" style="padding:12px 14px">Nenhum lançamento neste mês.</div>';
         } else if (mo === cm) {
-          const weekAgoStr = new Date(Date.parse(T0) - 7 * 864e5).toISOString().slice(0, 10);
-          const pastEv = monthEvents.filter(e => e.past && e.d < weekAgoStr);
-          const restEv = monthEvents.filter(e => !(e.past && e.d < weekAgoStr));
-          let tdInserted = false;
-          const togglePastHtml = pastEv.length
-            ? `<button type="button" class="past-toggle" data-action="toggle-past-home"><span>${showPastHome ? "▾ Ocultar" : "▸ Ver"} ${pastEv.length} lançamento${pastEv.length === 1 ? "" : "s"} mais antigo${pastEv.length === 1 ? "" : "s"}</span><span>antes de ${esc(dmy(weekAgoStr))}</span></button>`
+          const realEv = monthEvents.filter(e => e.past);
+          const futEv = monthEvents.filter(e => !e.past);
+          const KEEP_PAST = 5;
+          const KEEP_FUT = 5;
+          const hiddenPast = realEv.length > KEEP_PAST ? realEv.slice(0, realEv.length - KEEP_PAST) : [];
+          const shownPast = realEv.length > KEEP_PAST ? realEv.slice(-KEEP_PAST) : realEv;
+          const shownFut = (!showFutureHome && futEv.length > KEEP_FUT) ? futEv.slice(0, KEEP_FUT) : futEv;
+          const hiddenFutCount = futEv.length > KEEP_FUT ? futEv.length - KEEP_FUT : 0;
+
+          const togglePastHtml = hiddenPast.length
+            ? `<button type="button" class="past-toggle" data-action="toggle-past-home"><span>${showPastHome ? "▾ Ocultar" : "▸ Ver"} ${hiddenPast.length} lançamento${hiddenPast.length === 1 ? "" : "s"} anterior${hiddenPast.length === 1 ? "" : "es"}</span><span>${showPastHome ? "recolher" : "ver todos"}</span></button>`
             : "";
-          const pastHtml = showPastHome ? pastEv.map(flowRowHtml).join("") : "";
-          const restHtml = restEv.map(e => {
-            let sep = "";
-            if (!e.past && !tdInserted) { tdInserted = true; sep = '<div class="td">hoje</div>'; }
-            return sep + flowRowHtml(e);
-          }).join("") || '<div class="mut" style="padding:12px 14px">Sem lançamentos recentes ou futuros neste mês.</div>';
-          flowRows = togglePastHtml + pastHtml + restHtml;
+          const pastHtml = (showPastHome ? hiddenPast : []).concat(shownPast).map(flowRowHtml).join("");
+          const futHtml = futEv.length
+            ? '<div class="td">hoje</div>' + shownFut.map(flowRowHtml).join("")
+            : "";
+          const toggleFutHtml = hiddenFutCount
+            ? `<button type="button" class="past-toggle" data-action="toggle-future-home"><span>${showFutureHome ? "▾ Ocultar próximos previstos" : `▸ Ver mais ${hiddenFutCount} previsto${hiddenFutCount === 1 ? "" : "s"} no mês`}</span><span>${showFutureHome ? "recolher" : `total ${futEv.length}`}</span></button>`
+            : "";
+          flowRows = togglePastHtml + pastHtml + futHtml + toggleFutHtml;
         } else {
-          flowRows = monthEvents.map(flowRowHtml).join("");
+          const KEEP_OTHER = 8;
+          if (!showPastHome && monthEvents.length > KEEP_OTHER) {
+            flowRows = monthEvents.slice(0, KEEP_OTHER).map(flowRowHtml).join("") +
+              `<button type="button" class="past-toggle" data-action="toggle-past-home"><span>▸ Ver mais ${monthEvents.length - KEEP_OTHER} lançamentos de ${esc(mname(mo))}</span><span>total ${monthEvents.length}</span></button>`;
+          } else {
+            flowRows = monthEvents.map(flowRowHtml).join("") +
+              (monthEvents.length > KEEP_OTHER ? `<button type="button" class="past-toggle" data-action="toggle-past-home"><span>▾ Recolher lançamentos</span><span>mostrar ${KEEP_OTHER}</span></button>` : "");
+          }
         }
 
         const schedNote = S.sched.length
@@ -11419,6 +11446,7 @@
           return;
         }
         if (act === "toggle-past-home") { showPastHome = !showPastHome; draw(); return; }
+        if (act === "toggle-future-home") { showFutureHome = !showFutureHome; draw(); return; }
         if (act === "list-scope") { listScope = actEl.dataset.val === "all" ? "all" : "month"; draw(); return; }
         if (act === "list-type") { ltype = actEl.dataset.val; draw(); return; }
         if (act === "clear-search") { searchQ = ""; draw(); return; }
