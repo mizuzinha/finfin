@@ -635,7 +635,7 @@
     /* Barra superior centralizada: olho à esquerda, título/mês no centro, menu à direita */
     .topbar {
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 8px;
       margin-bottom: 12px;
@@ -2543,6 +2543,186 @@
     @media (prefers-reduced-motion: reduce) {
       #app.app-enter { animation: none !important; }
     }
+
+    /* Popover flutuante (Tooltip/Popover com borda pontilhada — Zero Layout Shift) */
+    .fin-pop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      max-width: min(300px, calc(100vw - 24px));
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--tx);
+      border: 1.5px dotted var(--ac);
+      box-shadow: 0 12px 28px rgba(4, 20, 34, .28), 0 2px 6px rgba(0, 0, 0, .14);
+      font-size: 12.5px;
+      line-height: 1.42;
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 6px, 0) scale(0.96);
+      transition: opacity 160ms ease, transform 200ms var(--ease-spring);
+    }
+    .fin-pop.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .fin-pop::after {
+      content: "";
+      position: absolute;
+      left: var(--arrow-x, 50%);
+      width: 10px;
+      height: 10px;
+      background: var(--card);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .fin-pop.pos-top::after {
+      bottom: -6px;
+      border-right: 1.5px dotted var(--ac);
+      border-bottom: 1.5px dotted var(--ac);
+    }
+    .fin-pop.pos-bottom::after {
+      top: -6px;
+      border-left: 1.5px dotted var(--ac);
+      border-top: 1.5px dotted var(--ac);
+    }
+
+    /* Fundo 100% em código do Modo Mar (Dia luminoso com ondas orgânicas e Noite bioluminescente) */
+    :root {
+      --bg-img:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 520 Q 240 465 480 515 T 960 510 T 1440 525 L1440 900 L0 900 Z' fill='%2322c7c0' opacity='.16'/%3E%3Cpath d='M0 615 Q 300 560 600 618 T 1200 605 T 1440 622 L1440 900 L0 900 Z' fill='%2316a8b8' opacity='.18'/%3E%3Cpath d='M0 715 Q 260 675 540 720 T 1120 708 T 1440 725 L1440 900 L0 900 Z' fill='%230b8f9c' opacity='.20'/%3E%3Cpath d='M0 520 Q 240 465 480 515 T 960 510 T 1440 525' fill='none' stroke='%23ffffff' stroke-width='2.5' opacity='.55'/%3E%3Cpath d='M0 615 Q 300 560 600 618 T 1200 605 T 1440 622' fill='none' stroke='%23ffffff' stroke-width='2' opacity='.42'/%3E%3Ccircle cx='210' cy='140' r='3' fill='%23ffffff' opacity='.75'/%3E%3Ccircle cx='228' cy='156' r='2' fill='%23ffffff' opacity='.55'/%3E%3Ccircle cx='1160' cy='190' r='3.5' fill='%23ffffff' opacity='.70'/%3E%3Ccircle cx='1210' cy='165' r='2' fill='%23ffffff' opacity='.50'/%3E%3Cpath d='M860 555 h44' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' opacity='.55'/%3E%3Cpath d='M320 650 h62' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' opacity='.48'/%3E%3Cpath d='M1040 745 h52' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' opacity='.40'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 72% 42% at 80% 6%, rgba(255, 250, 224, .82), transparent 62%),
+        radial-gradient(ellipse 64% 46% at 14% 16%, rgba(126, 245, 234, .52), transparent 64%),
+        radial-gradient(ellipse 75% 44% at 50% 94%, rgba(18, 174, 184, .34), transparent 68%),
+        linear-gradient(180deg, #e7fbff 0%, #cef5f7 44%, #b5ecec 100%);
+      --bg-wash: rgba(244, 253, 255, .10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-img:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 525 Q 240 475 480 520 T 960 515 T 1440 530 L1440 900 L0 900 Z' fill='%23128090' opacity='.22'/%3E%3Cpath d='M0 625 Q 300 570 600 628 T 1200 615 T 1440 632 L1440 900 L0 900 Z' fill='%230d6278' opacity='.28'/%3E%3Cpath d='M0 730 Q 260 690 540 735 T 1120 722 T 1440 740 L1440 900 L0 900 Z' fill='%23073d56' opacity='.36'/%3E%3Cpath d='M0 525 Q 240 475 480 520 T 960 515 T 1440 530' fill='none' stroke='%235bf2e6' stroke-width='2' opacity='.36'/%3E%3Cpath d='M0 625 Q 300 570 600 628 T 1200 615 T 1440 632' fill='none' stroke='%2338d9f5' stroke-width='1.8' opacity='.28'/%3E%3Ccircle cx='180' cy='90' r='2' fill='%23e8fdff' opacity='.72'/%3E%3Ccircle cx='420' cy='62' r='1.6' fill='%237ef7ec' opacity='.65'/%3E%3Ccircle cx='780' cy='115' r='2.2' fill='%23ffffff' opacity='.70'/%3E%3Ccircle cx='1060' cy='76' r='1.8' fill='%237ef7ec' opacity='.65'/%3E%3Ccircle cx='1290' cy='142' r='2.2' fill='%23ffffff' opacity='.68'/%3E%3Ccircle cx='280' cy='670' r='2.2' fill='%234efce8' opacity='.42'/%3E%3Ccircle cx='980' cy='760' r='2.4' fill='%234efce8' opacity='.38'/%3E%3Cpath d='M680 565 h58' stroke='%2399fff5' stroke-width='2' stroke-linecap='round' opacity='.32'/%3E%3Cpath d='M710 645 h36' stroke='%2399fff5' stroke-width='1.8' stroke-linecap='round' opacity='.26'/%3E%3C/svg%3E"),
+          radial-gradient(ellipse 56% 36% at 76% 10%, rgba(126, 247, 236, .22), transparent 60%),
+          radial-gradient(ellipse 68% 44% at 18% 18%, rgba(28, 179, 189, .24), transparent 62%),
+          radial-gradient(ellipse 80% 45% at 50% 92%, rgba(10, 128, 122, .26), transparent 66%),
+          linear-gradient(180deg, #03111f 0%, #051e32 48%, #042538 100%);
+        --bg-wash: rgba(3, 14, 26, .18);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg-img:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 525 Q 240 475 480 520 T 960 515 T 1440 530 L1440 900 L0 900 Z' fill='%23128090' opacity='.22'/%3E%3Cpath d='M0 625 Q 300 570 600 628 T 1200 615 T 1440 632 L1440 900 L0 900 Z' fill='%230d6278' opacity='.28'/%3E%3Cpath d='M0 730 Q 260 690 540 735 T 1120 722 T 1440 740 L1440 900 L0 900 Z' fill='%23073d56' opacity='.36'/%3E%3Cpath d='M0 525 Q 240 475 480 520 T 960 515 T 1440 530' fill='none' stroke='%235bf2e6' stroke-width='2' opacity='.36'/%3E%3Cpath d='M0 625 Q 300 570 600 628 T 1200 615 T 1440 632' fill='none' stroke='%2338d9f5' stroke-width='1.8' opacity='.28'/%3E%3Ccircle cx='180' cy='90' r='2' fill='%23e8fdff' opacity='.72'/%3E%3Ccircle cx='420' cy='62' r='1.6' fill='%237ef7ec' opacity='.65'/%3E%3Ccircle cx='780' cy='115' r='2.2' fill='%23ffffff' opacity='.70'/%3E%3Ccircle cx='1060' cy='76' r='1.8' fill='%237ef7ec' opacity='.65'/%3E%3Ccircle cx='1290' cy='142' r='2.2' fill='%23ffffff' opacity='.68'/%3E%3Ccircle cx='280' cy='670' r='2.2' fill='%234efce8' opacity='.42'/%3E%3Ccircle cx='980' cy='760' r='2.4' fill='%234efce8' opacity='.38'/%3E%3Cpath d='M680 565 h58' stroke='%2399fff5' stroke-width='2' stroke-linecap='round' opacity='.32'/%3E%3Cpath d='M710 645 h36' stroke='%2399fff5' stroke-width='1.8' stroke-linecap='round' opacity='.26'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 56% 36% at 76% 10%, rgba(126, 247, 236, .22), transparent 60%),
+        radial-gradient(ellipse 68% 44% at 18% 18%, rgba(28, 179, 189, .24), transparent 62%),
+        radial-gradient(ellipse 80% 45% at 50% 92%, rgba(10, 128, 122, .26), transparent 66%),
+        linear-gradient(180deg, #03111f 0%, #051e32 48%, #042538 100%);
+      --bg-wash: rgba(3, 14, 26, .18);
+    }
+
+    /* Selos de Condições da Maré (Modo Mar) */
+    .mar-buffs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .mar-buff {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(10, 111, 100, .28);
+      background: rgba(255, 255, 255, .58);
+      color: var(--ht);
+      cursor: pointer;
+    }
+    .mar-buff.debuff {
+      border-color: rgba(201, 53, 107, .40);
+      background: rgba(255, 228, 240, .78);
+      color: #8f1d47;
+    }
+    .mar-buff.gold {
+      border-color: rgba(180, 122, 16, .36);
+      background: rgba(255, 247, 214, .76);
+      color: #7c5008;
+    }
+    .mar-buff.active { outline: 2px solid var(--ac); outline-offset: 1px; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .mar-buff {
+        border-color: rgba(46, 230, 214, .34);
+        background: rgba(6, 38, 56, .66);
+        color: #c8fff8;
+      }
+      :root:not([data-theme="light"]) .mar-buff.debuff {
+        border-color: rgba(255, 142, 184, .45);
+        background: rgba(94, 28, 58, .58);
+        color: #ffb8d2;
+      }
+      :root:not([data-theme="light"]) .mar-buff.gold {
+        border-color: rgba(255, 214, 102, .42);
+        background: rgba(74, 54, 18, .56);
+        color: #ffe8a3;
+      }
+    }
+    :root[data-theme="dark"] .mar-buff {
+      border-color: rgba(46, 230, 214, .34);
+      background: rgba(6, 38, 56, .66);
+      color: #c8fff8;
+    }
+    :root[data-theme="dark"] .mar-buff.debuff {
+      border-color: rgba(255, 142, 184, .45);
+      background: rgba(94, 28, 58, .58);
+      color: #ffb8d2;
+    }
+    :root[data-theme="dark"] .mar-buff.gold {
+      border-color: rgba(255, 214, 102, .42);
+      background: rgba(74, 54, 18, .56);
+      color: #ffe8a3;
+    }
+
+    /* Botão e Modal da Bússola do Dia (Modo Mar) */
+    .compass-btn {
+      color: var(--acd) !important;
+      border-color: var(--card-ln) !important;
+      background: var(--ctrl-bg) !important;
+    }
+    .cmp-stage { clear: both; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; text-align: center; box-sizing: border-box; }
+    .cmp-arena { position: relative; width: 164px; height: 164px; display: grid; place-items: center; margin: 6px 0 10px; cursor: pointer; }
+    .cmp-glow {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(22, 163, 144, .28), rgba(28, 179, 189, .14) 58%, transparent 74%);
+      filter: blur(8px);
+    }
+    .cmp-dial { position: relative; width: 136px; height: 136px; display: grid; place-items: center; user-select: none; }
+    .cmp-dial svg { width: 136px; height: 136px; filter: drop-shadow(0 8px 18px rgba(0, 74, 92, .22)); }
+    .cmp-needle {
+      transform-origin: 60px 60px;
+      transition: transform 1550ms cubic-bezier(0.18, 0.88, 0.24, 1.03);
+    }
+    .cmp-dir { font-family: var(--font-disp); font-size: 16px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--acd); margin-bottom: 6px; }
+    .cmp-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1.5px dotted var(--ac);
+      text-align: left;
+      margin: 6px 0 10px;
+    }
+    .cmp-box b { color: var(--tx); font-size: 14.5px; }
+    .cmp-box p { margin: 5px 0 0; font-size: 13.5px; color: var(--mut); line-height: 1.45; }
+    .cmp-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      background: var(--ac2);
+      color: var(--acd);
+    }
+    .cmp-tag.quest { background: rgba(28, 179, 189, .18); color: var(--acd); }
   </style>
 </head>
 <body>
@@ -2577,6 +2757,7 @@
 
     <button type="button" data-nav-act="undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Desfazer</span><span class="nav-sub" id="navUndoLbl"></span></button>
     <button type="button" data-nav-act="theme"><span id="navThemeIc" style="font-size:18px;width:20px;text-align:center;line-height:1">🌓</span><span>Tema</span><span class="nav-sub" id="navThemeLbl">Automático</span></button>
+    <button type="button" data-nav-act="compass"><span style="font-size:17px;width:20px;text-align:center;line-height:1">🧭</span><span>Bússola do Dia</span><span class="nav-sub">Rumo</span></button>
     <button type="button" data-nav-act="rpg"><span style="font-size:17px;width:20px;text-align:center;line-height:1">⚔️</span><span>Modo RPG</span><span class="nav-sub">D&amp;D</span></button>
     <button type="button" data-nav-act="settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configurações</span></button>
 
@@ -2926,7 +3107,8 @@
     let tab = "home";
     let mo = T0.slice(0, 7);
     let ltype = "all";
-    let listScope = "month"; // "month" | "all"
+    let listScope = "month"; // "month" | "year"
+    let listYear = Number(T0.slice(0, 4)); // number | "all"
     let searchQ = "";
     let cardSearch = "";
     let cd = null;
@@ -4915,8 +5097,11 @@
     const privBtn = () => `<button class="ib" data-action="toggle-priv" aria-label="Modo privacidade" aria-pressed="${privOn}" title="Modo privacidade">${eyeSvg(privOn)}</button>`;
     const undoBtn = () => undoStack.length ? `<button class="ib" data-action="open-undo" aria-label="Desfazer ações" title="Desfazer (${undoStack.length})">↩</button>` : "";
 
+    const COMPASS_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity=".22"/></svg>';
+
     function topHeader(title, showMonthNav) {
-      const left = `<div class="topbar-left"><span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
+      const cmpBtn = `<button type="button" class="ib compass-btn" data-action="open-compass" aria-label="Bússola do Dia" title="Bússola do Dia">${COMPASS_SVG}</button>`;
+      const left = `<div class="topbar-left">${cmpBtn}<span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
       const right = `<div class="topbar-right">${menuBtn()}</div>`;
       const tStr = String(title || "Finfin");
       const tCls = tStr.length > 15 ? " is-long" : (tStr.length >= 12 ? " is-med" : "");
@@ -4933,6 +5118,20 @@
             <button class="ib" data-action="shift-month" data-dir="-1" aria-label="Mês anterior">‹</button>
             <button type="button" class="mon-btn" data-action="go-today" title="${isCur ? "Mês atual" : "Toque para voltar ao mês atual"}">${esc(mname(mo))}</button>
             <button class="ib" data-action="shift-month" data-dir="1" aria-label="Próximo mês">›</button>
+          </div>
+        </div>`;
+    }
+
+    function yearNavBarHtml(val, shiftAct, resetAct, extraCls) {
+      const curY = Number(T0.slice(0, 4));
+      const lbl = val === "all" ? "Todos os anos" : String(val);
+      const isCur = val === curY;
+      return `
+        <div class="mon-bar${extraCls ? " " + extraCls : ""}">
+          <div class="mon">
+            <button class="ib" data-action="${esc(shiftAct)}" data-dir="-1" aria-label="Ano anterior">‹</button>
+            <button type="button" class="mon-btn" data-action="${esc(resetAct)}" title="${isCur ? "Ano atual" : "Toque para voltar ao ano atual"}">${esc(lbl)}</button>
+            <button class="ib" data-action="${esc(shiftAct)}" data-dir="1" aria-label="Próximo ano">›</button>
           </div>
         </div>`;
     }
@@ -5195,8 +5394,10 @@
        ========================================================================= */
     function renderListContent() {
       const q = norm(searchQ);
-      const base = listScope === "all"
-        ? tx.slice().sort((a, b) => b.d.localeCompare(a.d) || (TXI[b.id] ?? 0) - (TXI[a.id] ?? 0))
+      const isYearScope = listScope === "all";
+      const yFilter = listYear === "all" ? null : String(listYear);
+      const base = isYearScope
+        ? tx.filter(t => !yFilter || t.d.startsWith(yFilter)).sort((a, b) => b.d.localeCompare(a.d) || (TXI[b.id] ?? 0) - (TXI[a.id] ?? 0))
         : inM();
       const L = base.filter(t => {
         if (t.c === "Saldo inicial") return false;
@@ -5209,8 +5410,9 @@
 
       const subTotal = sum(L, t => t.v);
       const hasFilter = !!(q || ltype !== "all" || listScope === "all");
+      const scopeLbl = isYearScope ? (yFilter ? ` em ${yFilter}` : " no histórico") : (" filtrado" + (L.length === 1 ? "" : "s"));
       const subBar = L.length
-        ? `<div class="subbar"><span>${L.length} lançamento${L.length === 1 ? "" : "s"}${hasFilter ? (listScope === "all" ? " no histórico" : " filtrado" + (L.length === 1 ? "" : "s")) : ""}</span><b class="${subTotal < 0 ? "neg" : "pos"}">${esc(R(subTotal))}</b></div>`
+        ? `<div class="subbar"><span>${L.length} lançamento${L.length === 1 ? "" : "s"}${hasFilter ? scopeLbl : ""}</span><b class="${subTotal < 0 ? "neg" : "pos"}">${esc(R(subTotal))}</b></div>`
         : "";
 
       const bm = monthBalances(mo);
@@ -5234,13 +5436,25 @@
       } else if (bm.hasSched) {
         endLblList = "Saldo no fim do mês (com pendentes)";
       }
-      const balCard = listScope === "month"
-        ? `<div class="card" style="padding:12px 14px">
+      let balCard = "";
+      if (listScope === "month") {
+        balCard = `<div class="card" style="padding:12px 14px">
             <div class="row"><span class="mut">${esc(startLblList)}</span><b class="${startValList < 0 ? "neg" : ""}">${esc(R(startValList))}</b></div>
             ${bm.today !== null ? `<div class="row"><span class="mut">Saldo hoje</span><b class="${bm.today < 0 ? "neg" : ""}">${esc(R(bm.today))}</b></div>` : ""}
             <div class="row"><span class="mut">${esc(endLblList)}</span><b class="${endValList < 0 ? "neg" : ""}">${esc(R(endValList))}</b></div>
-          </div>`
-        : "";
+          </div>`;
+      } else {
+        const yReal = base.filter(t => isRealized(t) && !NEUT.includes(t.c));
+        const yIn = round2(sum(yReal.filter(t => t.v > 0), t => t.v));
+        const yOut = round2(-sum(yReal.filter(t => t.v < 0), t => t.v));
+        const yNet = round2(yIn - yOut);
+        const yTag = yFilter ? `em ${yFilter}` : "no histórico";
+        balCard = `<div class="card" style="padding:12px 14px">
+            <div class="row"><span class="mut">Entradas ${esc(yTag)}</span><b class="pos">${esc(R(yIn))}</b></div>
+            <div class="row"><span class="mut">Saídas ${esc(yTag)}</span><b class="neg">${esc(R(yOut))}</b></div>
+            <div class="row"><span class="mut">Resultado ${esc(yTag)}</span><b class="${yNet < 0 ? "neg" : "pos"}">${esc(R(yNet))}</b></div>
+          </div>`;
+      }
 
       let rowsHtml = "";
       if (listScope === "all") {
@@ -5262,10 +5476,15 @@
     }
 
     function renderCatDetail() {
-      const L = (ca ? tx : tx.filter(x => x.d.slice(0, 7) === mo))
-        .filter(x => x.c === cd && isRealized(x));
-      const ci = cardItemsFor(cd, ca ? null : mo);
       const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
+      const cyStr = catYear === "all" ? null : String(catYear);
+      const L = tx.filter(x => {
+        if (x.c !== cd || !isRealized(x)) return false;
+        if (!ca) return x.d.slice(0, 7) === mo;
+        return !cyStr || x.d.startsWith(cyStr);
+      });
+      const ciAll = cardItemsFor(cd, ca ? null : mo);
+      const ci = (!ca || !cyStr) ? ciAll : ciAll.filter(x => cardItemMonth(x, invById).startsWith(cyStr));
 
       const unified = [
         ...L.map(x => ({
@@ -5323,16 +5542,16 @@
           <button class="bk" data-action="edit-cat" data-cat="${esc(cd)}">Editar categoria</button>
         </div>
         <div class="fl sm">
-          <button class="${ca ? "on" : ""}" data-action="cat-scope" data-val="1">Todos os meses</button>
-          <button class="${ca ? "" : "on"}" data-action="cat-scope" data-val="0">Só ${esc(mname(mo))}</button>
+          <button class="${ca ? "" : "on"}" data-action="cat-scope" data-val="0">Mensal</button>
+          <button class="${ca ? "on" : ""}" data-action="cat-scope" data-val="1">Anual</button>
         </div>
-        ${!ca ? monthNavBarHtml("below-fl") : ""}
+        ${ca ? yearNavBarHtml(catYear, "cat-det-year-shift", "cat-det-year-reset", "below-fl") : monthNavBarHtml("below-fl")}
         <div class="card">
           <div class="row">
             <div class="row" style="justify-content:flex-start;gap:10px">${ib(cd)}<b style="font-size:18px">${esc(cn(cd))}</b></div>
             <b class="${tot2 < 0 ? "neg" : "pos"}" style="font-size:20px">${esc(R(Math.abs(tot2)))}</b>
           </div>
-          <div class="mut" style="margin-top:6px">${totalCnt} lançamento${totalCnt === 1 ? "" : "s"}${cntDetail} · ${ca ? "mais recentes primeiro" : esc(mname(mo))}</div>
+          <div class="mut" style="margin-top:6px">${totalCnt} lançamento${totalCnt === 1 ? "" : "s"}${cntDetail} · ${ca ? (cyStr ? "ano de " + esc(cyStr) : "todos os anos") : esc(mname(mo))}</div>
         </div>
         <div class="card">${body || '<div class="mut">Sem lançamentos realizados por aqui.</div>'}</div>`;
     }
@@ -6039,6 +6258,289 @@
         ${predToggleHtml}`;
     }
 
+
+    /* Popover flutuante (zero Layout Shift) para Buffs/Condições da Maré */
+    let activePopBtn = null;
+    function hideFinPop() {
+      const pop = document.getElementById("finPop");
+      if (pop) {
+        pop.classList.remove("show", "pos-top", "pos-bottom");
+        pop.setAttribute("aria-hidden", "true");
+      }
+      if (activePopBtn) {
+        activePopBtn.classList.remove("active");
+        activePopBtn = null;
+      }
+    }
+    function showFinPop(btn, text) {
+      let pop = document.getElementById("finPop");
+      if (!pop) {
+        pop = document.createElement("div");
+        pop.id = "finPop";
+        pop.className = "fin-pop";
+        pop.setAttribute("role", "tooltip");
+        pop.setAttribute("aria-hidden", "true");
+        document.body.appendChild(pop);
+      }
+      if (activePopBtn === btn && pop.classList.contains("show")) {
+        hideFinPop();
+        return;
+      }
+      if (activePopBtn) activePopBtn.classList.remove("active");
+      activePopBtn = btn;
+      btn.classList.add("active");
+      pop.textContent = text || "";
+      pop.classList.remove("show", "pos-top", "pos-bottom");
+      pop.style.left = "12px";
+      pop.style.top = "12px";
+      const br = btn.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const pad = 12;
+      let left = br.left + br.width / 2 - pr.width / 2;
+      left = Math.max(pad, Math.min(vw - pr.width - pad, left));
+      const spaceAbove = br.top - 12;
+      const placeBelow = spaceAbove < pr.height + 14;
+      const top = placeBelow ? (br.bottom + 10) : (br.top - pr.height - 10);
+      const arrowX = Math.max(16, Math.min(pr.width - 16, (br.left + br.width / 2) - left));
+      pop.style.left = Math.round(left) + "px";
+      pop.style.top = Math.round(Math.max(8, top)) + "px";
+      pop.style.setProperty("--arrow-x", Math.round(arrowX) + "px");
+      pop.classList.add(placeBelow ? "pos-bottom" : "pos-top");
+      pop.setAttribute("aria-hidden", "false");
+      requestAnimationFrame(() => pop.classList.add("show"));
+    }
+    window.addEventListener("scroll", hideFinPop, { passive: true });
+    window.addEventListener("resize", hideFinPop, { passive: true });
+    document.addEventListener("click", (e) => {
+      if (!activePopBtn) return;
+      if (e.target && e.target.closest && e.target.closest("[data-buff-desc], #finPop")) return;
+      hideFinPop();
+    });
+
+
+    /* =========================================================================
+       MODO MAR: CONDIÇÕES DA MARÉ (POPOVER) + BÚSSOLA DO DIA
+       ========================================================================= */
+    function marConditions(P, S) {
+      const es = emgStats();
+      const base = emg.base === "fixas" ? es.fixas : es.total;
+      const emgMonths = base > 0 ? es.value / base : 0;
+      const avgVar = P.avg || 0;
+      const endCur = P.end(P.ms[0]);
+      const pendCnt = getPendingBills().length + tx.filter(t => t.pend && t.d <= T0).length;
+      const dueCnt = getUpcomingDueInvoices().length + getUpcomingDueBills().length;
+
+      const pills = [];
+      if (pendCnt === 0 && dueCnt === 0) {
+        pills.push({ cls: "", text: "⚓ Porto Seguro", desc: "Zero pendências atrasadas ou contas vencendo nos próximos 3 dias. Navegação tranquila!" });
+      } else {
+        pills.push({ cls: "debuff", text: `🔔 ${pendCnt + dueCnt} alerta${pendCnt + dueCnt === 1 ? "" : "s"}`, desc: `Você tem ${pendCnt + dueCnt} pendência(s) ou vencimento(s) próximo(s) aguardando atenção.` });
+      }
+      if (avgVar > 0 && S.vr <= avgVar * 0.85) {
+        const pctM = Math.round((S.vr / avgVar) * 100);
+        pills.push({ cls: "", text: "🌊 Maré Calma", desc: `Seus gastos variáveis (${R(S.vr)}) estão em ${pctM}% da sua média dos últimos 3 meses (${R(avgVar)}). Ritmo super leve!` });
+      } else if (avgVar > 0 && S.vr > avgVar) {
+        const pctM = Math.round((S.vr / avgVar) * 100);
+        pills.push({ cls: "debuff", text: "🌬️ Vento Forte", desc: `Seus gastos variáveis (${R(S.vr)}) estão em ${pctM}% da sua média dos últimos 3 meses (${R(avgVar)}).` });
+      }
+      if (endCur < 0) {
+        pills.push({ cls: "debuff", text: "⚠️ Maré Baixa", desc: `O saldo previsto no fim do mês está em ${R(endCur)}. Toque em "ver previsão" para enxergar qual dia aperta.` });
+      }
+      if (emgMonths >= emg.months) {
+        pills.push({ cls: "gold", text: "✨ Reserva Completa", desc: `Sua reserva cobre ${emgMonths.toFixed(1).replace(".", ",")} meses — meta de ${emg.months} meses atingida!` });
+      } else if (emgMonths >= 1) {
+        pills.push({ cls: "gold", text: `🐚 ${emgMonths.toFixed(1).replace(".", ",")}m Reserva`, desc: `Sua reserva de emergência já cobre ${emgMonths.toFixed(1).replace(".", ",")} meses de tranquilidade.` });
+      }
+      return pills;
+    }
+
+    function buildCompassReading() {
+      const cm = T0.slice(0, 7);
+      const bd = monthBreakdown(cm, true);
+      const prevBd = monthBreakdown(addMonthStr(cm, -1), true);
+      const sortedCats = Object.entries(bd).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const topCat = sortedCats[0];
+      const outrosCnt = cartoes.items.filter(x => x.c === "Outros").length + tx.filter(t => t.c === "Outros" && t.d.slice(0, 7) === cm).length;
+      const es = emgStats();
+      const emgBase = emg.base === "fixas" ? es.fixas : es.total;
+      const emgM = emgBase > 0 ? (es.value / emgBase).toFixed(1).replace(".", ",") : "0";
+      const subsActive = (cartoes.subs || []).filter(s => isSubActiveInMonth(s, cm));
+      const subsTot = round2(sum(subsActive, monthlyOf));
+      const openCards = cartoes.invoices.filter(i => i.open);
+      const openTot = round2(sum(openCards, invCurrent));
+      const pendCnt = getPendingBills().length + tx.filter(t => t.pend && t.d <= T0).length;
+
+      let bestDrop = null;
+      Object.entries(prevBd).forEach(([c, pv]) => {
+        if (pv < 50) return;
+        const cv = bd[c] || 0;
+        const drop = Math.round(((pv - cv) / pv) * 100);
+        if (drop >= 10 && (!bestDrop || drop > bestDrop.drop)) bestDrop = { c, drop, saved: round2(pv - cv) };
+      });
+
+      const pool = [
+        {
+          dir: "NORTE · Economia", deg: 0, kind: "quest",
+          title: "Dia Sem Delivery",
+          body: "Desafio leve para as próximas 24h: preparar ou aproveitar o que já tem em casa e dar uma folga para Comer fora hoje.",
+          actLabel: "Ver Comer fora", act: () => { tab = "cats"; cd = "Delivery e rolê"; draw(); }
+        },
+        {
+          dir: "NORTE · Reserva", deg: 15, kind: "quest",
+          title: "Gota na Caixinha",
+          body: "Que tal separar R$ 15 ou R$ 25 hoje (o valor de um frete ou café) direto para uma das suas caixinhas de investimento?",
+          actLabel: "Abrir Investimentos", act: () => { tab = "inv"; draw(); }
+        },
+        {
+          dir: "OESTE · Conferência", deg: 270, kind: "quest",
+          title: "Conferir o Saldo Real",
+          body: "Dê uma olhadinha rápida no app do banco e compare com o Finfin para garantir que nenhum Pix passou despercebido.",
+          actLabel: "Conferir saldo agora", act: () => { bankBalanceCheckModal(); }
+        },
+        {
+          dir: "SUL · Calma", deg: 180, kind: "quest",
+          title: "24h de Gasto Zero",
+          body: "Tente fechar o resto do dia sem passar nenhuma compra avulsa no cartão. Pequenas pausas mantêm a maré sempre alta.",
+          actLabel: "Ver Cartões", act: () => { tab = "cards"; cardTab = "fat"; draw(); }
+        }
+      ];
+      if (outrosCnt > 0) {
+        pool.push({
+          dir: "LESTE · Organização", deg: 90, kind: "quest",
+          title: "Limpar a Gaveta de Outros",
+          body: `Você tem ${outrosCnt} item${outrosCnt === 1 ? "" : "s"} soltos em "Outros". Categorizar 3 hoje já deixa seus gráficos bem mais fiéis.`,
+          actLabel: "Abrir Reclassificar", act: () => { reclassifyModal(); }
+        });
+      }
+      if (subsTot > 0) {
+        pool.push({
+          dir: "LESTE · Organização", deg: 105, kind: "quest",
+          title: "Revisão de Assinaturas",
+          body: `Suas ${subsActive.length} assinaturas somam ${R(subsTot)}/mês (${R(subsTot * 12)}/ano). Vale conferir se todas ainda fazem sentido!`,
+          actLabel: "Ver Assinaturas", act: () => { tab = "cards"; cardTab = "sub"; draw(); }
+        });
+      }
+      if (openTot > 0) {
+        pool.push({
+          dir: "OESTE · Conferência", deg: 255, kind: "quest",
+          title: "Atualizar 1 Fatura no App",
+          body: `As faturas abertas somam ${R(openTot)}. Atualizar o "Valor real" de um banco hoje evita surpresas no fechamento.`,
+          actLabel: "Abrir Cartões", act: () => { tab = "cards"; cardTab = "fat"; draw(); }
+        });
+      }
+      if (bestDrop) {
+        pool.push({
+          dir: "NORTE · Vento a Favor", deg: 345, kind: "reading",
+          title: `Economia em ${cn(bestDrop.c)}`,
+          body: `Você reduziu ${bestDrop.drop}% em ${cn(bestDrop.c)} comparado ao mês passado — uma economia de ${R(bestDrop.saved)}!`,
+          actLabel: "Ver Categorias", act: () => { tab = "cats"; cd = bestDrop.c; draw(); }
+        });
+      }
+      if (topCat) {
+        pool.push({
+          dir: "SUL · Atenção", deg: 195, kind: "reading",
+          title: `Maior Peso do Mês: ${cn(topCat[0])}`,
+          body: `${cn(topCat[0])} lidera os gastos deste mês com ${R(topCat[1])}. Vale inspecionar o detalhe para ver o que puxou mais.`,
+          actLabel: "Ver detalhe", act: () => { tab = "cats"; cd = topCat[0]; draw(); }
+        });
+      }
+      if (pendCnt > 0) {
+        pool.push({
+          dir: "OESTE · Pendências", deg: 285, kind: "quest",
+          title: "Zerar as Pendências",
+          body: `Há ${pendCnt} pendência${pendCnt === 1 ? "" : "s"} esperando confirmação no Resumo. Confirmar agora atualiza seu saldo na hora.`,
+          actLabel: "Ir ao Resumo", act: () => { tab = "home"; draw(); }
+        });
+      }
+      pool.push({
+        dir: "NORTE · Horizonte", deg: 355, kind: "reading",
+        title: `Reserva de ${emgM} meses`,
+        body: `Suas caixinhas de reserva somam ${R(es.value)} (${emgM} meses de tranquilidade). Atualizar o saldo hoje registra seu rendimento.`,
+        actLabel: "Abrir Investimentos", act: () => { tab = "inv"; draw(); }
+      });
+
+      const lastIdx = Number(window._cmpLastIdx ?? -1);
+      let idx = Math.floor(Math.random() * pool.length);
+      if (pool.length > 1 && idx === lastIdx) idx = (idx + 1) % pool.length;
+      window._cmpLastIdx = idx;
+      return pool[idx];
+    }
+
+    function openCompassModal() {
+      const o = ov(`
+        <div class="cmp-stage">
+          <div class="mut" style="font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--acd)">Bússola do Dia</div>
+          <div class="cmp-arena" id="cmpArena" title="Toque para girar">
+            <div class="cmp-glow"></div>
+            <div class="cmp-dial">
+              <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <circle cx="60" cy="60" r="54" fill="var(--bg2)" stroke="var(--ac)" stroke-width="2.5"/>
+                <circle cx="60" cy="60" r="46" stroke="var(--ln)" stroke-width="1.4" stroke-dasharray="3 3"/>
+                <text x="60" y="21" text-anchor="middle" fill="var(--acd)" font-size="11" font-weight="800">N</text>
+                <text x="102" y="64" text-anchor="middle" fill="var(--mut)" font-size="10" font-weight="700">L</text>
+                <text x="60" y="108" text-anchor="middle" fill="var(--mut)" font-size="10" font-weight="700">S</text>
+                <text x="18" y="64" text-anchor="middle" fill="var(--mut)" font-size="10" font-weight="700">O</text>
+                <g class="cmp-needle" id="cmpNeedle">
+                  <polygon points="60,24 67,60 60,55 53,60" fill="var(--ac)"/>
+                  <polygon points="60,96 67,60 60,65 53,60" fill="var(--pink)" opacity=".75"/>
+                  <circle cx="60" cy="60" r="5.5" fill="var(--card)" stroke="var(--acd)" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="cmp-dir" id="cmpDir">Buscando o norte...</div>
+          <div class="cmp-box" id="cmpBox">
+            <b>Lendo as marés do seu mês...</b>
+            <p>Aguarde a agulha apontar seu rumo de hoje.</p>
+          </div>
+          <div style="display:flex;gap:8px;width:100%">
+            <button type="button" class="sv" id="cmpSpinBtn" style="margin-top:0;flex:1">🧭 Girar bússola</button>
+            <button type="button" class="bp sec" id="cmpGoBtn" style="margin:0;flex:1;display:none">Ir agora ›</button>
+          </div>
+        </div>`);
+
+      const needle = o.querySelector("#cmpNeedle");
+      const dirEl = o.querySelector("#cmpDir");
+      const boxEl = o.querySelector("#cmpBox");
+      const goBtn = o.querySelector("#cmpGoBtn");
+      let spinning = false;
+      let curRot = 0;
+      let curAct = null;
+
+      const doSpin = () => {
+        if (spinning) return;
+        spinning = true;
+        goBtn.style.display = "none";
+        dirEl.textContent = "Girando a bússola...";
+        const res = buildCompassReading();
+        const baseTurns = Math.ceil(curRot / 360) * 360 + 720;
+        curRot = baseTurns + res.deg;
+        requestAnimationFrame(() => {
+          needle.style.transform = `rotate(${curRot}deg)`;
+        });
+        setTimeout(() => {
+          if (!o.isConnected) return;
+          dirEl.textContent = "🧭 " + res.dir;
+          const tagHtml = res.kind === "quest"
+            ? '<span class="cmp-tag quest">🌊 DICA PRÁTICA DO DIA</span><br>'
+            : '<span class="cmp-tag">🐚 LEITURA DA MARÉ</span><br>';
+          boxEl.innerHTML = `${tagHtml}<b>${esc(res.title)}</b><p>${esc(res.body)}</p>`;
+          curAct = res.act;
+          if (curAct) {
+            goBtn.textContent = res.actLabel + " ›";
+            goBtn.style.display = "block";
+          }
+          spinning = false;
+        }, 1520);
+      };
+
+      o.querySelector("#cmpSpinBtn").onclick = doSpin;
+      o.querySelector("#cmpArena").onclick = doSpin;
+      goBtn.onclick = () => { const fn = curAct; o.remove(); if (fn) fn(); };
+      setTimeout(doSpin, 40);
+    }
+
     /** Identifica unicamente um Segmented Control para animar o Sliding Thumb entre renders */
     function segTrackKey(fl) {
       if (!fl) return "";
@@ -6100,6 +6602,7 @@
 
     /** Renderização principal */
     function draw() {
+      hideFinPop();
       BAL = balanceMap();
       buildInvoicePaymentMap();
       document.querySelectorAll(".tabs button[data-t], .bnav button[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
@@ -6315,6 +6818,9 @@
               <button type="button" class="act-link" style="margin-top:2px;font-weight:600" data-action="go-prev-month" data-val="${esc(P.ms[0])}" title="Abrir fluxo na Previsão">
                 Fim do mês (${esc(monthEndDm(P.ms[0]))}): <b class="${endCur < 0 ? "neg" : ""}" style="${endCur < 0 ? "" : "color:var(--ht)"}">${esc(R(endCur))}</b> · ver previsão ›
               </button>
+              <div class="mar-buffs">
+                ${marConditions(P, S).map(b => `<button type="button" class="mar-buff ${b.cls}" data-buff-desc="${esc(b.desc)}" title="Toque para entender">${esc(b.text)} <span style="opacity:.55;font-size:10px">?</span></button>`).join("")}
+              </div>
               ${safeToSpendInlineHtml(P, tot)}
             </div>`
           : "";
@@ -6383,10 +6889,10 @@
         h = `
           ${topHeader("Extrato", false)}
           <div class="fl sm">
-            <button class="${listScope === "month" ? "on" : ""}" data-action="list-scope" data-val="month">Neste mês</button>
-            <button class="${listScope === "all" ? "on" : ""}" data-action="list-scope" data-val="all">Todos os meses</button>
+            <button class="${listScope === "month" ? "on" : ""}" data-action="list-scope" data-val="month">Mensal</button>
+            <button class="${listScope === "all" ? "on" : ""}" data-action="list-scope" data-val="all">Anual</button>
           </div>
-          ${listScope === "month" ? monthNavBarHtml("below-fl") : ""}
+          ${listScope === "month" ? monthNavBarHtml("below-fl") : yearNavBarHtml(listYear, "list-year-shift", "list-year-reset", "below-fl")}
           <div class="search-box">
             <span class="search-ic">🔍</span>
             <input id="listSearch" type="search" placeholder="Buscar por descrição ou categoria..." value="${esc(searchQ)}" autocomplete="off">
@@ -12345,6 +12851,28 @@
         if (act === "toggle-past-home") { showPastHome = !showPastHome; draw(); return; }
         if (act === "toggle-future-home") { showFutureHome = !showFutureHome; draw(); return; }
         if (act === "list-scope") { listScope = actEl.dataset.val === "all" ? "all" : "month"; draw(); return; }
+        if (act === "list-year-shift") {
+          const dir = Number(actEl.dataset.dir);
+          const curY = Number(T0.slice(0, 4));
+          const minY = Math.min(curY - 1, ...tx.map(t => Number(t.d.slice(0, 4))).filter(Boolean));
+          if (listYear === "all") listYear = dir < 0 ? curY : minY;
+          else if (dir > 0 && listYear >= curY) listYear = "all";
+          else if (dir < 0 && listYear <= minY) listYear = "all";
+          else listYear = listYear + dir;
+          draw(); return;
+        }
+        if (act === "list-year-reset") { listYear = Number(T0.slice(0, 4)); draw(); return; }
+        if (act === "cat-det-year-shift") {
+          const dir = Number(actEl.dataset.dir);
+          const curY = Number(T0.slice(0, 4));
+          const minY = Math.min(curY - 1, ...tx.map(t => Number(t.d.slice(0, 4))).filter(Boolean));
+          if (catYear === "all") catYear = dir < 0 ? curY : minY;
+          else if (dir > 0 && catYear >= curY) catYear = "all";
+          else if (dir < 0 && catYear <= minY) catYear = "all";
+          else catYear = Number(catYear) + dir;
+          draw(); return;
+        }
+        if (act === "cat-det-year-reset") { catYear = Number(T0.slice(0, 4)); draw(); return; }
         if (act === "list-type") { ltype = actEl.dataset.val; draw(); return; }
         if (act === "clear-search") { searchQ = ""; draw(); return; }
         if (act === "clear-card-search") { cardSearch = ""; draw(); return; }
@@ -12385,7 +12913,7 @@
         if (act === "goals-edit") { goalsModal(); return; }
         if (act === "emg-edit") { emgModal(); return; }
         if (act === "check-bank-bal") { bankBalanceCheckModal(); return; }
-        if (act === "cat-period") { const nxt = actEl.dataset.val === "year" ? "year" : "month"; if (nxt === "year" && catPeriod !== "year") { pushNavState(); catYear = Number(mo.slice(0, 4)); } catPeriod = nxt; window.scrollTo(0, 0); draw(); return; }
+        if (act === "cat-period") { const nxt = actEl.dataset.val === "year" ? "year" : "month"; if (nxt === "year" && catYear === "all") catYear = Number(T0.slice(0, 4)); if (nxt === "year" && catPeriod !== "year") { pushNavState(); catYear = Number(mo.slice(0, 4)); } catPeriod = nxt; window.scrollTo(0, 0); draw(); return; }
         if (act === "cat-year-shift") { catYear = Math.max(2024, Math.min(Number(T0.slice(0, 4)) + 1, catYear + Number(actEl.dataset.dir))); draw(); return; }
         if (act === "par-open") { const mVal = actEl.dataset.val; openParMonth = openParMonth === mVal ? null : mVal; draw(); return; }
         if (act === "toggle-par-preds") { showParPreds = !showParPreds; draw(); return; }
@@ -12393,6 +12921,7 @@
         if (act === "go-list") { pushNavState(); tab = "list"; listScope = "month"; window.scrollTo(0, 0); draw(); return; }
         if (act === "go-cards") { pushNavState(); tab = "cards"; cardTab = "fat"; cardFilter = "all"; cardCat = null; window.scrollTo(0, 0); draw(); return; }
         if (act === "go-inv") { pushNavState(); tab = "inv"; window.scrollTo(0, 0); draw(); return; }
+        if (act === "open-compass") { openCompassModal(); return; }
         if (act === "go-prev-month") { pushNavState(); tab = "prev"; prevMonth = actEl.dataset.val || T0.slice(0, 7); prevInit = false; window.scrollTo(0, 0); draw(); return; }
       }
 
@@ -12607,6 +13136,13 @@
         return;
       }
 
+      const buffBtn = e.target.closest("[data-buff-desc]");
+      if (buffBtn) {
+        e.stopPropagation();
+        showFinPop(buffBtn, buffBtn.dataset.buffDesc);
+        return;
+      }
+
       const goInv = e.target.closest("[data-go-inv]");
       if (goInv) {
         pushNavState();
@@ -12742,6 +13278,7 @@
         closeNav();
         if (k === "import-csv") { cardCsvModal(); return; }
         if (k === "cards-audit") { cardAuditModal(); return; }
+        if (k === "compass") { openCompassModal(); return; }
         if (k === "rpg") { window.location.replace("./rpg.html"); return; }
         if (k === "settings") { settingsModal(); return; }
         if (k === "undo") { undoModal(); return; }
