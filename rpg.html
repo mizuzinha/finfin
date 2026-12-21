@@ -3205,6 +3205,348 @@
       text-shadow: 2px 2px 0 #ffffff, 0 0 10px rgba(255, 209, 102, .70);
     }
 
+
+    /* =========================================================================
+       MENU LATERAL ORGANIZADO (BLOCOS + PICTOGRAMAS JAPONESES) & PÁGINA DE XP
+       ========================================================================= */
+    .nav-sec-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--mut);
+      padding: 6px 6px 5px;
+      opacity: .85;
+    }
+    .nav-ctrl-box {
+      background: var(--bg2);
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      padding: 7px;
+      margin-bottom: 10px;
+      display: grid;
+      gap: 6px;
+    }
+    .nav-seg {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 4px;
+      background: var(--seg-bg);
+      padding: 3px;
+      border-radius: 11px;
+    }
+    .nav-seg button {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 6px !important;
+      border-radius: 8.5px !important;
+      border: 0 !important;
+      background: transparent !important;
+      color: var(--mut) !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+      width: 100% !important;
+      min-height: 35px;
+    }
+    .nav-seg button span { font-size: 12.5px !important; }
+    .nav-seg button.on {
+      background: var(--btn-grad) !important;
+      color: var(--on-ac) !important;
+      box-shadow: var(--btn-shd);
+      text-shadow: var(--btn-tshd);
+    }
+    .nav-grp {
+      background: var(--bg2);
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .nav-grp button[data-t], .nav-grp button[data-nav-act] {
+      border-radius: 0 !important;
+      padding: 11px 12px !important;
+      gap: 11px !important;
+      color: var(--tx) !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
+    }
+    .nav-grp button + button {
+      border-top: 1px solid var(--ln) !important;
+    }
+    .nav-grp button[data-t].on {
+      color: var(--acd) !important;
+      background: var(--ac2) !important;
+      font-weight: 700 !important;
+    }
+    .nav-grp .nav-chev {
+      margin-left: auto;
+      opacity: .48;
+      font-weight: 800;
+      font-size: 15px !important;
+    }
+    .nav-xp-pill {
+      margin-left: auto;
+      font-size: 11px !important;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ac2);
+      color: var(--acd);
+    }
+    .nav-desk-main { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+    @media (max-width: 819px) {
+      .nav-desk-main { display: none !important; }
+      .tabs button[data-t]:not([data-t="cats"]):not([data-t="xp"]) { display: none; }
+    }
+    .nav-tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .nav-tile {
+      position: relative;
+      display: grid !important;
+      place-items: center;
+      height: 44px;
+      padding: 0 !important;
+      border-radius: 13px !important;
+      border: 1px solid var(--ln) !important;
+      background: var(--bg2) !important;
+      color: var(--tx) !important;
+      width: 100% !important;
+    }
+    .nav-tile:hover { background: var(--ac2) !important; color: var(--acd) !important; }
+    .nav-tile.on {
+      background: var(--ac2) !important;
+      color: var(--acd) !important;
+      border-color: var(--ac) !important;
+    }
+    .nav-tile-badge {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--ac);
+      color: var(--on-ac);
+      font-size: 10px !important;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+      line-height: 1;
+    }
+    .nav-tile-badge:empty { display: none; }
+    .nav-sync-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .nav-sync-row .nav-sync {
+      flex: 1;
+      min-width: 0;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 7px;
+      padding: 9px 10px;
+      text-align: left;
+    }
+    .nav-reload-btn {
+      flex: none !important;
+      width: auto !important;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 4px !important;
+      padding: 0 11px !important;
+      border-radius: 12px !important;
+      border: 1px solid var(--ln) !important;
+      background: var(--bg2) !important;
+      color: var(--acd) !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      white-space: nowrap;
+    }
+    .nav-reload-btn:hover { background: var(--ac2) !important; }
+
+    /* Streak pill + Floating XP pop (shared Mar & RPG) */
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 138, 92, .18);
+      border: 1px solid rgba(255, 138, 92, .45);
+      color: #c25600;
+      flex: none;
+    }
+    :root[data-theme="dark"] .streak-pill { color: #ffd166; background: rgba(255, 159, 67, .18); border-color: rgba(255, 209, 102, .46); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .streak-pill { color: #ffd166; background: rgba(255, 159, 67, .18); border-color: rgba(255, 209, 102, .46); }
+    }
+    .xp-pop-float {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--btn-grad);
+      color: var(--on-ac);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .03em;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .28);
+      pointer-events: none;
+      z-index: 65;
+      white-space: nowrap;
+      animation: xpFloatUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes xpFloatUp {
+      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.84); }
+      18% { opacity: 1; transform: translate(-50%, -6px) scale(1.05); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.96); }
+    }
+
+    /* Página dedicada de Jornada, Avatar, Desafios & XP */
+    .xp-profile-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .xp-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3px solid var(--ac);
+      background: var(--bg2);
+      position: relative;
+      overflow: hidden;
+      flex: none;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
+    }
+    .xp-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .xp-avatar-fb {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      background: linear-gradient(135deg, var(--ac2), var(--bg2));
+    }
+    .xp-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--ln);
+    }
+    .xp-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--mut);
+    }
+    .xp-day i {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-style: normal;
+      font-size: 13px;
+      background: var(--bg);
+      border: 1.5px solid var(--ln);
+    }
+    .xp-day.on i {
+      background: var(--btn-grad);
+      color: var(--on-ac);
+      border-color: transparent;
+      box-shadow: 0 3px 8px rgba(16, 163, 144, .28);
+    }
+    .xp-day.today i { border-color: var(--ac); }
+    .xp-stages {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .xp-st {
+      padding: 7px 4px;
+      border-radius: 10px;
+      text-align: center;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--mut);
+      opacity: .56;
+    }
+    .xp-st.on {
+      opacity: 1;
+      border-color: var(--ac);
+      background: var(--ac2);
+      color: var(--acd);
+    }
+    .xp-st b { display: block; font-size: 16px; margin-bottom: 2px; }
+    .chal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--ln);
+    }
+    .chal-row:first-of-type { margin-top: 6px; }
+    .chal-row.done { opacity: .72; }
+    .chal-m { flex: 1; min-width: 0; }
+    .chal-m b { font-size: 14px; display: block; }
+    .chal-tip {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--ac);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+    .xp-rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .xp-rule-pill {
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .xp-rule-pill b { color: var(--acd); white-space: nowrap; }
+
   </style>
 </head>
 <body>
@@ -3220,34 +3562,51 @@
   <nav class="tabs" aria-label="Navegação principal">
     <div class="nav-brand">
       <img src="./coin.jpeg?v=5" onerror="this.onerror=null;this.src='./oinc.jpeg'" alt="Finfin">
-      <b>Finfin RPG</b>
+      <div><b>Finfin RPG</b><div class="mut" style="font-size:11.5px;line-height:1.1">Taverna</div></div>
     </div>
 
-    <button data-t="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12.6 2.3c-.2 2.4-2.1 3.7-3.4 5.4-1.2 1.6-1.9 3.2-1.9 5.1 0 2.7 2.1 4.7 4.7 4.7s4.7-2 4.7-4.7c0-2.1-.9-3.9-2.2-5.4-.3 1.2-1 2.1-2 2.5.4-1.9.8-4.7.1-7.6zm-.6 13.4c-1.2 0-2.1-.9-2.1-2.1 0-1.1.7-2 1.8-2.9.2 1 .8 1.7 1.6 2.1.5.3.8.8.8 1.4 0 .8-.9 1.5-2.1 1.5z"/><path d="M5.2 18.2l13.6 2.6a1 1 0 0 1-.4 2L4.8 20.2a1 1 0 0 1 .4-2z"/><path d="M18.8 18.2L5.2 20.8a1 1 0 0 0 .4 2l13.6-2.6a1 1 0 0 0-.4-2z"/></svg><span>Diário</span></button>
-    <button data-t="list"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V21l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21V3.5zm3 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg><span>Taverna</span></button>
-    <button data-t="prev"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm-1.4 3.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zm4.8 4.4l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1zM7 18.8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.4a1.8 1.8 0 0 1-1.8 1.8H8.8A1.8 1.8 0 0 1 7 19.2v-.4z"/></svg><span>Oráculo</span></button>
-    <button data-t="cards"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.3 3.7a1 1 0 0 0-.7-.3h-3.4a1 1 0 0 0-.7.3L12 7.2 8.5 3.7a1 1 0 0 0-.7-.3H4.4a1 1 0 0 0-1 1v3.4c0 .27.1.52.3.7l5.8 5.8-2.1 2.1-1.2-1.2a1 1 0 1 0-1.4 1.4l1.2 1.2-1.9 1.9a1.2 1.2 0 1 0 1.7 1.7l1.9-1.9 1.2 1.2a1 1 0 1 0 1.4-1.4l-1.2-1.2 2.1-2.1 2.1 2.1-1.2 1.2a1 1 0 1 0 1.4 1.4l1.2-1.2 1.9 1.9a1.2 1.2 0 1 0 1.7-1.7l-1.9-1.9 1.2-1.2a1 1 0 1 0-1.4-1.4l-1.2 1.2-2.1-2.1 5.8-5.8a1 1 0 0 0 .3-.7V4.4a1 1 0 0 0-.3-.7z"/></svg><span>Chefões</span></button>
-    <button data-t="inv"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 4.5A3.5 3.5 0 0 0 1.5 8v2.5h21V8A3.5 3.5 0 0 0 19 4.5H5zm-3.5 7.5v6.5A2.5 2.5 0 0 0 4 21h16a2.5 2.5 0 0 0 2.5-2.5V12H15v1.6a1.4 1.4 0 0 1-1.4 1.4h-3.2A1.4 1.4 0 0 1 9 13.6V12H1.5zm9 0v1.5h3V12h-3z"/></svg><span>Baús</span></button>
-    <button data-t="cats"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.2l8.2 3.2c.5.2.8.67.8 1.2v5.3c0 5-3.4 8.7-8.5 10.1a1.8 1.8 0 0 1-1 0C6.4 20.6 3 16.9 3 11.9V6.6c0-.53.3-1 .8-1.2L12 2.2zm0 3.3l-1.4 3.8-3.8 1.4 3.8 1.4L12 16l1.4-3.9 3.8-1.4-3.8-1.4L12 5.5z"/></svg><span>Escudos</span></button>
+    <div class="nav-desk-main">
+      <button data-t="home"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.6 2.3c-.2 2.4-2.1 3.7-3.4 5.4-1.2 1.6-1.9 3.2-1.9 5.1 0 2.7 2.1 4.7 4.7 4.7s4.7-2 4.7-4.7c0-2.1-.9-3.9-2.2-5.4-.3 1.2-1 2.1-2 2.5.4-1.9.8-4.7.1-7.6zm-.6 13.4c-1.2 0-2.1-.9-2.1-2.1 0-1.1.7-2 1.8-2.9.2 1 .8 1.7 1.6 2.1.5.3.8.8.8 1.4 0 .8-.9 1.5-2.1 1.5z"/><path d="M5.2 18.2l13.6 2.6a1 1 0 0 1-.4 2L4.8 20.2a1 1 0 0 1 .4-2z"/><path d="M18.8 18.2L5.2 20.8a1 1 0 0 0 .4 2l13.6-2.6a1 1 0 0 0-.4-2z"/></svg><span>Diário</span></button>
+      <button data-t="list"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V21l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21V3.5zm3 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg><span>Taverna</span></button>
+      <button data-t="prev"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm-1.4 3.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zm4.8 4.4l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1zM7 18.8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.4a1.8 1.8 0 0 1-1.8 1.8H8.8A1.8 1.8 0 0 1 7 19.2v-.4z"/></svg><span>Oráculo</span></button>
+      <button data-t="cards"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.3 3.7a1 1 0 0 0-.7-.3h-3.4a1 1 0 0 0-.7.3L12 7.2 8.5 3.7a1 1 0 0 0-.7-.3H4.4a1 1 0 0 0-1 1v3.4c0 .27.1.52.3.7l5.8 5.8-2.1 2.1-1.2-1.2a1 1 0 1 0-1.4 1.4l1.2 1.2-1.9 1.9a1.2 1.2 0 1 0 1.7 1.7l1.9-1.9 1.2 1.2a1 1 0 1 0 1.4-1.4l-1.2-1.2 2.1-2.1 2.1 2.1-1.2 1.2a1 1 0 1 0 1.4 1.4l1.2-1.2 1.9 1.9a1.2 1.2 0 1 0 1.7-1.7l-1.9-1.9 1.2-1.2a1 1 0 1 0-1.4-1.4l-1.2 1.2-2.1-2.1 5.8-5.8a1 1 0 0 0 .3-.7V4.4a1 1 0 0 0-.3-.7z"/></svg><span>Chefões</span></button>
+      <button data-t="inv"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 4.5A3.5 3.5 0 0 0 1.5 8v2.5h21V8A3.5 3.5 0 0 0 19 4.5H5zm-3.5 7.5v6.5A2.5 2.5 0 0 0 4 21h16a2.5 2.5 0 0 0 2.5-2.5V12H15v1.6a1.4 1.4 0 0 1-1.4 1.4h-3.2A1.4 1.4 0 0 1 9 13.6V12H1.5zm9 0v1.5h3V12h-3z"/></svg><span>Baús</span></button>
+    </div>
 
-    <div class="nav-sep"></div>
+    <div class="nav-sec-lbl">Aparência</div>
+    <div class="nav-ctrl-box">
+      <div class="nav-seg" role="group" aria-label="Modo visual">
+        <button type="button" class="" data-nav-act="mode-mar" aria-label="Modo Mar" title="Modo Mar"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 10.6c1.6 0 2.4-.9 4.5-.9s2.9.9 4.5.9 2.4-.9 4.5-.9 2.9.9 4.5.9v2.3c-1.6 0-2.4-.9-4.5-.9s-2.9.9-4.5.9-2.4-.9-4.5-.9-2.9.9-4.5.9v-2.3zm0 4.4c1.6 0 2.4-.9 4.5-.9s2.9.9 4.5.9 2.4-.9 4.5-.9 2.9.9 4.5.9v2.3c-1.6 0-2.4-.9-4.5-.9s-2.9.9-4.5.9-2.4-.9-4.5-.9-2.9.9-4.5.9V15z"/></svg><span>Mar</span></button>
+        <button type="button" class="on" data-nav-act="mode-rpg" aria-label="Modo RPG" title="Modo RPG"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.3 3.7a1 1 0 0 0-.7-.3h-3.4a1 1 0 0 0-.7.3L12 7.2 8.5 3.7a1 1 0 0 0-.7-.3H4.4a1 1 0 0 0-1 1v3.4c0 .27.1.52.3.7l5.8 5.8-2.1 2.1-1.2-1.2a1 1 0 1 0-1.4 1.4l1.2 1.2-1.9 1.9a1.2 1.2 0 1 0 1.7 1.7l1.9-1.9 1.2 1.2a1 1 0 1 0 1.4-1.4l-1.2-1.2 2.1-2.1 2.1 2.1-1.2 1.2a1 1 0 1 0 1.4 1.4l1.2-1.2 1.9 1.9a1.2 1.2 0 1 0 1.7-1.7l-1.9-1.9 1.2-1.2a1 1 0 1 0-1.4-1.4l-1.2 1.2-2.1-2.1 5.8-5.8a1 1 0 0 0 .3-.7V4.4a1 1 0 0 0-.3-.7z"/></svg><span>RPG</span></button>
+      </div>
+      <div class="nav-seg" id="navThemeSeg" role="group" aria-label="Tema de cores">
+        <button type="button" data-nav-act="theme-light" aria-label="Tema claro" title="Tema claro"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.2a1 1 0 0 1 1 1v1.8a1 1 0 1 1-2 0V3.2a1 1 0 0 1 1-1zm0 16.8a1 1 0 0 1 1 1v1.8a1 1 0 1 1-2 0V20a1 1 0 0 1 1-1zM4.9 4.9a1 1 0 0 1 1.4 0l1.3 1.3a1 1 0 1 1-1.4 1.4L4.9 6.3a1 1 0 0 1 0-1.4zm11.5 11.5a1 1 0 0 1 1.4 0l1.3 1.3a1 1 0 1 1-1.4 1.4l-1.3-1.3a1 1 0 0 1 0-1.4zM2.2 12a1 1 0 0 1 1-1H5a1 1 0 1 1 0 2H3.2a1 1 0 0 1-1-1zm16.8 0a1 1 0 0 1 1-1h1.8a1 1 0 1 1 0 2H20a1 1 0 0 1-1-1zM7.6 16.4a1 1 0 0 1 0 1.4l-1.3 1.3a1 1 0 1 1-1.4-1.4l1.3-1.3a1 1 0 0 1 1.4 0zm11.5-11.5a1 1 0 0 1 0 1.4l-1.3 1.3a1 1 0 1 1-1.4-1.4l1.3-1.3a1 1 0 0 1 1.4 0z"/></svg></button>
+        <button type="button" data-nav-act="theme-dark" aria-label="Tema escuro" title="Tema escuro"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M20.3 14.7a8.6 8.6 0 0 1-11-11 1 1 0 0 0-1.2-1.2A9.8 9.8 0 1 0 21.5 15.9a1 1 0 0 0-1.2-1.2z"/></svg></button>
+        <button type="button" data-nav-act="theme-auto" aria-label="Tema automático" title="Automático (segue o aparelho)"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.4a9.6 9.6 0 1 0 0 19.2 9.6 9.6 0 0 0 0-19.2zm0 2.2v14.8a7.4 7.4 0 0 0 0-14.8z"/></svg></button>
+      </div>
+    </div>
 
-    <button type="button" data-nav-act="import-csv"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg><span>Importar faturas</span></button>
-    <button type="button" data-nav-act="cards-audit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Auditar cartões</span></button>
-
-    <div class="nav-sep"></div>
-
-    <button type="button" data-nav-act="undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Desfazer</span><span class="nav-sub" id="navUndoLbl"></span></button>
-    <button type="button" data-nav-act="theme"><span id="navThemeIc" style="font-size:18px;width:20px;text-align:center;line-height:1">🌓</span><span>Tema</span><span class="nav-sub" id="navThemeLbl">Automático</span></button>
-    <button type="button" data-nav-act="classic"><span style="font-size:17px;width:20px;text-align:center;line-height:1">🌊</span><span>Modo Mar</span><span class="nav-sub">Finfin</span></button>
-    <button type="button" data-nav-act="settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configurações</span></button>
+    <div class="nav-sec-lbl">Ferramentas</div>
+    <div class="nav-grp">
+      <button type="button" data-t="xp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 3A1.5 1.5 0 0 0 5 4.5V6H3.8A1.8 1.8 0 0 0 2 7.8v1.4a4.2 4.2 0 0 0 3.7 4.17 5.8 5.8 0 0 0 4.8 3.5V19H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-2.5v-2.13a5.8 5.8 0 0 0 4.8-3.5A4.2 4.2 0 0 0 22 9.2V7.8A1.8 1.8 0 0 0 20.2 6H19V4.5A1.5 1.5 0 0 0 17.5 3h-11zM5 8H4v1.2a2.2 2.2 0 0 0 1.3 2A7 7 0 0 1 5 9V8zm14 0v1a7 7 0 0 1-.3 2.2 2.2 2.2 0 0 0 1.3-2V8h-1z"/></svg><span>Desafios &amp; XP</span><span class="nav-xp-pill" id="navXpPill">NV.1</span></button>
+      <button type="button" data-t="cats"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.2l8.2 3.2c.5.2.8.67.8 1.2v5.3c0 5-3.4 8.7-8.5 10.1a1.8 1.8 0 0 1-1 0C6.4 20.6 3 16.9 3 11.9V6.6c0-.53.3-1 .8-1.2L12 2.2zm0 3.3l-1.4 3.8-3.8 1.4 3.8 1.4L12 16l1.4-3.9 3.8-1.4-3.8-1.4L12 5.5z"/></svg><span>Escudos e Regras</span><span class="nav-chev">›</span></button>
+      <button type="button" data-nav-act="import-csv"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 2.5A2.5 2.5 0 0 0 3.5 5v14A2.5 2.5 0 0 0 6 21.5h12a2.5 2.5 0 0 0 2.5-2.5V8.8a2.5 2.5 0 0 0-.73-1.77l-4.3-4.3A2.5 2.5 0 0 0 13.7 2.5H6zm6 6.2a1 1 0 0 1 .7.29l3.3 3.3a1 1 0 1 1-1.4 1.42L13 12.1V17a1 1 0 1 1-2 0v-4.9l-1.6 1.6a1 1 0 1 1-1.4-1.41l3.3-3.3a1 1 0 0 1 .7-.29z"/></svg><span>Importar faturas</span><span class="nav-chev">›</span></button>
+      <button type="button" data-nav-act="cards-audit"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25a1.25 1.25 0 0 0 1.77-1.77l-4.25-4.24A7.5 7.5 0 0 0 10.5 3zm-5 7.5a5 5 0 1 1 10 0 5 5 0 0 1-10 0z"/></svg><span>Auditar cartões</span><span class="nav-chev">›</span></button>
+    </div>
 
     <div class="nav-footer">
-      <button type="button" data-nav-act="priv" id="navPrivBtn" style="padding:8px 10px"><span id="navPrivIc" style="display:inline-flex;align-items:center"></span><span>Privacidade</span><span class="nav-sub" id="navPrivLbl">Visível</span></button>
-      <button type="button" class="nav-sync" id="navSyncBtn" title="Status da sincronização">
-        <span class="ns-ic" id="navSyncIc">☁️</span>
-        <span class="ns-tx" id="navSyncTx">Conectar planilha</span>
-      </button>
+      <div class="nav-tiles">
+        <button type="button" class="nav-tile" data-nav-act="undo" aria-label="Desfazer" title="Desfazer"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M9.7 5.3a1.2 1.2 0 0 1 0 1.7L7.1 9.6H14a6.2 6.2 0 0 1 6.2 6.2v2.4a1.2 1.2 0 1 1-2.4 0v-2.4A3.8 3.8 0 0 0 14 12H7.1l2.6 2.6a1.2 1.2 0 1 1-1.7 1.7l-4.6-4.6a1.2 1.2 0 0 1 0-1.7L8 5.3a1.2 1.2 0 0 1 1.7 0z"/></svg><span class="nav-tile-badge" id="navUndoLbl"></span></button>
+        <button type="button" class="nav-tile" data-nav-act="priv" id="navPrivBtn" aria-label="Modo privacidade" title="Privacidade"><span id="navPrivIc" style="display:inline-flex;align-items:center"></span></button>
+        <button type="button" class="nav-tile" data-nav-act="settings" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.3 2.5a1.5 1.5 0 0 0-1.48 1.25l-.24 1.44a7.1 7.1 0 0 0-1.56.9l-1.36-.52a1.5 1.5 0 0 0-1.83.66l-1.7 2.94a1.5 1.5 0 0 0 .35 1.9l1.13.92a7.2 7.2 0 0 0 0 1.82l-1.13.92a1.5 1.5 0 0 0-.35 1.9l1.7 2.94a1.5 1.5 0 0 0 1.83.66l1.36-.52c.48.36 1 .66 1.56.9l.24 1.44a1.5 1.5 0 0 0 1.48 1.25h3.4a1.5 1.5 0 0 0 1.48-1.25l.24-1.44c.56-.24 1.08-.54 1.56-.9l1.36.52a1.5 1.5 0 0 0 1.83-.66l1.7-2.94a1.5 1.5 0 0 0-.35-1.9l-1.13-.92a7.2 7.2 0 0 0 0-1.82l1.13-.92a1.5 1.5 0 0 0 .35-1.9l-1.7-2.94a1.5 1.5 0 0 0-1.83-.66l-1.36.52a7.1 7.1 0 0 0-1.56-.9l-.24-1.44A1.5 1.5 0 0 0 13.7 2.5h-3.4zM12 8.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z"/></svg></button>
+      </div>
+      <div class="nav-sync-row">
+        <button type="button" class="nav-sync" id="navSyncBtn" title="Status da sincronização">
+          <span class="ns-ic" id="navSyncIc"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M7.2 19a4.7 4.7 0 0 1-.6-9.36A6 6 0 0 1 18.2 9a4.3 4.3 0 0 1 .6 8.56V19H7.2z"/></svg></span>
+          <span class="ns-tx" id="navSyncTx">Conectar planilha</span>
+        </button>
+        <button type="button" class="nav-reload-btn" data-nav-act="reload-app" aria-label="Atualizar versão do app" title="Forçar atualização do app"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.7 4.9L2.8 7.5a.8.8 0 0 0-1.2.7v4.4a.8.8 0 0 0 .8.8h4.4a.8.8 0 0 0 .6-1.3L5.9 10.7A6.1 6.1 0 0 1 12 5.9c2.5 0 4.6 1.5 5.6 3.6a1.2 1.2 0 1 0 2.2-1A8.5 8.5 0 0 0 12 3.5zm9.6 7.1h-4.4a.8.8 0 0 0-.6 1.3l1.5 1.4A6.1 6.1 0 0 1 12 18.1c-2.5 0-4.6-1.5-5.6-3.6a1.2 1.2 0 1 0-2.2 1A8.5 8.5 0 0 0 19.7 15.6l1.5.9a.8.8 0 0 0 1.2-.7v-4.4a.8.8 0 0 0-.8-.8z"/></svg><span>App</span></button>
+      </div>
     </div>
   </nav>
 
@@ -3583,6 +3942,7 @@
     let cartoes = { invoices: [], items: [], subs: [], cfg: {}, over: {}, overDate: {}, auditOk: { dup: [], pay: [], misp: [], inv: [], missing: [] } };
     let goals = { limits: {}, warn: 80 };
     let emg = { invs: ["itau"], months: 6, base: "fixas" };
+    let game = { xp: 0, streak: 0, bestStreak: 0, lastDay: "", days: [], done: {}, swap: {}, log: [] };
 
     // Estado da interface
     let tab = "home";
@@ -3648,7 +4008,7 @@
       if (navBtn && navIc && navTx) {
         if (!isGsConnected()) {
           navBtn.className = "nav-sync";
-          navIc.innerHTML = "☁️";
+          navIc.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M7.2 19a4.7 4.7 0 0 1-.6-9.36A6 6 0 0 1 18.2 9a4.3 4.3 0 0 1 .6 8.56V19H7.2z"/></svg>';
           navTx.textContent = "Conectar planilha";
         } else if (gsStatus === "busy") {
           navBtn.className = "nav-sync busy";
@@ -3660,7 +4020,7 @@
           navTx.textContent = "Erro ao sincronizar";
         } else {
           navBtn.className = "nav-sync ok";
-          navIc.innerHTML = "☁️";
+          navIc.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M7.2 19a4.7 4.7 0 0 1-.6-9.36A6 6 0 0 1 18.2 9a4.3 4.3 0 0 1 .6 8.56V19H7.2z"/></svg>';
           navTx.textContent = gsMsg ? `Em dia · ${gsMsg}` : "Planilha em dia";
         }
       }
@@ -3678,7 +4038,7 @@
     }
 
     function currentPayload() {
-      return { tx, rec, inv, cats, userRules, disabledRules, cartoes, goals, emg };
+      return { tx, rec, inv, cats, userRules, disabledRules, cartoes, goals, emg, game };
     }
 
     /** Envia o estado atual para a planilha via Apps Script (text/plain evita preflight CORS) */
@@ -3792,6 +4152,7 @@
       cartoes = normCartoes(s.cartoes || CARTOES_SEED);
       goals = s.goals && typeof s.goals === "object" ? { limits: clone(s.goals.limits || {}), warn: Number(s.goals.warn) || 80 } : { limits: {}, warn: 80 };
       emg = s.emg && typeof s.emg === "object" ? { invs: Array.isArray(s.emg.invs) ? clone(s.emg.invs) : ["itau"], months: Number(s.emg.months) || 6, base: s.emg.base === "total" ? "total" : "fixas" } : { invs: ["itau"], months: 6, base: "fixas" };
+      game = normGame(s.game);
       const insertBeforeOutros = (dc) => {
         if (cats.some(c => c.id === dc.id)) return;
         const outIdx = cats.findIndex(c => c.id === "Outros");
@@ -3870,7 +4231,7 @@
 
     function updateUndoIndicators() {
       const lbl = document.getElementById("navUndoLbl");
-      if (lbl) lbl.textContent = undoStack.length ? `${undoStack.length} ${undoStack.length === 1 ? "ação" : "ações"}` : "vazio";
+      if (lbl) lbl.textContent = undoStack.length ? String(undoStack.length) : "";
     }
 
     function inferUndoLabel(prevStr, nextPayload) {
@@ -3989,10 +4350,17 @@
 
     function updateNavThemeLabel() {
       const pref = lsGet(THEME_KEY);
-      const ic = document.getElementById("navThemeIc");
-      const lbl = document.getElementById("navThemeLbl");
-      if (ic) ic.textContent = !pref ? "🌓" : (pref === "dark" ? "🌙" : "☀️");
-      if (lbl) lbl.textContent = !pref ? "Automático" : (pref === "dark" ? "Escuro" : "Claro");
+      const seg = document.getElementById("navThemeSeg");
+      if (seg) {
+        const active = pref === "light" ? "theme-light" : (pref === "dark" ? "theme-dark" : "theme-auto");
+        seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.navAct === active));
+      }
+      const xpPill = document.getElementById("navXpPill");
+      if (xpPill && typeof xpLevelInfo === "function") {
+        const lv = xpLevelInfo(game.xp);
+        const st = currentStreakCount();
+        xpPill.textContent = st > 0 ? `NV.${lv.lvl} · 🔥${st}` : `NV.${lv.lvl}`;
+      }
     }
 
     const DISP_FONTS = [
@@ -5569,9 +5937,9 @@
        6. TOPBAR, PRIVACIDADE E COMPONENTES DE RENDERIZAÇÃO
        ========================================================================= */
     const ICON_ATTR = 'viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-    const eyeSvg = (off) => `<svg ${ICON_ATTR}>${off
-      ? '<path d="M3 3l18 18"/><path d="M10.6 5.2A9.9 9.9 0 0 1 12 5c5 0 8.5 4.2 9.5 7-.4 1.1-1.2 2.4-2.3 3.5M6.6 6.6C4.5 8 3 10.2 2.5 12c1 2.8 4.5 7 9.5 7 1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'
-      : '<path d="M2.5 12C3.5 9.2 7 5 12 5s8.5 4.2 9.5 7c-1 2.8-4.5 7-9.5 7S3.5 14.8 2.5 12z"/><circle cx="12" cy="12" r="3"/>'}</svg>`;
+    const eyeSvg = (off) => off
+      ? '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M3.3 2.3a1 1 0 0 1 1.4 0l17 17a1 1 0 0 1-1.4 1.4l-2.7-2.7A10.7 10.7 0 0 1 12 19.5c-5.2 0-8.9-3.9-10-7.5a11.7 11.7 0 0 1 3.7-5.3L3.3 3.7a1 1 0 0 1 0-1.4zm8.7 2.2c5.2 0 8.9 3.9 10 7.5a11.7 11.7 0 0 1-2.5 4l-3.6-3.6a4 4 0 0 0-4.3-4.3L8.8 5.3c1-.5 2.1-.8 3.2-.8zm-4.1 6.2l5.4 5.4a4 4 0 0 1-5.4-5.4z"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 4.5c5.2 0 8.9 3.9 10 7.5-1.1 3.6-4.8 7.5-10 7.5S3.1 15.6 2 12c1.1-3.6 4.8-7.5 10-7.5zm0 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>';
 
     const menuBtn = () => `<button class="ib menu-btn" data-action="toggle-nav" aria-label="Abrir menu" title="Menu">☰</button>`;
     const privBtn = () => `<button class="ib" data-action="toggle-priv" aria-label="Modo privacidade" aria-pressed="${privOn}" title="Modo privacidade">${eyeSvg(privOn)}</button>`;
@@ -5654,9 +6022,13 @@
 
     function updateNavPriv() {
       const ic = document.getElementById("navPrivIc");
-      const lbl = document.getElementById("navPrivLbl");
+      const btn = document.getElementById("navPrivBtn");
       if (ic) ic.innerHTML = eyeSvg(privOn);
-      if (lbl) lbl.textContent = privOn ? "Oculto" : "Visível";
+      if (btn) {
+        btn.classList.toggle("on", privOn);
+        btn.setAttribute("aria-pressed", String(privOn));
+        btn.title = privOn ? "Valores ocultos (toque para mostrar)" : "Valores visíveis (toque para ocultar)";
+      }
     }
     function applyPriv() {
       document.documentElement.classList.toggle("priv", privOn);
@@ -6792,18 +7164,10 @@
       const es = emgStats();
       const base = emg.base === "fixas" ? es.fixas : es.total;
       const emgMonths = base > 0 ? es.value / base : 0;
-      const lvl = Math.max(1, Math.floor(emgMonths) + 1);
-      const xpInLvl = Math.min(99, Math.max(4, Math.round((emgMonths - Math.floor(emgMonths)) * 100)));
-      const classes = [
-        "Aprendiz da Taverna",
-        "Exploradora de Moedas",
-        "Maga do Fluxo",
-        "Guardiã das Águas",
-        "Paladina do Tesouro",
-        "Arquimaga Financeira",
-        "Lenda da Taverna"
-      ];
-      const clsName = classes[Math.min(classes.length - 1, Math.floor((lvl - 1) / 1.5))];
+      const xInfo = xpLevelInfo(game.xp);
+      const lvl = xInfo.lvl;
+      const xpInLvl = xInfo.pct;
+      const clsName = xInfo.title;
 
       const avgVar = P.avg || 0;
       let hpPct = 88;
@@ -7202,6 +7566,315 @@
       });
     }
 
+
+    /* =========================================================================
+       MOTOR DE HÁBITOS, XP, OFENSIVA (STREAK) & DESAFIOS DIÁRIOS
+       ========================================================================= */
+    const XP_STAGES = [
+      { lv: 1, icon: "🌱", name: "Aprendiz da Taverna" },
+      { lv: 3, icon: "🧭", name: "Exploradora Arcana" },
+      { lv: 5, icon: "✨", name: "Maga do Fluxo" },
+      { lv: 8, icon: "🛡️", name: "Paladina do Tesouro" },
+      { lv: 12, icon: "👑", name: "Lenda da Taverna" }
+    ];
+
+    const DAILY_CHALLENGES_APP = [
+      { id: "upd_inv", title: "Atualizar valores das caixinhas", desc: "Abra Investimentos e atualize os saldos para registrar o rendimento de hoje.", xp: 35, act: "go-inv", actLbl: "Abrir Investimentos ›" },
+      { id: "check_bal", title: "Conferir o saldo real no banco", desc: "Bata o saldo do banco com o Finfin para nenhum Pix escapar.", xp: 25, act: "check-bank-bal", actLbl: "Conferir saldo ›" },
+      { id: "clean_outros", title: "Organizar itens em Outros", desc: "Dê categoria certa aos lançamentos soltos e deixe seus gráficos afiados.", xp: 25, act: "reclassify-cats", actLbl: "Reclassificar ›" },
+      { id: "check_cards", title: "Conferir uma fatura aberta", desc: "Atualize o valor real de 1 cartão no app do banco para evitar sustos.", xp: 25, act: "go-cards", actLbl: "Ver Cartões ›" }
+    ];
+
+    const DAILY_CHALLENGES_ECO = [
+      { id: "no_delivery", title: "Dia Sem Delivery", desc: "Cozinhe ou coma o que já tem em casa hoje. Economia média: ~R$ 45.", xp: 35 },
+      { id: "no_impulse", title: "Zero Gasto por Impulso", desc: "Passou o dia sem nenhuma comprinha avulsa não planejada?", xp: 35 },
+      { id: "rule_48h", title: "Regra das 48 horas", desc: "Teve vontade de comprar algo online? Deixe no carrinho por 2 dias antes de decidir.", xp: 30 },
+      { id: "home_coffee", title: "Café & Lanche de Casa", desc: "Prepare seu café ou lanchinho em casa hoje em vez de pedir fora.", xp: 25 },
+      { id: "fridge_meal", title: "Desafio da Geladeira", desc: "Monte pelo menos 1 refeição usando só ingredientes que já estão em casa.", xp: 25 },
+      { id: "sub_audit", title: "Espiar as Assinaturas", desc: "Confira a aba Assinaturas e veja se todas continuam valendo a pena.", xp: 25, act: "go-subs", actLbl: "Ver Assinaturas ›" },
+      { id: "no_ride", title: "Economia no Transporte", desc: "Troque 1 corrida de app por transporte público, carona ou caminhada curta.", xp: 30 },
+      { id: "round_up", title: "Vitória da Economia", desc: "Evitou um gasto hoje? Comemore — cada pequena escolha conta muito no fim do mês!", xp: 30 }
+    ];
+
+    function normGame(g) {
+      const ok = g && typeof g === "object";
+      return {
+        xp: ok && Number.isFinite(Number(g.xp)) ? Math.max(0, Math.round(Number(g.xp))) : 0,
+        streak: ok && Number.isFinite(Number(g.streak)) ? Math.max(0, Math.round(Number(g.streak))) : 0,
+        bestStreak: ok && Number.isFinite(Number(g.bestStreak)) ? Math.max(0, Math.round(Number(g.bestStreak))) : 0,
+        lastDay: ok && typeof g.lastDay === "string" ? g.lastDay : "",
+        days: ok && Array.isArray(g.days) ? g.days.filter(d => typeof d === "string").slice(-35) : [],
+        done: ok && g.done && typeof g.done === "object" ? clone(g.done) : {},
+        swap: ok && g.swap && typeof g.swap === "object" ? clone(g.swap) : {},
+        log: ok && Array.isArray(g.log) ? clone(g.log).slice(0, 15) : []
+      };
+    }
+
+    function isoShiftDay(iso, delta) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + delta, 12, 0, 0));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function xpLevelInfo(totalXp) {
+      let xpLeft = Math.max(0, Math.round(Number(totalXp) || 0));
+      let lvl = 1;
+      const needFor = (l) => Math.min(300, 100 + (l - 1) * 50);
+      while (xpLeft >= needFor(lvl)) {
+        xpLeft -= needFor(lvl);
+        lvl++;
+      }
+      const need = needFor(lvl);
+      const pct = Math.min(100, Math.max(0, Math.round((xpLeft / need) * 100)));
+      let stageIdx = 0;
+      XP_STAGES.forEach((st, i) => { if (lvl >= st.lv) stageIdx = i; });
+      const stage = XP_STAGES[stageIdx];
+      const nextStage = XP_STAGES[stageIdx + 1] || null;
+      return {
+        lvl, xpInLvl: xpLeft, need, pct, totalXp: Math.max(0, Math.round(Number(totalXp) || 0)),
+        stageIdx, stageNum: stageIdx + 1, stage, nextStage, title: stage.name
+      };
+    }
+
+    function currentStreakCount() {
+      if (!game.lastDay || !game.streak) return 0;
+      const yest = isoShiftDay(T0, -1);
+      return (game.lastDay === T0 || game.lastDay === yest) ? game.streak : 0;
+    }
+
+    function showXpFloat(msg) {
+      try {
+        const el = document.createElement("div");
+        el.className = "xp-pop-float";
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1350);
+      } catch (e) {}
+    }
+
+    /** Registra uso do app hoje (ofensiva tipo Duolingo) e soma XP, opcionalmente marcando um desafio como feito */
+    function awardXp(amount, label, opts) {
+      const pts = Math.max(0, Math.round(Number(amount) || 0));
+      const beforeLv = xpLevelInfo(game.xp).lvl;
+      let bonus = 0;
+
+      // Atualiza ofensiva (streak) na primeira atividade do dia
+      if (game.lastDay !== T0) {
+        const yest = isoShiftDay(T0, -1);
+        game.streak = (game.lastDay === yest) ? ((game.streak || 0) + 1) : 1;
+        game.bestStreak = Math.max(game.bestStreak || 0, game.streak);
+        game.lastDay = T0;
+        if (!game.days.includes(T0)) {
+          game.days.push(T0);
+          if (game.days.length > 35) game.days = game.days.slice(-35);
+        }
+        bonus = 10;
+        game.xp += bonus;
+        game.log.unshift({ d: T0, hm: nowHM(), txt: `🔥 Ofensiva · Dia ${game.streak}`, xp: bonus });
+      }
+
+      if (opts && opts.onceKey) {
+        const doneArr = game.done[T0] = Array.isArray(game.done[T0]) ? game.done[T0] : [];
+        if (doneArr.includes(opts.onceKey)) {
+          if (bonus > 0) showXpFloat(`🔥 Dia ${game.streak}! +${bonus} XP`);
+          return;
+        }
+        doneArr.push(opts.onceKey);
+      }
+
+      if (pts > 0) {
+        game.xp += pts;
+        game.log.unshift({ d: T0, hm: nowHM(), txt: label || "Atividade", xp: pts });
+      }
+      if (opts && opts.autoDoneId) {
+        const doneArr = game.done[T0] = Array.isArray(game.done[T0]) ? game.done[T0] : [];
+        if (!doneArr.includes(opts.autoDoneId)) doneArr.push(opts.autoDoneId);
+      }
+      if (game.log.length > 15) game.log = game.log.slice(0, 15);
+
+      // Limpa chaves antigas de done/swap (> 10 dias) para manter o JSON leve
+      const cut = isoShiftDay(T0, -10);
+      Object.keys(game.done).forEach(k => { if (k < cut) delete game.done[k]; });
+      Object.keys(game.swap).forEach(k => { if (k < cut) delete game.swap[k]; });
+
+      const afterLv = xpLevelInfo(game.xp).lvl;
+      const totPts = pts + bonus;
+      if (afterLv > beforeLv) {
+        showXpFloat(`🎉 LEVEL UP! NV.${afterLv} · ${xpLevelInfo(game.xp).title}`);
+        if (typeof playRpgBlip === "function") playRpgBlip("crit");
+      } else if (totPts > 0 && !(opts && opts.silent)) {
+        showXpFloat(`+${totPts} XP ✨${bonus > 0 ? ` · 🔥 ${game.streak}d` : ""}`);
+      }
+    }
+
+    function todayChallenges() {
+      const daySeed = Number(T0.replace(/-/g, "")) || 20260101;
+      const off = Number((game.swap && game.swap[T0]) || 0);
+      const appIdx = (daySeed + off) % DAILY_CHALLENGES_APP.length;
+      const eco1 = (daySeed + off * 2) % DAILY_CHALLENGES_ECO.length;
+      const eco2 = (eco1 + 3) % DAILY_CHALLENGES_ECO.length;
+      const doneToday = new Set((game.done && game.done[T0]) || []);
+      return [
+        DAILY_CHALLENGES_APP[appIdx],
+        DAILY_CHALLENGES_ECO[eco1],
+        DAILY_CHALLENGES_ECO[eco2]
+      ].map(c => ({ ...c, done: doneToday.has(c.id) }));
+    }
+
+    function buildSavingsTips() {
+      const cm = T0.slice(0, 7);
+      const bd = monthBreakdown(cm, true);
+      const prevBd = monthBreakdown(addMonthStr(cm, -1), true);
+      const tips = [];
+
+      // 1. Maior economia vs mês passado
+      let bestDrop = null;
+      Object.entries(prevBd).forEach(([c, pv]) => {
+        if (pv < 50) return;
+        const cv = bd[c] || 0;
+        const drop = Math.round(((pv - cv) / pv) * 100);
+        if (drop >= 10 && (!bestDrop || (pv - cv) > bestDrop.saved)) {
+          bestDrop = { c, drop, saved: round2(pv - cv) };
+        }
+      });
+      if (bestDrop) {
+        tips.push(`🌟 Você economizou <b>${esc(R(bestDrop.saved))}</b> (${bestDrop.drop}%) em <b>${esc(cn(bestDrop.c))}</b> até agora comparado ao mês passado!`);
+      }
+
+      // 2. Delivery vs Mercado
+      const delV = bd["Delivery e rolê"] || 0;
+      const mktV = bd["Mercado"] || 0;
+      if (delV > 120) {
+        const save2 = round2(delV * 0.25);
+        tips.push(`🍜 <b>Comer fora</b> está em <b>${esc(R(delV))}</b> este mês${mktV > 0 ? ` (Mercado: ${esc(R(mktV))})` : ""}. Trocar apenas 2 pedidos por comida em casa pode poupar cerca de <b>${esc(R(save2))}</b>.`);
+      }
+
+      // 3. Assinaturas anuais
+      const subsActive = (cartoes.subs || []).filter(s => isSubActiveInMonth(s, cm));
+      const subsTot = round2(sum(subsActive, monthlyOf));
+      if (subsTot > 0) {
+        tips.push(`🔁 Suas <b>${subsActive.length} assinaturas</b> somam <b>${esc(R(subsTot))}/mês</b> (${esc(R(subsTot * 12))}/ano). Cancelar 1 serviço pouco usado já vira economia automática todo mês.`);
+      }
+
+      // 4. Atualização de investimentos
+      const invDates = Object.values(inv).map(i => (i.h && i.h.length ? i.h[i.h.length - 1][0] : "")).filter(Boolean).sort();
+      const lastInvD = invDates.length ? invDates[invDates.length - 1] : "";
+      const invGap = lastInvD ? Math.round((Date.parse(T0) - Date.parse(lastInvD)) / 864e5) : 99;
+      if (Object.keys(inv).length && invGap >= 3) {
+        tips.push(`📈 Faz <b>${invGap} dias</b> desde a última atualização dos seus investimentos. Atualizar hoje rende <b>+40 XP</b> e registra seu rendimento real!`);
+      }
+
+      if (!tips.length) {
+        tips.push(`💡 Dica prática: antes de fechar uma compra online, aplique a <b>Regra das 48h</b> — se depois de 2 dias ainda fizer sentido, compre sem culpa!`);
+      }
+      return tips.slice(0, 3);
+    }
+
+    function renderXpPage() {
+      const lv = xpLevelInfo(game.xp);
+      const streak = currentStreakCount();
+      const doneToday = new Set((game.done && game.done[T0]) || []);
+      const activeSet = new Set(game.days || []);
+      const chals = todayChallenges();
+      const tips = buildSavingsTips();
+      const wkNames = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+      const last7 = Array.from({ length: 7 }, (_, idx) => {
+        const ds = isoShiftDay(T0, idx - 6);
+        const [y, m, d] = ds.split("-").map(Number);
+        const dow = new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
+        return { ds, lbl: wkNames[dow], on: activeSet.has(ds), isToday: ds === T0 };
+      });
+
+      const avatarImg = `./avatar_${lv.stageNum}.png`;
+      const checkedToday = activeSet.has(T0);
+
+      return `
+        ${topHeader("Jornada & XP")}
+        <div class="card hero">
+          <div class="xp-profile-row">
+            <div class="xp-avatar" title="Estágio ${lv.stageNum} · ${esc(lv.title)}">
+              <img src="${avatarImg}" alt="Avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="xp-avatar-fb" style="display:none">${lv.stage.icon}</div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="align-items:center">
+                <span class="${"rpg" === "rpg" ? "rpg-lv" : "mar-lv-pill"}">NV.${lv.lvl}</span>
+                <span class="streak-pill">🔥 ${streak} ${streak === 1 ? "dia" : "dias"}</span>
+              </div>
+              <div style="font-weight:800;font-size:17px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(lv.title)}</div>
+              <div class="mut" style="margin-top:2px">${lv.totalXp} XP acumulados · recorde ${game.bestStreak || streak}d</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="row" style="font-size:12px;font-weight:700">
+              <span>★ ${lv.xpInLvl} / ${lv.need} XP</span>
+              <span class="mut">faltam ${lv.need - lv.xpInLvl} XP p/ NV.${lv.lvl + 1}</span>
+            </div>
+            <div class="bar" style="margin-top:5px"><i style="width:${lv.pct}%;background:linear-gradient(90deg,var(--ac),var(--blue))"></i></div>
+          </div>
+
+          <div class="xp-week">
+            ${last7.map(d => `<div class="xp-day${d.on ? " on" : ""}${d.isToday ? " today" : ""}"><i>${d.on ? "🔥" : d.ds.slice(8)}</i><span>${d.lbl}</span></div>`).join("")}
+          </div>
+
+          ${!checkedToday ? `<button type="button" class="sv" style="margin-top:10px" data-action="xp-checkin">🔥 Fazer Check-in de Hoje (+10 XP)</button>` : ""}
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <b>🎯 Desafios de Hoje</b>
+            <button type="button" class="act-link" data-action="xp-swap">↻ Trocar</button>
+          </div>
+          ${chals.map(c => `
+            <div class="chal-row${c.done ? " done" : ""}">
+              <div class="chal-m">
+                <b>${esc(c.title)}</b>
+                <div class="mut">${esc(c.desc)}</div>
+                ${c.act && !c.done ? `<button type="button" class="act-link" style="margin-top:4px" data-action="${esc(c.act)}">${esc(c.actLbl)}</button>` : ""}
+              </div>
+              <button type="button" class="bsm${c.done ? "" : " primary"}" data-xp-chal="${esc(c.id)}" data-xp-pts="${c.xp}" data-xp-lbl="${esc(c.title)}"${c.done ? " disabled" : ""}>${c.done ? `✓ +${c.xp}` : `Fiz! +${c.xp} XP`}</button>
+            </div>`).join("")}
+        </div>
+
+        <div class="card">
+          <b>💡 Dicas de Economia do Seu Mês</b>
+          ${tips.map(t => `<div class="chal-tip">${t}</div>`).join("")}
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <b>🌟 Evolução do Avatar</b>
+            <span class="mut">Estágio ${lv.stageNum}/5</span>
+          </div>
+          <div class="mut" style="margin-top:2px">Seu avatar evolui automaticamente conforme você sobe de nível!</div>
+          <div class="xp-stages">
+            ${XP_STAGES.map((st, idx) => `<div class="xp-st${lv.lvl >= st.lv ? " on" : ""}"><b>${st.icon}</b>NV.${st.lv}</div>`).join("")}
+          </div>
+        </div>
+
+        <div class="card">
+          <b>⚡ Como ganhar XP no dia a dia</b>
+          <div class="xp-rules-grid">
+            <div class="xp-rule-pill"><span>🔥 Abrir e agir no dia</span><b>+10 XP</b></div>
+            <div class="xp-rule-pill"><span>⚡ Lançar Pix / Gasto</span><b>+15 XP</b></div>
+            <div class="xp-rule-pill"><span>💳 Compra no cartão</span><b>+15 XP</b></div>
+            <div class="xp-rule-pill"><span>✓ Confirmar conta</span><b>+25 XP</b></div>
+            <div class="xp-rule-pill"><span>📈 Atualizar caixinhas</span><b>+25~40 XP</b></div>
+            <div class="xp-rule-pill"><span>🎯 Desafio de hoje</span><b>+25~35 XP</b></div>
+          </div>
+          ${(game.log && game.log.length) ? `
+            <div class="mut" style="margin:12px 0 4px;font-weight:700">Histórico recente</div>
+            ${game.log.slice(0, 8).map(l => `
+              <div class="row" style="padding:5px 0;border-top:1px solid var(--ln);font-size:13px">
+                <span>${esc(l.txt)} <span class="mut">· ${esc(dmy(l.d))} ${esc(l.hm || "")}</span></span>
+                <b class="pos">+${l.xp} XP</b>
+              </div>`).join("")}
+          ` : ""}
+        </div>`;
+    }
+
     /** Renderização principal */
     function draw() {
       hideFinPop();
@@ -7412,9 +8085,10 @@
         const heroTodayHtml = isHomeCurMonth
           ? `<div class="card hero">
               <div class="rpg-hud-top">
-                <div class="rpg-class">
+                <div class="rpg-class" data-action="go-xp" style="cursor:pointer" title="Ver Desafios e XP">
                   <span class="rpg-lv">NV.${heroRpg.lvl}</span>
                   <span class="rpg-title">${esc(heroRpg.clsName)}</span>
+                  ${currentStreakCount() > 0 ? `<span class="streak-pill">🔥 ${currentStreakCount()}d</span>` : ""}
                 </div>
                 <button type="button" class="act-link" data-action="check-bank-bal">Conferir ›</button>
               </div>
@@ -7433,12 +8107,12 @@
                   </div>
                   <div class="rpg-track"><i class="rpg-fill ${heroRpg.hpCls}" style="width:${heroRpg.hpPct}%"></i></div>
                 </div>
-                <div class="rpg-bar-row" data-action="go-inv" style="cursor:pointer">
+                <div class="rpg-bar-row" data-action="go-xp" style="cursor:pointer">
                   <div class="rpg-bar-head">
-                    <span class="rpg-bar-tag xp">★ XP · ${heroRpg.xpInLvl}%</span>
-                    <span class="mut">Reserva ${heroRpg.emgMonths.toFixed(1).replace(".", ",")}m → NV.${heroRpg.lvl + 1}</span>
+                    <span class="rpg-bar-tag xp">★ XP · ${xpLevelInfo(game.xp).xpInLvl}/${xpLevelInfo(game.xp).need}</span>
+                    <span class="mut">ver desafios ›</span>
                   </div>
-                  <div class="rpg-track"><i class="rpg-fill xp-fill" style="width:${heroRpg.xpInLvl}%"></i></div>
+                  <div class="rpg-track"><i class="rpg-fill xp-fill" style="width:${xpLevelInfo(game.xp).pct}%"></i></div>
                 </div>
               </div>
               <div class="rpg-buffs">
@@ -7744,6 +8418,8 @@
           </div>`;
       } else if (tab === "cards") {
         h = renderCards();
+      } else if (tab === "xp") {
+        h = renderXpPage();
       } else {
         const ST = Date.parse(T0);
         const sd = new Date(ST);
@@ -8547,6 +9223,10 @@
         tx = tx.filter(x => x.id !== n.id);
         tx.push(n);
         mo = n.d.slice(0, 7);
+        if (!ed) {
+          const isInvCat = cat === "Investimento";
+          awardXp(isInvCat ? 30 : 15, isInvCat ? `📈 ${ds}` : `⚡ ${ds}`);
+        }
 
         const applyAllTx = q("#fAllTx") && q("#fAllTx").checked;
         let extraTxUpdated = 0;
@@ -8659,7 +9339,8 @@
         item.h = item.h.filter(x => x[0] !== d);
         item.h.push([d, v]);
         item.h.sort((a, b) => a[0].localeCompare(b[0]));
-        save(); o.remove(); draw(); showToast(`${item.n} atualizado`);
+        awardXp(25, `📈 Atualizou ${item.n}`, { autoDoneId: "upd_inv" });
+        save(); o.remove(); draw(); showToast(`${item.n} atualizado (+25 XP)`);
       };
     }
 
@@ -8703,7 +9384,8 @@
           n++;
         });
         if (!n) { showToast("Nenhum valor preenchido"); return; }
-        save(); o.remove(); draw(); showToast(`${n} valor${n === 1 ? "" : "es"} atualizado${n === 1 ? "" : "s"}`);
+        awardXp(40, `📈 Atualizou ${n} caixinha${n === 1 ? "" : "s"}`, { autoDoneId: "upd_inv" });
+        save(); o.remove(); draw(); showToast(`${n} valor${n === 1 ? "" : "es"} atualizado${n === 1 ? "" : "s"} (+40 XP)`);
       };
     }
 
@@ -9370,7 +10052,7 @@
         if (!Number.isFinite(bankVal)) { resBox.innerHTML = ""; return; }
         const diff = round2(bankVal - appBal);
         if (Math.abs(diff) < 0.01) {
-          resBox.innerHTML = `<div class="aud-sec ok"><b>✅ Bate 100% no centavo!</b><div class="mut" style="margin-top:2px">Sua conta corrente está totalmente em dia.</div></div>`;
+          resBox.innerHTML = `<div class="aud-sec ok"><b>✅ Bate 100% no centavo!</b><div class="mut" style="margin-top:2px">Sua conta corrente está totalmente em dia.</div></div>`; awardXp(15, "🏦 Conferiu saldo real", { onceKey: "check_bal", autoDoneId: "check_bal" }); save();
         } else if (diff > 0) {
           resBox.innerHTML = `
             <div class="aud-sec warn">
@@ -9609,6 +10291,7 @@
           if (mkRule && f.t) { ruleAdded = upsertUserRule(f.t, cat); }
           cartoes.cfg = cartoes.cfg || {}; cartoes.cfg._last = card;
           cardTab = "fat"; cardFilter = card;
+          awardXp(15, `💳 ${f.t || ct(cat).n}`);
           save(); draw();
           showToast(ruleAdded ? `Salvo + regra "${f.t}" criada` : (f.invId ? "Lançado direto na fatura ✓" : (f.n > 1 ? `${f.n} parcelas lançadas` : (f.expr ? `Salvo: ${R(f.total)} (${f.expr})` : "Lançamento salvo"))));
           if (again) {
@@ -10142,6 +10825,7 @@
         }
         if (b.dataset.a === "markOnly") {
           invc.paidManual = true;
+          awardXp(30, `✓ Fatura ${invc.card} paga`);
           save(true, `Marcou ${invc.card} · ${invDisplayMonth(invc, true)} como paga`);
           o.remove();
           draw();
@@ -13433,6 +14117,7 @@
           item.pend = false;
           delete item.est;
           if (item.d > T0) item.d = T0;
+          awardXp(25, `✓ Confirmou ${item.t}`);
           save(); draw();
           spawnXpPop("+25 XP ✨"); playRpgBlip("ok");
           showToast(`${item.t} concluído! +25 XP ✓`, () => {
@@ -13534,8 +14219,22 @@
         if (act === "go-list") { pushNavState(); tab = "list"; listScope = "month"; window.scrollTo(0, 0); draw(); return; }
         if (act === "go-cards") { pushNavState(); tab = "cards"; cardTab = "fat"; cardFilter = "all"; cardCat = null; window.scrollTo(0, 0); draw(); return; }
         if (act === "go-inv") { pushNavState(); tab = "inv"; window.scrollTo(0, 0); draw(); return; }
+        if (act === "go-xp") { pushNavState(); tab = "xp"; window.scrollTo(0, 0); draw(); return; }
+        if (act === "go-subs") { pushNavState(); tab = "cards"; cardTab = "sub"; cardCat = null; window.scrollTo(0, 0); draw(); return; }
+        if (act === "xp-checkin") { awardXp(0, "Check-in"); save(); draw(); return; }
+        if (act === "xp-swap") { game.swap[T0] = ((game.swap && game.swap[T0]) || 0) + 1; save(); draw(); return; }
         if (act === "roll-d20") { openD20Modal(); return; }
         if (act === "go-prev-month") { pushNavState(); tab = "prev"; prevMonth = actEl.dataset.val || T0.slice(0, 7); prevInit = false; window.scrollTo(0, 0); draw(); return; }
+      }
+
+      const xpChalBtn = e.target.closest("[data-xp-chal]");
+      if (xpChalBtn && !xpChalBtn.disabled) {
+        const cid = xpChalBtn.dataset.xpChal;
+        const pts = Number(xpChalBtn.dataset.xpPts) || 25;
+        const lbl = xpChalBtn.dataset.xpLbl || "Desafio concluído";
+        awardXp(pts, `🎯 ${lbl}`, { onceKey: cid });
+        save(); draw();
+        return;
       }
 
       const edCatInline = e.target.closest("[data-ed-cat]");
@@ -13567,6 +14266,7 @@
           const d = quickRec.dataset.due;
           const newId = "n" + Date.now();
           tx.push({ id: newId, d, t: r.t, v: recEffectiveVal(r), c: r.c, pend: false, fromRec: r.id, ord: nextOrdForDate(d) });
+          awardXp(25, `✓ Confirmou ${r.t}`);
           save(); draw();
           showToast(`${r.t} confirmada ✓`, () => {
             tx = tx.filter(x => x.id !== newId);
@@ -13887,12 +14587,21 @@
       if (act) {
         const k = act.dataset.navAct;
         if (k === "theme") { toggleTheme(); return; }
+        if (k === "theme-light") { applyTheme("light"); draw(); showToast("Tema claro"); return; }
+        if (k === "theme-dark") { applyTheme("dark"); draw(); showToast("Tema escuro"); return; }
+        if (k === "theme-auto") { applyTheme(null); draw(); showToast("Tema automático"); return; }
+        if (k === "mode-mar") { if ("./rpg.html" !== "./index.html") window.location.replace("./index.html?v=" + Date.now()); else closeNav(); return; }
+        if (k === "mode-rpg") { if ("./rpg.html" !== "./rpg.html") window.location.replace("./rpg.html?v=" + Date.now()); else closeNav(); return; }
         if (k === "priv") { togglePriv(); return; }
+        if (k === "reload-app") {
+          closeNav();
+          showToast("Atualizando app...");
+          setTimeout(() => window.location.replace("./rpg.html?v=" + Date.now()), 260);
+          return;
+        }
         closeNav();
         if (k === "import-csv") { cardCsvModal(); return; }
         if (k === "cards-audit") { cardAuditModal(); return; }
-        if (k === "roll-d20") { openD20Modal(); return; }
-        if (k === "classic") { window.location.replace("./index.html"); return; }
         if (k === "settings") { settingsModal(); return; }
         if (k === "undo") { undoModal(); return; }
       }
