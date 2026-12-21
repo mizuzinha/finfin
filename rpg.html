@@ -635,7 +635,7 @@
     /* Barra superior centralizada: olho à esquerda, título/mês no centro, menu à direita */
     .topbar {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(40px, 1fr) auto minmax(40px, 1fr);
       align-items: center;
       gap: 8px;
       margin-bottom: 12px;
@@ -935,7 +935,7 @@
     .nav-sync.ok { color: var(--acd); border-color: transparent; background: var(--ac2); }
     .nav-sync.busy { color: #b45309; border-color: #f59e0b; background: rgba(245, 158, 11, .12); }
     .nav-sync.err { color: var(--neg); border-color: var(--neg); background: var(--warn-bg); }
-    .nav-sync .ns-ic { font-size: 18px; flex: none; line-height: 1; }
+    .nav-sync .ns-ic { font-size: 18px; flex: none; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
     .nav-sync .ns-tx { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 
     .nav-add {
@@ -1134,7 +1134,7 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.45fr 1fr;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
       gap: 8px;
       align-items: center;
     }
@@ -1443,7 +1443,7 @@
     }
     .cfg-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-top: 6px;
     }
@@ -1687,7 +1687,7 @@
     }
     .hero-proj {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-top: 8px;
     }
@@ -1925,7 +1925,7 @@
       bottom: 0;
       z-index: 16;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       align-items: center;
       padding: 5px 8px max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px));
       background: var(--bnav-bg);
@@ -1980,11 +1980,10 @@
     @media (max-width: 819px) {
       body {
         padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
-        padding-bottom: calc(68px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px)));
+        padding-bottom: calc(114px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px)));
       }
       .fab { bottom: calc(62px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px))); right: 16px; }
       .toast { bottom: calc(64px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px))); }
-      .tabs button[data-t]:not([data-t="cats"]) { display: none; }
     }
     @media (min-width: 820px) {
       .bnav { display: none !important; }
@@ -2928,7 +2927,7 @@
       --ac: #10a898;
       --acd: #08726a;
       --ac2: rgba(16, 168, 152, .15);
-      --blue: #5c7cfa;
+      --blue: #1992b8;
       --pink: #e13b78;
       --neg: #d93672;
       --pos: #0b8a6c;
@@ -2942,11 +2941,11 @@
       --ht: #062a36;
       --hm: #235d6e;
       --on-ac: #ffffff;
-      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, #10b2a0, #2596d4 62%, #765cf0);
+      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, #0ea89a, #1789a8);
       --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .48), 0 3px 0 rgba(7, 68, 82, .22), 0 4px 12px rgba(16, 168, 158, .24);
       --btn-tshd: 0 1px 1px rgba(6, 46, 56, .22);
       --title-col: #066368;
-      --title-grad: linear-gradient(125deg, #c27800, #099088 50%, #6346d9);
+      --title-grad: linear-gradient(135deg, #054d54, #0d8d82);
       --title-shd: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(16, 178, 160, .20);
       --title-shd-px: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(16, 178, 160, .20);
       --title-glow: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96));
@@ -3074,7 +3073,7 @@
       --ac: #10a898;
       --acd: #08726a;
       --ac2: rgba(16, 168, 152, .15);
-      --blue: #5c7cfa;
+      --blue: #1992b8;
       --pink: #e13b78;
       --neg: #d93672;
       --pos: #0b8a6c;
@@ -3088,11 +3087,11 @@
       --ht: #062a36;
       --hm: #235d6e;
       --on-ac: #ffffff;
-      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, #10b2a0, #2596d4 62%, #765cf0);
+      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, #0ea89a, #1789a8);
       --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .48), 0 3px 0 rgba(7, 68, 82, .22), 0 4px 12px rgba(16, 168, 158, .24);
       --btn-tshd: 0 1px 1px rgba(6, 46, 56, .22);
       --title-col: #066368;
-      --title-grad: linear-gradient(125deg, #c27800, #099088 50%, #6346d9);
+      --title-grad: linear-gradient(135deg, #054d54, #0d8d82);
       --title-shd: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(16, 178, 160, .20);
       --title-shd-px: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(16, 178, 160, .20);
       --title-glow: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96));
@@ -3230,17 +3229,18 @@
     .nav-seg {
       display: grid;
       grid-auto-flow: column;
-      grid-auto-columns: 1fr;
+      grid-auto-columns: minmax(0, 1fr);
       gap: 4px;
       background: var(--seg-bg);
       padding: 3px;
       border-radius: 11px;
     }
-    .nav-seg button {
+    .tabs .nav-seg button, .tabs .nav-seg button[data-nav-act] {
       display: inline-flex !important;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      gap: 6px !important;
       padding: 8px 6px !important;
       border-radius: 8.5px !important;
       border: 0 !important;
@@ -3249,10 +3249,12 @@
       font-size: 12.5px !important;
       font-weight: 700 !important;
       width: 100% !important;
-      min-height: 35px;
+      min-width: 0;
+      min-height: 36px;
     }
-    .nav-seg button span { font-size: 12.5px !important; }
-    .nav-seg button.on {
+    .tabs .nav-seg button svg { flex: none; display: block; }
+    .tabs .nav-seg button span { font-size: 12.5px !important; line-height: 1; }
+    .tabs .nav-seg button.on {
       background: var(--btn-grad) !important;
       color: var(--on-ac) !important;
       box-shadow: var(--btn-shd);
@@ -3265,18 +3267,23 @@
       overflow: hidden;
       margin-bottom: 10px;
     }
-    .nav-grp button[data-t], .nav-grp button[data-nav-act] {
+    .tabs .nav-grp button[data-t], .tabs .nav-grp button[data-nav-act] {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      text-align: left !important;
       border-radius: 0 !important;
       padding: 11px 12px !important;
       gap: 11px !important;
       color: var(--tx) !important;
       font-size: 14px !important;
       font-weight: 600 !important;
+      width: 100% !important;
     }
-    .nav-grp button + button {
+    .tabs .nav-grp button + button {
       border-top: 1px solid var(--ln) !important;
     }
-    .nav-grp button[data-t].on {
+    .tabs .nav-grp button[data-t].on {
       color: var(--acd) !important;
       background: var(--ac2) !important;
       font-weight: 700 !important;
@@ -3295,21 +3302,24 @@
       border-radius: 999px;
       background: var(--ac2);
       color: var(--acd);
+      white-space: nowrap;
     }
     .nav-desk-main { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
     @media (max-width: 819px) {
       .nav-desk-main { display: none !important; }
-      .tabs button[data-t]:not([data-t="cats"]):not([data-t="xp"]) { display: none; }
     }
     .nav-tiles {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 7px;
     }
-    .nav-tile {
+    .tabs button.nav-tile, .tabs button.nav-tile[data-nav-act] {
       position: relative;
-      display: grid !important;
-      place-items: center;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      gap: 0 !important;
       height: 44px;
       padding: 0 !important;
       border-radius: 13px !important;
@@ -3317,9 +3327,11 @@
       background: var(--bg2) !important;
       color: var(--tx) !important;
       width: 100% !important;
+      min-width: 0;
     }
-    .nav-tile:hover { background: var(--ac2) !important; color: var(--acd) !important; }
-    .nav-tile.on {
+    .tabs .nav-tile svg { display: block; flex: none; }
+    .tabs .nav-tile:hover { background: var(--ac2) !important; color: var(--acd) !important; }
+    .tabs .nav-tile.on {
       background: var(--ac2) !important;
       color: var(--acd) !important;
       border-color: var(--ac) !important;
@@ -3327,7 +3339,7 @@
     .nav-tile-badge {
       position: absolute;
       top: 4px;
-      right: 6px;
+      right: 5px;
       min-width: 16px;
       height: 16px;
       padding: 0 4px;
@@ -3339,6 +3351,7 @@
       display: inline-grid;
       place-items: center;
       line-height: 1;
+      pointer-events: none;
     }
     .nav-tile-badge:empty { display: none; }
     .nav-sync-row {
@@ -3351,16 +3364,18 @@
       min-width: 0;
       flex-direction: row;
       justify-content: flex-start;
+      align-items: center;
       gap: 7px;
       padding: 9px 10px;
       text-align: left;
     }
-    .nav-reload-btn {
+    .tabs button.nav-reload-btn, .tabs button.nav-reload-btn[data-nav-act] {
       flex: none !important;
       width: auto !important;
       display: inline-flex !important;
-      align-items: center;
-      justify-content: center;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
       gap: 4px !important;
       padding: 0 11px !important;
       border-radius: 12px !important;
@@ -3371,7 +3386,8 @@
       font-weight: 800 !important;
       white-space: nowrap;
     }
-    .nav-reload-btn:hover { background: var(--ac2) !important; }
+    .tabs .nav-reload-btn span { font-size: 12px !important; }
+    .tabs .nav-reload-btn:hover { background: var(--ac2) !important; }
 
     /* Streak pill + Floating XP pop (shared Mar & RPG) */
     .streak-pill {
@@ -3415,7 +3431,7 @@
       100% { opacity: 0; transform: translate(-50%, -56px) scale(0.96); }
     }
 
-    /* Página dedicada de Jornada, Avatar, Desafios & XP (Tela de Personagem) */
+    /* Página dedicada de Jornada, Avatar, Desafios & XP (Tela de Personagem Minimalista) */
     @keyframes avatarFloat {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-5px); }
@@ -3441,53 +3457,53 @@
     }
     .xp-stage-wrap {
       position: relative;
-      height: 278px;
-      margin: 10px auto 6px;
+      height: 268px;
+      margin: 8px auto 4px;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: visible;
+      overflow: hidden;
     }
     .xp-stage-aura {
       position: absolute;
-      width: 210px;
-      height: 210px;
+      width: 204px;
+      height: 204px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(94, 214, 186, .34) 0%, rgba(72, 187, 175, .14) 48%, transparent 72%);
+      background: radial-gradient(circle, rgba(94, 214, 186, .30) 0%, rgba(72, 187, 175, .12) 48%, transparent 72%);
       filter: blur(8px);
       pointer-events: none;
     }
     .xp-stage-pedestal {
       position: absolute;
       bottom: 8px;
-      width: 170px;
-      height: 24px;
+      width: 164px;
+      height: 22px;
       border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(72, 198, 176, .42) 0%, rgba(72, 198, 176, .12) 56%, transparent 76%);
-      border: 1px solid rgba(114, 224, 200, .35);
+      background: radial-gradient(ellipse at center, rgba(72, 198, 176, .38) 0%, rgba(72, 198, 176, .10) 56%, transparent 76%);
+      border: 1px solid rgba(114, 224, 200, .32);
       pointer-events: none;
     }
     .xp-standee {
       position: relative;
       z-index: 2;
-      max-height: 266px;
+      max-height: 256px;
       max-width: 100%;
       width: auto;
-      height: 266px;
+      height: 256px;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .24));
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .22));
       animation: avatarFloat 3.8s ease-in-out infinite;
     }
     .xp-standee-fb {
       position: relative;
       z-index: 2;
-      width: 116px;
-      height: 116px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      font-size: 54px;
+      font-size: 50px;
       background: linear-gradient(135deg, var(--ac2), var(--bg2));
       border: 3px solid var(--ac);
       box-shadow: 0 10px 24px rgba(0, 0, 0, .18);
@@ -3498,7 +3514,7 @@
     }
     .xp-char-name {
       font-weight: 800;
-      font-size: 19px;
+      font-size: 18px;
       line-height: 1.2;
     }
     .xp-char-sub {
@@ -3516,42 +3532,10 @@
       font-weight: 700;
       color: var(--acd);
     }
-    .xp-profile-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .xp-avatar {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      border: 3px solid var(--ac);
-      background: var(--bg2);
-      position: relative;
-      overflow: hidden;
-      flex: none;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
-    }
-    .xp-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .xp-avatar-fb {
-      width: 100%;
-      height: 100%;
-      display: grid;
-      place-items: center;
-      font-size: 30px;
-      background: linear-gradient(135deg, var(--ac2), var(--bg2));
-    }
     .xp-week {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
       margin-top: 12px;
       padding-top: 10px;
       border-top: 1px dashed var(--ln);
@@ -3564,6 +3548,7 @@
       font-size: 10.5px;
       font-weight: 700;
       color: var(--mut);
+      min-width: 0;
     }
     .xp-day i {
       width: 28px;
@@ -3572,7 +3557,7 @@
       display: grid;
       place-items: center;
       font-style: normal;
-      font-size: 13px;
+      font-size: 12.5px;
       background: var(--bg);
       border: 1.5px solid var(--ln);
     }
@@ -3585,12 +3570,17 @@
     .xp-day.today i { border-color: var(--ac); }
     .xp-stages {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
       margin-top: 10px;
+      width: 100%;
     }
     .xp-st {
-      padding: 6px 4px 7px;
+      position: relative;
+      min-width: 0;
+      width: 100%;
+      overflow: hidden;
+      padding: 7px 3px 6px;
       border-radius: 12px;
       text-align: center;
       background: var(--bg);
@@ -3598,55 +3588,85 @@
       font-size: 10px;
       font-weight: 700;
       color: var(--mut);
-      opacity: .68;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: flex-start;
       gap: 3px;
       transition: transform .15s ease, border-color .15s ease, opacity .15s ease;
     }
     .xp-st:active { transform: scale(.96); }
     .xp-st.on {
-      opacity: 1;
       border-color: var(--ac);
       background: var(--ac2);
       color: var(--acd);
     }
     .xp-st.sel {
-      box-shadow: 0 0 0 2px var(--ac);
+      border-color: var(--ac);
+      box-shadow: inset 0 0 0 1px var(--ac);
     }
     .xp-st-thumb {
-      width: 48px;
-      height: 64px;
-      display: grid;
-      place-items: center;
+      width: 100%;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
     }
     .xp-st-thumb img {
-      width: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
       height: 100%;
       object-fit: contain;
       display: block;
     }
     .xp-st:not(.on) .xp-st-thumb img {
-      filter: brightness(0) opacity(.28);
+      filter: brightness(0) opacity(.18);
+    }
+    :root[data-theme="dark"] .xp-st:not(.on) .xp-st-thumb img {
+      filter: brightness(0) invert(1) opacity(.22);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .xp-st:not(.on) .xp-st-thumb img {
+        filter: brightness(0) invert(1) opacity(.22);
+      }
     }
     .xp-st-lock {
       position: absolute;
-      font-size: 14px;
-      line-height: 1;
+      top: 4px;
+      right: 4px;
+      width: 14px;
+      height: 14px;
+      display: grid;
+      place-items: center;
+      color: var(--mut);
+      opacity: .62;
+      pointer-events: none;
     }
     .xp-st-fb { font-size: 20px; }
-    .xp-st-lv { font-size: 9.5px; font-weight: 800; letter-spacing: .01em; }
+    .xp-st-lv {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .xp-st-nm {
       font-size: 9px;
       font-weight: 600;
       opacity: .88;
-      max-width: 100%;
-      white-space: nowrap;
+      width: 100%;
+      line-height: 1.15;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: break-word;
     }
     .chal-row {
       display: flex;
@@ -3657,36 +3677,52 @@
       border-top: 1px solid var(--ln);
     }
     .chal-row:first-of-type { margin-top: 6px; }
-    .chal-row.done { opacity: .72; }
+    .chal-row.done { opacity: .68; }
     .chal-m { flex: 1; min-width: 0; }
-    .chal-m b { font-size: 14px; display: block; }
+    .chal-m b { font-size: 13.5px; display: block; }
     .chal-tip {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px dashed var(--ac);
+      padding: 9px 0;
+      border-top: 1px solid var(--ln);
       font-size: 13px;
-      line-height: 1.45;
-      margin-top: 8px;
+      line-height: 1.42;
+      color: var(--tx);
     }
-    .xp-rules-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-      margin-top: 8px;
+    .chal-tip:first-of-type { margin-top: 6px; }
+    .chal-tip:last-of-type { padding-bottom: 2px; }
+    .card.xp-acc { padding: 0; overflow: hidden; }
+    .xp-acc > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .xp-rule-pill {
-      padding: 8px 10px;
-      border-radius: 11px;
-      background: var(--bg);
-      border: 1px solid var(--ln);
-      font-size: 12px;
+    .xp-acc > summary::-webkit-details-marker { display: none; }
+    .xp-acc > summary::after {
+      content: "▾";
+      font-size: 13px;
+      color: var(--mut);
+      transition: transform 180ms ease;
+    }
+    .xp-acc[open] > summary::after { transform: rotate(180deg); }
+    .xp-acc-body { padding: 0 16px 14px; }
+    .xp-rules-list { display: flex; flex-direction: column; }
+    .xp-rule-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      padding: 7px 0;
+      border-top: 1px solid var(--ln);
+      font-size: 12.5px;
     }
-    .xp-rule-pill b { color: var(--acd); white-space: nowrap; }
+    .xp-rule-row b { color: var(--acd); white-space: nowrap; }
 
   </style>
 </head>
@@ -7942,8 +7978,8 @@
       const avatarImg = `./avatar_${showNum}.png`;
       const checkedToday = activeSet.has(T0);
       const nextEvoTxt = lv.nextStage
-        ? `Próxima evolução no NV.${lv.nextStage.lv} (${lv.nextStage.name})`
-        : `Forma lendária máxima alcançada ✨`;
+        ? `próx. evolução no NV.${lv.nextStage.lv}`
+        : `forma lendária máxima ✨`;
 
       return `
         ${topHeader("Jornada & XP")}
@@ -7953,7 +7989,7 @@
               <span class="rpg-lv">NV.${lv.lvl}</span>
               <span class="streak-pill">🔥 ${streak} ${streak === 1 ? "dia" : "dias"}</span>
             </div>
-            <span class="xp-stage-pill">Estágio ${showNum}/${XP_STAGES.length} · ${esc(showStage.range)}</span>
+            <span class="xp-stage-pill">Estágio ${showNum}/${XP_STAGES.length}</span>
           </div>
 
           <div class="xp-stage-wrap" title="Estágio ${showNum} · ${esc(showStage.name)}">
@@ -7965,7 +8001,7 @@
 
           <div class="xp-char-meta">
             <div class="xp-char-name">${esc(showStage.name)}</div>
-            <div class="xp-char-sub">${lv.totalXp} XP acumulados · recorde ${game.bestStreak || streak}d · ${esc(nextEvoTxt)}</div>
+            <div class="xp-char-sub">${lv.totalXp} XP · recorde ${game.bestStreak || streak}d · ${esc(nextEvoTxt)}</div>
             ${isPreview ? `<div class="xp-preview-bar"><span>Visualizando estágio anterior</span><button type="button" class="act-link" data-action="xp-preview-reset">Voltar ao atual</button></div>` : ""}
           </div>
 
@@ -7981,7 +8017,7 @@
             ${last7.map(d => `<div class="xp-day${d.on ? " on" : ""}${d.isToday ? " today" : ""}"><i>${d.on ? "🔥" : d.ds.slice(8)}</i><span>${d.lbl}</span></div>`).join("")}
           </div>
 
-          ${!checkedToday ? `<button type="button" class="sv" style="margin-top:10px" data-action="xp-checkin">🔥 Fazer Check-in de Hoje (+10 XP)</button>` : ""}
+          ${!checkedToday ? `<button type="button" class="sv" style="margin-top:10px" data-action="xp-checkin">🔥 Check-in de Hoje (+10 XP)</button>` : ""}
         </div>
 
         <div class="card">
@@ -7996,31 +8032,26 @@
                 <div class="mut">${esc(c.desc)}</div>
                 ${c.act && !c.done ? `<button type="button" class="act-link" style="margin-top:4px" data-action="${esc(c.act)}">${esc(c.actLbl)}</button>` : ""}
               </div>
-              <button type="button" class="bsm${c.done ? "" : " primary"}" data-xp-chal="${esc(c.id)}" data-xp-pts="${c.xp}" data-xp-lbl="${esc(c.title)}"${c.done ? " disabled" : ""}>${c.done ? `✓ +${c.xp}` : `Fiz! +${c.xp} XP`}</button>
+              <button type="button" class="bsm${c.done ? "" : " primary"}" data-xp-chal="${esc(c.id)}" data-xp-pts="${c.xp}" data-xp-lbl="${esc(c.title)}"${c.done ? " disabled" : ""}>${c.done ? `✓ +${c.xp}` : `Fiz! +${c.xp}`}</button>
             </div>`).join("")}
-        </div>
-
-        <div class="card">
-          <b>💡 Dicas de Economia do Seu Mês</b>
-          ${tips.map(t => `<div class="chal-tip">${t}</div>`).join("")}
         </div>
 
         <div class="card">
           <div class="row">
             <b>🌟 Evolução da Personagem</b>
-            <span class="mut">Estágio ${lv.stageNum}/${XP_STAGES.length}</span>
+            <span class="mut">${lv.stageNum}/${XP_STAGES.length}</span>
           </div>
-          <div class="mut" style="margin-top:2px">Toque em qualquer estágio desbloqueado para ver sua personagem em tamanho real!</div>
+          <div class="mut" style="margin-top:2px">Toque num estágio liberado para visualizar</div>
           <div class="xp-stages">
             ${XP_STAGES.map((st, idx) => {
               const n = idx + 1;
               const unlocked = lv.lvl >= st.lv;
               const sel = showNum === n;
               return `<button type="button" class="xp-st${unlocked ? " on" : ""}${sel ? " sel" : ""}" data-xp-stage="${n}">
+                ${unlocked ? "" : `<span class="xp-st-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zm-7-3a2 2 0 1 1 4 0v3h-4V7z"/></svg></span>`}
                 <div class="xp-st-thumb">
                   <img src="./avatar_${n}.png" alt="${esc(st.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
                   <span class="xp-st-fb" style="display:none">${st.icon}</span>
-                  ${unlocked ? "" : `<span class="xp-st-lock">🔒</span>`}
                 </div>
                 <span class="xp-st-lv">${esc(st.range)}</span>
                 <span class="xp-st-nm">${esc(st.name)}</span>
@@ -8030,24 +8061,31 @@
         </div>
 
         <div class="card">
-          <b>⚡ Como ganhar XP no dia a dia</b>
-          <div class="xp-rules-grid">
-            <div class="xp-rule-pill"><span>🔥 Abrir e agir no dia</span><b>+10 XP</b></div>
-            <div class="xp-rule-pill"><span>⚡ Lançar Pix / Gasto</span><b>+15 XP</b></div>
-            <div class="xp-rule-pill"><span>💳 Compra no cartão</span><b>+15 XP</b></div>
-            <div class="xp-rule-pill"><span>✓ Confirmar conta</span><b>+25 XP</b></div>
-            <div class="xp-rule-pill"><span>📈 Atualizar caixinhas</span><b>+25~40 XP</b></div>
-            <div class="xp-rule-pill"><span>🎯 Desafio de hoje</span><b>+25~35 XP</b></div>
+          <b>💡 Dicas do Seu Mês</b>
+          ${tips.map(t => `<div class="chal-tip">${t}</div>`).join("")}
+        </div>
+
+        <details class="card xp-acc">
+          <summary><span>⚡ Como ganhar XP &amp; histórico</span></summary>
+          <div class="xp-acc-body">
+            <div class="xp-rules-list">
+              <div class="xp-rule-row"><span>🔥 Check-in / primeira ação do dia</span><b>+10 XP</b></div>
+              <div class="xp-rule-row"><span>⚡ Lançar Pix ou gasto</span><b>+15 XP</b></div>
+              <div class="xp-rule-row"><span>💳 Compra no cartão</span><b>+15 XP</b></div>
+              <div class="xp-rule-row"><span>✓ Confirmar conta pendente</span><b>+25 XP</b></div>
+              <div class="xp-rule-row"><span>📈 Atualizar caixinhas</span><b>+25~40 XP</b></div>
+              <div class="xp-rule-row"><span>🎯 Concluir desafio de hoje</span><b>+25~35 XP</b></div>
+            </div>
+            ${(game.log && game.log.length) ? `
+              <div class="mut" style="margin:12px 0 4px;font-weight:700">Histórico recente</div>
+              ${game.log.slice(0, 8).map(l => `
+                <div class="row" style="padding:5px 0;border-top:1px solid var(--ln);font-size:12.5px">
+                  <span>${esc(l.txt)} <span class="mut">· ${esc(dmy(l.d))} ${esc(l.hm || "")}</span></span>
+                  <b class="pos">+${l.xp} XP</b>
+                </div>`).join("")}
+            ` : ""}
           </div>
-          ${(game.log && game.log.length) ? `
-            <div class="mut" style="margin:12px 0 4px;font-weight:700">Histórico recente</div>
-            ${game.log.slice(0, 8).map(l => `
-              <div class="row" style="padding:5px 0;border-top:1px solid var(--ln);font-size:13px">
-                <span>${esc(l.txt)} <span class="mut">· ${esc(dmy(l.d))} ${esc(l.hm || "")}</span></span>
-                <b class="pos">+${l.xp} XP</b>
-              </div>`).join("")}
-          ` : ""}
-        </div>`;
+        </details>`;
     }
 
     /** Renderização principal */
