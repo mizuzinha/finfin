@@ -2334,8 +2334,8 @@
       filter: var(--title-glow-px);
     }
 
-    /* Filtros em trilho único (Segmented Control) com Sliding Thumb animado */
-    .fl:not(.bank-bar) {
+    /* Filtros em trilho único (Segmented Control) com Sliding Thumb animado — inclui trilho dos bancos */
+    .fl {
       position: relative;
       background: var(--seg-bg);
       padding: 4px;
@@ -2343,11 +2343,11 @@
       gap: 4px;
       box-shadow: inset 0 0 0 1px var(--card-ln);
     }
-    .fl.sm:not(.bank-bar) {
+    .fl.sm {
       border-radius: 13px;
       padding: 3.5px;
     }
-    .fl:not(.bank-bar) .seg-thumb {
+    .fl .seg-thumb {
       position: absolute;
       top: 4px;
       bottom: 4px;
@@ -2359,31 +2359,52 @@
       pointer-events: none;
       z-index: 0;
       will-change: transform, width;
-      transition: transform 280ms cubic-bezier(0.32, 1.12, 0.48, 1), width 280ms cubic-bezier(0.32, 1.12, 0.48, 1);
+      transition: transform 280ms cubic-bezier(0.32, 1.12, 0.48, 1), width 280ms cubic-bezier(0.32, 1.12, 0.48, 1), background-color 220ms ease;
     }
-    .fl.sm:not(.bank-bar) .seg-thumb {
+    .fl.sm .seg-thumb {
       top: 3.5px;
       bottom: 3.5px;
       border-radius: 9.5px;
     }
-    .fl:not(.bank-bar) button:not(.bank-pill) {
+    .fl .seg-thumb.bank-santander { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 52%), linear-gradient(135deg, #ec0000, #c80000); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(236,0,0,.32); }
+    .fl .seg-thumb.bank-itau { background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 52%), linear-gradient(135deg, #ff6200, #e85200); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 4px 12px rgba(255,98,0,.32); }
+    .fl .seg-thumb.bank-nubank { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 52%), linear-gradient(135deg, #820ad1, #6807ab); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(130,10,209,.32); }
+    .fl button {
       position: relative;
       z-index: 1;
       border-radius: 11px;
       background: transparent !important;
+      border: 0 !important;
       box-shadow: none !important;
       color: var(--mut);
-      transition: color 180ms ease, transform 200ms var(--ease-spring);
+      transition: color 180ms ease, opacity 180ms ease, transform 200ms var(--ease-spring);
     }
-    .fl:not(.bank-bar) button:not(.bank-pill).on {
+    .fl button.on {
       color: var(--on-ac);
       font-weight: 700;
       text-shadow: var(--btn-tshd);
+      opacity: 1 !important;
     }
-    .fl.sm:not(.bank-bar) button:not(.bank-pill) {
+    .fl.sm button {
       border-radius: 9.5px;
     }
-    .fl:not(.bank-bar):not(.has-thumb) button:not(.bank-pill).on {
+    .fl.bank-bar button.bank-pill {
+      opacity: .88;
+      padding: 6px 6px;
+    }
+    .fl.bank-bar button.bank-pill svg {
+      padding: 3px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      transition: background-color 200ms ease, transform 200ms var(--ease-spring);
+    }
+    .fl.bank-bar button.bank-pill:not(.on)[data-bank="Santander"] svg { background: #ec0000; }
+    .fl.bank-bar button.bank-pill:not(.on)[data-bank="Itaú"] svg { background: #ff6200; }
+    .fl.bank-bar button.bank-pill:not(.on)[data-bank="Nubank"] svg { background: #820ad1; }
+    .fl.bank-bar button.bank-pill.on svg { background: transparent; transform: scale(1.06); }
+    .mon-bar.below-fl { margin: -2px 0 10px; }
+    .fl:not(.has-thumb) button:not(.bank-pill).on {
       background: var(--btn-grad) !important;
       box-shadow: var(--btn-shd) !important;
     }
@@ -2574,15 +2595,41 @@
     }
 
     .sea-bg {
-      background-color: #0b071c !important;
+      background-color: #090517 !important;
       background-image:
-        radial-gradient(circle at 16% 12%, rgba(255, 209, 102, .16), transparent 38%),
-        radial-gradient(circle at 86% 18%, rgba(47, 245, 220, .18), transparent 42%),
-        radial-gradient(circle at 50% 88%, rgba(159, 122, 234, .22), transparent 46%),
-        repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 24px),
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 24px) !important;
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Crect x='18' y='22' width='3' height='3' fill='%23ffd166' opacity='.7'/%3E%3Crect x='96' y='14' width='2' height='2' fill='%232ff5dc' opacity='.75'/%3E%3Crect x='138' y='44' width='4' height='4' fill='%23b794ff' opacity='.55'/%3E%3Crect x='46' y='78' width='2' height='2' fill='%23ffffff' opacity='.5'/%3E%3Crect x='122' y='108' width='3' height='3' fill='%23ffd166' opacity='.65'/%3E%3Crect x='24' y='132' width='3' height='3' fill='%232ff5dc' opacity='.6'/%3E%3Crect x='78' y='142' width='2' height='2' fill='%23ff5d9e' opacity='.65'/%3E%3Cpath d='M72 48h2v4h4v2h-4v4h-2v-4h-4v-2h4z' fill='%232ff5dc' opacity='.42'/%3E%3Cpath d='M132 132h2v3h3v2h-3v3h-2v-3h-3v-2h3z' fill='%23ffd166' opacity='.38'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 68% 42% at 14% 8%, rgba(255, 196, 86, .28), transparent 62%),
+        radial-gradient(ellipse 64% 44% at 88% 12%, rgba(47, 245, 220, .26), transparent 60%),
+        radial-gradient(ellipse 75% 48% at 50% 54%, rgba(124, 58, 237, .24), transparent 68%),
+        radial-gradient(ellipse 80% 42% at 24% 92%, rgba(255, 77, 141, .22), transparent 62%),
+        repeating-linear-gradient(0deg, rgba(47, 245, 220, .038) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(159, 122, 234, .038) 0 1px, transparent 1px 28px),
+        linear-gradient(180deg, #12092b 0%, #0b061d 48%, #150826 100%) !important;
+      background-size: 160px 160px, cover, cover, cover, cover, auto, auto, cover !important;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat !important;
     }
-    .sea-bg::after { background: transparent !important; }
+    .sea-bg::after {
+      background: radial-gradient(circle at 50% 45%, transparent 48%, rgba(4, 2, 12, .56) 100%) !important;
+    }
+
+    /* Barras estilo HP de Chefão nas Categorias e Escudos de Mana */
+    .bar {
+      height: 10px;
+      border-radius: 4px;
+      background: rgba(5, 3, 14, .78);
+      border: 1.5px solid rgba(255, 255, 255, .18);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, .45);
+    }
+    .bar i {
+      border-radius: 2px;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .32), 0 0 8px rgba(47, 245, 220, .28);
+    }
+    .stk {
+      height: 13px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255, 255, 255, .20);
+      background: rgba(5, 3, 14, .78);
+    }
 
     .card {
       border-radius: 10px;
@@ -2601,11 +2648,11 @@
       text-shadow: none !important;
       filter: var(--title-glow-px) !important;
     }
-    .ib, .fl:not(.bank-bar) {
+    .ib, .fl {
       border-radius: 9px;
       border-color: rgba(47, 245, 220, .32);
     }
-    .fl:not(.bank-bar) .seg-thumb { border-radius: 7px; }
+    .fl .seg-thumb { border-radius: 7px; }
     .bp, .sv, .bsm, .m-pill { border-radius: 9px; }
     .fab {
       border-radius: 14px;
@@ -2688,14 +2735,28 @@
       gap: 4px;
       font-size: 11.5px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 6px;
-      border: 1px solid rgba(47, 245, 220, .35);
+      border: 1px solid rgba(47, 245, 220, .38);
       background: rgba(47, 245, 220, .12);
       color: #8ffff1;
+      cursor: pointer;
     }
-    .rpg-buff.debuff { border-color: rgba(255, 93, 158, .48); background: rgba(255, 77, 141, .16); color: #ff9ec4; }
-    .rpg-buff.gold { border-color: rgba(255, 209, 102, .48); background: rgba(255, 209, 102, .14); color: #ffe294; }
+    .rpg-buff.debuff { border-color: rgba(255, 93, 158, .50); background: rgba(255, 77, 141, .16); color: #ff9ec4; }
+    .rpg-buff.gold { border-color: rgba(255, 209, 102, .50); background: rgba(255, 209, 102, .14); color: #ffe294; }
+    .rpg-buff.active { outline: 2px solid #ffffff; outline-offset: 1px; }
+    .rpg-buff-info {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(8, 4, 22, .72);
+      border: 1px dashed rgba(47, 245, 220, .42);
+      font-size: 12.5px;
+      color: var(--tx);
+      line-height: 1.4;
+      display: none;
+    }
+    .rpg-buff-info.show { display: block; animation: viewEnter 180ms ease; }
 
     .boss-bar {
       height: 7px;
@@ -2733,35 +2794,52 @@
       100% { opacity: 0; transform: translate(-50%, -58px) scale(0.95); }
     }
 
-    .d20-stage { display: flex; flex-direction: column; align-items: center; padding: 14px 6px 6px; text-align: center; }
-    .d20-arena { position: relative; width: 150px; height: 150px; display: grid; place-items: center; margin: 8px 0 12px; cursor: pointer; }
+    .d20-stage { clear: both; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 6px 2px 6px; text-align: center; box-sizing: border-box; }
+    .d20-arena { position: relative; width: 164px; height: 164px; display: grid; place-items: center; margin: 6px 0 10px; cursor: pointer; }
     .d20-glow {
       position: absolute;
-      inset: 14px;
+      inset: 12px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(47, 245, 220, .35), rgba(159, 122, 234, .18) 55%, transparent 72%);
-      filter: blur(8px);
+      background: radial-gradient(circle, rgba(47, 245, 220, .38), rgba(159, 122, 234, .22) 55%, transparent 72%);
+      filter: blur(10px);
     }
-    .d20-die { position: relative; width: 124px; height: 124px; display: grid; place-items: center; user-select: none; }
-    .d20-die svg { width: 124px; height: 124px; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .55)) drop-shadow(0 0 14px rgba(47, 245, 220, .38)); }
+    .d20-die { position: relative; width: 132px; height: 132px; display: grid; place-items: center; user-select: none; will-change: transform; }
+    .d20-die svg { width: 132px; height: 132px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .58)) drop-shadow(0 0 16px rgba(47, 245, 220, .42)); }
     .d20-num {
       position: absolute;
       font-family: 'Press Start 2P', monospace;
-      font-size: 24px;
+      font-size: 25px;
       color: #ffffff;
       text-shadow: 2px 2px 0 #090418, 0 0 10px rgba(47, 245, 220, .75);
       pointer-events: none;
     }
-    .d20-die.rolling { animation: d20Tumble 820ms cubic-bezier(0.22, 0.9, 0.3, 1.15); }
+    .d20-die.rolling { animation: d20Tumble 1550ms cubic-bezier(0.20, 0.85, 0.28, 1.04); }
     .d20-die.crit .d20-num { color: #ffd166; text-shadow: 2px 2px 0 #1c0b2e, 0 0 16px rgba(255, 209, 102, .95); }
     .d20-die.fumble .d20-num { color: #ff5d9e; text-shadow: 2px 2px 0 #1c0b2e, 0 0 16px rgba(255, 77, 141, .95); }
     @keyframes d20Tumble {
-      0% { transform: translateY(-28px) rotate(0deg) scale(0.75); }
-      22% { transform: translateY(10px) rotate(145deg) scale(1.12); }
-      45% { transform: translateY(-16px) rotate(310deg) scale(0.94); }
-      68% { transform: translateY(6px) rotate(515deg) scale(1.08); }
-      86% { transform: translateY(-4px) rotate(690deg) scale(0.98); }
-      100% { transform: translateY(0) rotate(720deg) scale(1); }
+      0%   { transform: translate3d(-18px, -32px, 0) rotate(0deg) scale(0.76); }
+      18%  { transform: translate3d(14px, 12px, 0) rotate(140deg) scale(1.12); }
+      36%  { transform: translate3d(-12px, -20px, 0) rotate(295deg) scale(0.92); }
+      54%  { transform: translate3d(8px, 10px, 0) rotate(455deg) scale(1.08); }
+      72%  { transform: translate3d(-5px, -8px, 0) rotate(595deg) scale(0.96); }
+      88%  { transform: translate3d(2px, 4px, 0) rotate(690deg) scale(1.03); }
+      100% { transform: translate3d(0, 0, 0) rotate(720deg) scale(1); }
+    }
+    .d20-kind-tag {
+      display: inline-block;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-bottom: 6px;
+      background: rgba(47, 245, 220, .16);
+      color: var(--acd);
+      border: 1px solid rgba(47, 245, 220, .35);
+    }
+    .d20-kind-tag.quest {
+      background: rgba(255, 209, 102, .16);
+      color: var(--gold);
+      border-color: rgba(255, 209, 102, .45);
     }
     .d20-tier { font-family: 'Silkscreen', monospace; font-size: 16px; color: var(--gold); letter-spacing: .04em; margin-bottom: 6px; }
     .d20-tier.fumble { color: #ff5d9e; }
@@ -3110,7 +3188,8 @@
 
     const mname = (m) => {
       const [y, mm] = m.split("-").map(Number);
-      return new Date(y, mm - 1, 15).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      const mon = new Date(y, mm - 1, 15).toLocaleDateString("pt-BR", { month: "long" });
+      return `${mon}/${y}`;
     };
 
     const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -5158,9 +5237,13 @@
       const tCls = tStr.length > 15 ? " is-long" : (tStr.length >= 12 ? " is-med" : "");
       const bar = `<div class="topbar">${left}<div class="topbar-center"><span class="topbar-title${tCls}">${esc(tStr)}</span></div>${right}</div>`;
       if (!showMonthNav) return bar;
+      return `${bar}${monthNavBarHtml()}`;
+    }
+
+    function monthNavBarHtml(extraCls) {
       const isCur = mo === T0.slice(0, 7);
-      return `${bar}
-        <div class="mon-bar">
+      return `
+        <div class="mon-bar${extraCls ? " " + extraCls : ""}">
           <div class="mon">
             <button class="ib" data-action="shift-month" data-dir="-1" aria-label="Mês anterior">‹</button>
             <button type="button" class="mon-btn" data-action="go-today" title="${isCur ? "Mês atual" : "Toque para voltar ao mês atual"}">${esc(mname(mo))}</button>
@@ -5549,7 +5632,7 @@
       const cntDetail = cntParts.length > 1 ? ` (${cntParts.join(" · ")})` : "";
 
       return `
-        ${topHeader(cn(cd), !ca)}
+        ${topHeader(cn(cd), false)}
         <div class="row" style="margin-bottom:6px">
           <button class="bk" data-action="close-cat">‹ Categorias</button>
           <button class="bk" data-action="edit-cat" data-cat="${esc(cd)}">Editar categoria</button>
@@ -5558,6 +5641,7 @@
           <button class="${ca ? "on" : ""}" data-action="cat-scope" data-val="1">Todos os meses</button>
           <button class="${ca ? "" : "on"}" data-action="cat-scope" data-val="0">Só ${esc(mname(mo))}</button>
         </div>
+        ${!ca ? monthNavBarHtml("below-fl") : ""}
         <div class="card">
           <div class="row">
             <div class="row" style="justify-content:flex-start;gap:10px">${ib(cd)}<b style="font-size:18px">${esc(cn(cd))}</b></div>
@@ -6355,15 +6439,28 @@
       const buffs = [];
       const pendCnt = getPendingBills().length + tx.filter(t => t.pend && t.d <= T0).length;
       const dueCnt = getUpcomingDueInvoices().length + getUpcomingDueBills().length;
-      if (pendCnt === 0 && dueCnt === 0) buffs.push({ cls: "", text: "✨ Buff: Taverna em Dia" });
-      else buffs.push({ cls: "debuff", text: `⚔️ ${pendCnt + dueCnt} Missão ativa` });
+      if (pendCnt === 0 && dueCnt === 0) {
+        buffs.push({ cls: "", text: "✨ Taverna em Dia", desc: "Zero pendências atrasadas ou contas vencendo nos próximos 3 dias. Tudo sob controle!" });
+      } else {
+        buffs.push({ cls: "debuff", text: `⚔️ ${pendCnt + dueCnt} Missão ativa`, desc: `Você tem ${pendCnt + dueCnt} pendência(s) ou conta(s) vencendo nos próximos dias. Conclua para ganhar +25 XP!` });
+      }
 
-      if (avgVar > 0 && S.vr <= avgVar * 0.85) buffs.push({ cls: "", text: "🛡️ Buff: Maré Calma" });
-      else if (avgVar > 0 && S.vr > avgVar) buffs.push({ cls: "debuff", text: "🔥 Debuff: Gasto Elevado" });
+      if (avgVar > 0 && S.vr <= avgVar * 0.85) {
+        const pctM = Math.round((S.vr / avgVar) * 100);
+        buffs.push({ cls: "", text: "🛡️ Maré Calma", desc: `Seus gastos variáveis (${R(S.vr)}) estão em ${pctM}% da sua média dos últimos 3 meses (${R(avgVar)}). Ritmo super saudável!` });
+      } else if (avgVar > 0 && S.vr > avgVar) {
+        const pctM = Math.round((S.vr / avgVar) * 100);
+        buffs.push({ cls: "debuff", text: "🔥 Gasto Elevado", desc: `Seus gastos variáveis (${R(S.vr)}) chegaram a ${pctM}% da sua média dos últimos 3 meses (${R(avgVar)}).` });
+      }
 
-      if (endCur < 0) buffs.push({ cls: "debuff", text: "💀 Debuff: Caixa Apertado" });
-      if (emgMonths >= emg.months) buffs.push({ cls: "gold", text: "👑 Reserva Completa" });
-      else if (emgMonths >= 1) buffs.push({ cls: "gold", text: `💎 ${emgMonths.toFixed(1).replace(".", ",")}m Reserva` });
+      if (endCur < 0) {
+        buffs.push({ cls: "debuff", text: "💀 Caixa Apertado", desc: `O saldo previsto no fim do mês está em ${R(endCur)}. Toque em "ver oráculo" para enxergar qual dia aperta.` });
+      }
+      if (emgMonths >= emg.months) {
+        buffs.push({ cls: "gold", text: "👑 Reserva Completa", desc: `Seus baús de reserva cobrem ${emgMonths.toFixed(1).replace(".", ",")} meses — meta de ${emg.months} meses atingida!` });
+      } else if (emgMonths >= 1) {
+        buffs.push({ cls: "gold", text: `💎 ${emgMonths.toFixed(1).replace(".", ",")}m Reserva`, desc: `Sua reserva de emergência já cobre ${emgMonths.toFixed(1).replace(".", ",")} meses. Cada mês completo sobe 1 nível da sua ficha!` });
+      }
 
       return { lvl, xpInLvl, clsName, hpPct, hpCls, hpSub, emgMonths, buffs };
     }
@@ -6393,60 +6490,97 @@
       });
 
       const pool = [];
-      if (bestDrop) {
-        pool.push({
-          title: `Vitória em ${cn(bestDrop.c)}`,
-          body: `Você reduziu ${bestDrop.drop}% em ${cn(bestDrop.c)} comparado ao mês passado (economia de ${R(bestDrop.saved)}). +50 XP de disciplina!`,
-          actLabel: "Ver Escudos",
-          act: () => { tab = "cats"; cd = bestDrop.c; draw(); }
-        });
-      }
+      // Missões práticas para fazer hoje (Side Quests da vida real!)
+      pool.push({
+        kind: "quest",
+        title: "Dia Sem Delivery",
+        body: "Desafio das próximas 24h: cozinhar ou comer o que já tem em casa e desviar de 100% do dano de delivery hoje. Vale +40 XP de disciplina!",
+        actLabel: "Ver gastos de Comer fora",
+        act: () => { tab = "cats"; cd = "Delivery e rolê"; draw(); }
+      });
+      pool.push({
+        kind: "quest",
+        title: "Poção de Economia Rápida",
+        body: "Escolha um valor simbólico agora (R$ 15 ou R$ 25 — o preço de um lanche/frete) e guarde em uma das suas caixinhas para alimentar sua barra de XP!",
+        actLabel: "Abrir Baús",
+        act: () => { tab = "inv"; draw(); }
+      });
+      pool.push({
+        kind: "quest",
+        title: "Ronda do Ouro na Bolsa",
+        body: "Abra o app do seu banco por 30 segundos e bata o saldo real com o Finfin para garantir que nenhum Pix invisível ficou de fora.",
+        actLabel: "Conferir saldo agora",
+        act: () => { bankBalanceCheckModal(); }
+      });
+      pool.push({
+        kind: "quest",
+        title: "Side Quest: 24h de Gasto Zero",
+        body: "Tente passar o resto do dia sem passar nenhuma compra avulsa no cartão. Se conseguir fechar zerada hoje, considere um Crítico Natural!",
+        actLabel: "Ver Chefões",
+        act: () => { tab = "cards"; cardTab = "fat"; draw(); }
+      });
       if (outrosCnt > 0) {
         pool.push({
-          title: "Missão: Limpar o Baú de Outros",
-          body: `O oráculo detectou ${outrosCnt} item${outrosCnt === 1 ? "" : "s"} soltos em "Outros". Categorizar alguns hoje garante +30 XP e gráficos mais afiados.`,
+          kind: "quest",
+          title: "Caça aos Itens em Outros",
+          body: `Há ${outrosCnt} item${outrosCnt === 1 ? "" : "s"} sem categoria certa em "Outros". Organize pelo menos 3 hoje para deixar seus Escudos afiados!`,
           actLabel: "Abrir Reclassificar",
           act: () => { reclassifyModal(); }
         });
       }
-      if (topCat) {
-        pool.push({
-          title: `Maior Inimigo do Mês: ${cn(topCat[0])}`,
-          body: `${cn(topCat[0])} lidera os gastos deste mês com ${R(topCat[1])}. Que tal revisar o Escudo de Mana dessa categoria?`,
-          actLabel: "Ajustar Escudos",
-          act: () => { goalsModal(); }
-        });
-      }
-      if (pendCnt > 0) {
-        pool.push({
-          title: "Quests Pendentes no Mural",
-          body: `Há ${pendCnt} pendência${pendCnt === 1 ? "" : "s"} esperando confirmação na Taverna. Confirmar agora atualiza seu Ouro na Bolsa na hora.`,
-          actLabel: "Ir à Taverna",
-          act: () => { tab = "home"; draw(); }
-        });
-      }
-      pool.push({
-        title: `Reserva da Guilda: ${emgM} meses`,
-        body: `Seus baús de reserva somam ${R(es.value)} (${emgM} meses de fôlego). Cada atualização nas caixinhas alimenta sua barra de XP!`,
-        actLabel: "Abrir Baús",
-        act: () => { tab = "inv"; draw(); }
-      });
       if (subsTot > 0) {
         pool.push({
-          title: "Inspeção de Feitiços Recorrentes",
-          body: `Suas ${subsActive.length} assinaturas ativas custam ${R(subsTot)}/mês (${R(subsTot * 12)}/ano). Vale checar se todas ainda merecem continuar ativas!`,
+          kind: "quest",
+          title: "Expurgo de Feitiços Recorrentes",
+          body: `Suas ${subsActive.length} assinaturas custam ${R(subsTot)}/mês (${R(subsTot * 12)}/ano). Missão: olhar a lista e ver se alguma pode ser pausada ou cancelada!`,
           actLabel: "Ver Assinaturas",
           act: () => { tab = "cards"; cardTab = "sub"; draw(); }
         });
       }
       if (openTot > 0) {
         pool.push({
-          title: "Radar dos Chefões do Mês",
-          body: `As faturas abertas somam ${R(openTot)}. Manter o valor real atualizado evita dano surpresa no fechamento.`,
+          kind: "quest",
+          title: "Atualizar HP de um Chefão",
+          body: `As faturas abertas somam ${R(openTot)}. Missão rápida: abra o app de 1 banco e atualize o "Valor real" para evitar dano surpresa no fechamento.`,
           actLabel: "Enfrentar Chefões",
           act: () => { tab = "cards"; cardTab = "fat"; draw(); }
         });
       }
+      // Leituras do Oráculo baseadas nos dados reais
+      if (bestDrop) {
+        pool.push({
+          kind: "oracle",
+          title: `Vitória em ${cn(bestDrop.c)}`,
+          body: `Você reduziu ${bestDrop.drop}% em ${cn(bestDrop.c)} comparado ao mês passado (economia de ${R(bestDrop.saved)}). +50 XP!`,
+          actLabel: "Ver Escudos",
+          act: () => { tab = "cats"; cd = bestDrop.c; draw(); }
+        });
+      }
+      if (topCat) {
+        pool.push({
+          kind: "oracle",
+          title: `Maior Inimigo do Mês: ${cn(topCat[0])}`,
+          body: `${cn(topCat[0])} lidera os gastos deste mês com ${R(topCat[1])}. Vale dar uma olhada no detalhe para ver o que pesou mais.`,
+          actLabel: "Inspecionar categoria",
+          act: () => { tab = "cats"; cd = topCat[0]; draw(); }
+        });
+      }
+      if (pendCnt > 0) {
+        pool.push({
+          kind: "quest",
+          title: "Limpar o Mural de Missões",
+          body: `Há ${pendCnt} pendência${pendCnt === 1 ? "" : "s"} esperando confirmação na Taverna. Confirmar agora atualiza seu Ouro na Bolsa e rende +25 XP!`,
+          actLabel: "Ir à Taverna",
+          act: () => { tab = "home"; draw(); }
+        });
+      }
+      pool.push({
+        kind: "oracle",
+        title: `Reserva da Guilda: ${emgM} meses`,
+        body: `Seus baús de reserva somam ${R(es.value)} (${emgM} meses de fôlego). Atualizar os rendimentos hoje sobe sua barra de XP!`,
+        actLabel: "Abrir Baús",
+        act: () => { tab = "inv"; draw(); }
+      });
 
       let tier = "⚔️ ROLAGEM SÓLIDA", tierCls = "ok";
       if (roll === 20) { tier = "🌟 CRÍTICO NATURAL 20!"; tierCls = "crit"; }
@@ -6455,9 +6589,15 @@
       else if (roll <= 6) { tier = "🔥 TESTE DE RESISTÊNCIA"; tierCls = "fumble"; }
 
       let pick;
-      if (roll === 20 && bestDrop) pick = pool[0];
+      if (roll === 20 && bestDrop) pick = pool.find(p => p.title.startsWith("Vitória")) || pool[0];
       else if (roll === 1 && outrosCnt > 0) pick = pool.find(p => p.title.includes("Outros")) || pool[0];
-      else pick = pool[(roll + Math.floor(Date.now() / 1000)) % pool.length];
+      else {
+        const lastIdx = Number(window._d20LastIdx ?? -1);
+        let idx = Math.floor(Math.random() * pool.length);
+        if (pool.length > 1 && idx === lastIdx) idx = (idx + 1) % pool.length;
+        window._d20LastIdx = idx;
+        pick = pool[idx];
+      }
 
       return { roll, tier, tierCls, pick };
     }
@@ -6521,14 +6661,16 @@
         tierEl.className = "d20-tier";
         tierEl.textContent = "Rolando o D20...";
 
-        let ticks = 0;
-        const iv = setInterval(() => {
-          numEl.textContent = String(Math.floor(Math.random() * 20) + 1);
-          if (++ticks >= 12) clearInterval(iv);
-        }, 55);
-
-        setTimeout(() => {
-          clearInterval(iv);
+        // Desaceleração dramática dos números acompanhando o quique de 1.55s do D20
+        const delays = [65, 70, 75, 85, 95, 110, 130, 155, 185, 220, 260];
+        let step = 0;
+        const tickNext = () => {
+          if (!o.isConnected) return;
+          if (step < delays.length) {
+            numEl.textContent = String(Math.floor(Math.random() * 20) + 1);
+            setTimeout(tickNext, delays[step++]);
+            return;
+          }
           const finalRoll = Math.floor(Math.random() * 20) + 1;
           const res = buildD20Oracle(finalRoll);
           numEl.textContent = String(finalRoll);
@@ -6537,14 +6679,18 @@
           else { playRpgBlip("ok"); }
           tierEl.className = "d20-tier " + res.tierCls;
           tierEl.textContent = res.tier;
-          boxEl.innerHTML = `<b>${esc(res.pick.title)}</b><p>${esc(res.pick.body)}</p>`;
+          const tagHtml = res.pick.kind === "quest"
+            ? '<span class="d20-kind-tag quest">🎯 MISSÃO DO DIA</span><br>'
+            : '<span class="d20-kind-tag">🔮 LEITURA DO ORÁCULO</span><br>';
+          boxEl.innerHTML = `${tagHtml}<b>${esc(res.pick.title)}</b><p>${esc(res.pick.body)}</p>`;
           curAct = res.pick.act;
           if (curAct) {
             goBtn.textContent = res.pick.actLabel + " ›";
             goBtn.style.display = "block";
           }
           rolling = false;
-        }, 800);
+        };
+        setTimeout(tickNext, 50);
       };
 
       o.querySelector("#d20RollBtn").onclick = doRoll;
@@ -6557,17 +6703,24 @@
     function segTrackKey(fl) {
       if (!fl) return "";
       if (fl.id) return "id:" + fl.id;
-      const btns = [...fl.querySelectorAll("button:not(.bank-pill)")];
+      const btns = [...fl.querySelectorAll("button")];
       if (!btns.length) return "";
-      return btns.map(b => b.dataset.action || b.dataset.estVal || b.textContent.trim()).join("|");
+      return btns.map(b => b.dataset.bank || b.dataset.val || b.dataset.action || b.dataset.estVal || b.textContent.trim()).join("|");
     }
 
     /** Posiciona e anima o Sliding Thumb dentro de todos os Segmented Controls de um container */
     function syncSegThumbs(root, prevMap) {
       if (!root) return;
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      root.querySelectorAll(".fl:not(.bank-bar)").forEach(fl => {
-        const onBtn = fl.querySelector("button.on:not(.bank-pill)");
+      const bankClsOf = (btn) => {
+        const bk = btn && btn.dataset && btn.dataset.bank;
+        if (bk === "Santander") return "bank-santander";
+        if (bk === "Itaú") return "bank-itau";
+        if (bk === "Nubank") return "bank-nubank";
+        return "";
+      };
+      root.querySelectorAll(".fl").forEach(fl => {
+        const onBtn = fl.querySelector("button.on");
         if (!onBtn) return;
         let thumb = fl.querySelector(":scope > .seg-thumb");
         if (!thumb) {
@@ -6579,17 +6732,23 @@
         fl.classList.add("has-thumb");
         const toL = onBtn.offsetLeft;
         const toW = onBtn.offsetWidth;
+        const toBankCls = bankClsOf(onBtn);
         const key = segTrackKey(fl);
         const prev = prevMap && key ? prevMap[key] : null;
+        thumb.classList.remove("bank-santander", "bank-itau", "bank-nubank");
         if (prev && !reduced && (Math.abs(prev.left - toL) > 1 || Math.abs(prev.width - toW) > 1)) {
+          if (prev.bankCls) thumb.classList.add(prev.bankCls);
           thumb.style.transition = "none";
           thumb.style.width = prev.width + "px";
           thumb.style.transform = `translate3d(${prev.left}px, 0, 0)`;
           void thumb.offsetWidth;
           thumb.style.transition = "";
+          thumb.classList.remove("bank-santander", "bank-itau", "bank-nubank");
+          if (toBankCls) thumb.classList.add(toBankCls);
           thumb.style.width = toW + "px";
           thumb.style.transform = `translate3d(${toL}px, 0, 0)`;
         } else {
+          if (toBankCls) thumb.classList.add(toBankCls);
           thumb.style.transition = "none";
           thumb.style.width = toW + "px";
           thumb.style.transform = `translate3d(${toL}px, 0, 0)`;
@@ -6838,8 +6997,9 @@
                 </div>
               </div>
               <div class="rpg-buffs">
-                ${heroRpg.buffs.map(b => `<span class="rpg-buff ${b.cls}">${esc(b.text)}</span>`).join("")}
+                ${heroRpg.buffs.map((b, i) => `<button type="button" class="rpg-buff ${b.cls}" data-buff-desc="${esc(b.desc)}" data-buff-idx="${i}" title="Toque para entender">${esc(b.text)} <span style="opacity:.65;font-size:10px">?</span></button>`).join("")}
               </div>
+              <div class="rpg-buff-info" id="rpgBuffInfo"></div>
               ${safeToSpendInlineHtml(P, tot)}
             </div>`
           : "";
@@ -6906,11 +7066,12 @@
           </div>`;
       } else if (tab === "list") {
         h = `
-          ${topHeader("Diário", listScope === "month")}
+          ${topHeader("Diário", false)}
           <div class="fl sm">
             <button class="${listScope === "month" ? "on" : ""}" data-action="list-scope" data-val="month">Neste mês</button>
             <button class="${listScope === "all" ? "on" : ""}" data-action="list-scope" data-val="all">Todos os meses</button>
           </div>
+          ${listScope === "month" ? monthNavBarHtml("below-fl") : ""}
           <div class="search-box">
             <span class="search-ic">🔍</span>
             <input id="listSearch" type="search" placeholder="Buscar por descrição ou categoria..." value="${esc(searchQ)}" autocomplete="off">
@@ -7253,11 +7414,13 @@
       const keepLeft = oldStrip ? oldStrip.scrollLeft : null;
 
       const prevThumbs = {};
-      appEl.querySelectorAll(".fl:not(.bank-bar)").forEach(fl => {
+      appEl.querySelectorAll(".fl").forEach(fl => {
         const key = segTrackKey(fl);
-        const onBtn = fl.querySelector("button.on:not(.bank-pill)");
+        const onBtn = fl.querySelector("button.on");
         if (key && onBtn) {
-          prevThumbs[key] = { left: onBtn.offsetLeft, width: onBtn.offsetWidth };
+          const bk = onBtn.dataset && onBtn.dataset.bank;
+          const bankCls = bk === "Santander" ? "bank-santander" : (bk === "Itaú" ? "bank-itau" : (bk === "Nubank" ? "bank-nubank" : ""));
+          prevThumbs[key] = { left: onBtn.offsetLeft, width: onBtn.offsetWidth, bankCls };
         }
       });
 
@@ -13131,6 +13294,24 @@
         return;
       }
 
+      const buffBtn = e.target.closest("[data-buff-desc]");
+      if (buffBtn) {
+        const box = document.getElementById("rpgBuffInfo");
+        if (box) {
+          const wasActive = buffBtn.classList.contains("active");
+          document.querySelectorAll(".rpg-buff.active").forEach(el => el.classList.remove("active"));
+          if (wasActive) {
+            box.classList.remove("show");
+            box.textContent = "";
+          } else {
+            buffBtn.classList.add("active");
+            box.textContent = buffBtn.dataset.buffDesc || "";
+            box.classList.add("show");
+          }
+        }
+        return;
+      }
+
       const goInv = e.target.closest("[data-go-inv]");
       if (goInv) {
         pushNavState();
@@ -13267,7 +13448,7 @@
         if (k === "import-csv") { cardCsvModal(); return; }
         if (k === "cards-audit") { cardAuditModal(); return; }
         if (k === "roll-d20") { openD20Modal(); return; }
-        if (k === "classic") { window.location.href = "./index.html"; return; }
+        if (k === "classic") { window.location.replace("./index.html"); return; }
         if (k === "settings") { settingsModal(); return; }
         if (k === "undo") { undoModal(); return; }
       }
