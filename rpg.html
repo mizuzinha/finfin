@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Finfin RPG · Taverna</title>
+  <title>Finfin RPG · Diário</title>
   <meta name="apple-mobile-web-app-title" content="Finfin RPG">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -635,7 +635,7 @@
     /* Barra superior centralizada: olho à esquerda, título/mês no centro, menu à direita */
     .topbar {
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 8px;
       margin-bottom: 12px;
@@ -2745,18 +2745,13 @@
     .rpg-buff.debuff { border-color: rgba(255, 93, 158, .50); background: rgba(255, 77, 141, .16); color: #ff9ec4; }
     .rpg-buff.gold { border-color: rgba(255, 209, 102, .50); background: rgba(255, 209, 102, .14); color: #ffe294; }
     .rpg-buff.active { outline: 2px solid #ffffff; outline-offset: 1px; }
-    .rpg-buff-info {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(8, 4, 22, .72);
-      border: 1px dashed rgba(47, 245, 220, .42);
-      font-size: 12.5px;
-      color: var(--tx);
-      line-height: 1.4;
-      display: none;
+    .fin-pop {
+      background: #140d30;
+      border: 1.5px dotted #2ff5dc;
+      box-shadow: 0 8px 0 rgba(5, 3, 14, .75), 0 0 22px rgba(47, 245, 220, .28);
+      border-radius: 9px;
     }
-    .rpg-buff-info.show { display: block; animation: viewEnter 180ms ease; }
+    .fin-pop::after { background: #140d30; }
 
     .boss-bar {
       height: 7px;
@@ -2855,6 +2850,51 @@
     }
     .d20-quest-box b { color: var(--acd); font-size: 14px; }
     .d20-quest-box p { margin: 5px 0 0; font-size: 13.5px; color: var(--tx); line-height: 1.45; }
+
+    /* Popover flutuante (Tooltip/Popover com borda pontilhada — Zero Layout Shift) */
+    .fin-pop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      max-width: min(300px, calc(100vw - 24px));
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--tx);
+      border: 1.5px dotted var(--ac);
+      box-shadow: 0 12px 28px rgba(4, 20, 34, .28), 0 2px 6px rgba(0, 0, 0, .14);
+      font-size: 12.5px;
+      line-height: 1.42;
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 6px, 0) scale(0.96);
+      transition: opacity 160ms ease, transform 200ms var(--ease-spring);
+    }
+    .fin-pop.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .fin-pop::after {
+      content: "";
+      position: absolute;
+      left: var(--arrow-x, 50%);
+      width: 10px;
+      height: 10px;
+      background: var(--card);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .fin-pop.pos-top::after {
+      bottom: -6px;
+      border-right: 1.5px dotted var(--ac);
+      border-bottom: 1.5px dotted var(--ac);
+    }
+    .fin-pop.pos-bottom::after {
+      top: -6px;
+      border-left: 1.5px dotted var(--ac);
+      border-top: 1.5px dotted var(--ac);
+    }
   </style>
 </head>
 <body>
@@ -2873,12 +2913,12 @@
       <b>Finfin RPG</b>
     </div>
 
-    <button data-t="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 4a5.5 5.5 0 0 0-5.5 5.5c0 .7.14 1.37.38 1.98A4.2 4.2 0 0 1 9 11c1.1 0 1.9.6 3 .6s1.9-.6 3-.6c.77 0 1.47.18 2.12.48.24-.61.38-1.28.38-1.98A5.5 5.5 0 0 0 12 4z"/><path d="M3 14.3c1.6 0 2.4-.9 4.5-.9s2.9.9 4.5.9 2.4-.9 4.5-.9 2.9.9 4.5.9v2.2c-1.6 0-2.4-.9-4.5-.9s-2.9.9-4.5.9-2.4-.9-4.5-.9-2.9.9-4.5.9v-2.2zm0 4c1.6 0 2.4-.9 4.5-.9s2.9.9 4.5.9 2.4-.9 4.5-.9 2.9.9 4.5.9v2.2c-1.6 0-2.4-.9-4.5-.9s-2.9.9-4.5.9-2.4-.9-4.5-.9-2.9.9-4.5.9v-2.2z"/></svg><span>Taverna</span></button>
-    <button data-t="list"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V21l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21V3.5zm3 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg><span>Diário</span></button>
-    <button data-t="prev"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 2a1.2 1.2 0 0 1 1.2 1.2V5h7.6V3.2a1.2 1.2 0 1 1 2.4 0V5H19a2.5 2.5 0 0 1 2.5 2.5v12A2.5 2.5 0 0 1 19 22H5a2.5 2.5 0 0 1-2.5-2.5v-12A2.5 2.5 0 0 1 5 5h.8V3.2A1.2 1.2 0 0 1 7 2zM5 10v9.5c0 .14.11.25.25.25h13.5a.25.25 0 0 0 .25-.25V10H5zm2.5 2.2h2.6v2.4H7.5v-2.4zm3.2 0h2.6v2.4h-2.6v-2.4zm3.2 0h2.6v2.4h-2.6v-2.4zM7.5 15.6h2.6V18H7.5v-2.4zm3.2 0h2.6V18h-2.6v-2.4z"/></svg><span>Oráculo</span></button>
-    <button data-t="cards"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2 7.5A2.5 2.5 0 0 1 4.5 5h15A2.5 2.5 0 0 1 22 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5v-9zm2 1.7v2h16v-2H4zm2 5.3a1 1 0 0 0 0 2h4a1 1 0 1 0 0-2H6z"/></svg><span>Chefões</span></button>
-    <button data-t="inv"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M14.5 5a1.2 1.2 0 0 0 0 2.4h2.6l-4.6 4.6-2.8-2.8a1.3 1.3 0 0 0-1.84 0L2.4 14.66a1.3 1.3 0 1 0 1.84 1.84l4.54-4.54 2.8 2.8a1.3 1.3 0 0 0 1.84 0l5.48-5.48v2.62a1.2 1.2 0 1 0 2.4 0V6.2A1.2 1.2 0 0 0 20.1 5h-5.6zM3 19.2a1.1 1.1 0 0 0 0 2.2h18a1.1 1.1 0 1 0 0-2.2H3z"/></svg><span>Baús</span></button>
-    <button data-t="cats"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.5 3h7.3a2 2 0 0 1 1.42.59l8.2 8.2a2 2 0 0 1 0 2.83l-5.8 5.8a2 2 0 0 1-2.83 0l-8.2-8.2A2 2 0 0 1 3 10.8V3.5A.5.5 0 0 1 3.5 3zM7.5 9a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z"/></svg><span>Escudos</span></button>
+    <button data-t="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 3A2.5 2.5 0 0 0 4 5.5V18a3 3 0 0 0 3 3h10.5a2.5 2.5 0 0 0 2.5-2.5V17a1 1 0 0 0-1-1h-1.5V5.5A2.5 2.5 0 0 0 15 3H6.5zm2 4.5a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2h-4a1 1 0 0 1-1-1zm0 3.5a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.5a1 1 0 0 1 1-1h3a1 1 0 1 1 0 2h-3a1 1 0 0 1-1-1zM7 18a1 1 0 0 1 1-1h9.5v1.5a.5.5 0 0 1-.5.5H8a1 1 0 0 1-1-1z"/></svg><span>Diário</span></button>
+    <button data-t="list"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 2.5A1.5 1.5 0 0 0 3 4v16.4l2.1-1.6 2.1 1.6 2.1-1.6 2.1 1.6 2.1-1.6 2.1 1.6V17h1.4a3.5 3.5 0 0 0 0-7h-1.4V4a1.5 1.5 0 0 0-1.5-1.5h-9.6zm11.1 9.5v3h1.2a1.5 1.5 0 0 0 0-3h-1.2zM6.2 7a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.8a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.8a1 1 0 0 1 1-1h3.2a1 1 0 1 1 0 2H7.2a1 1 0 0 1-1-1z"/></svg><span>Taverna</span></button>
+    <button data-t="prev"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm-1.4 3.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zm4.8 4.4l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1zM7 18.8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.4a1.8 1.8 0 0 1-1.8 1.8H8.8A1.8 1.8 0 0 1 7 19.2v-.4z"/></svg><span>Oráculo</span></button>
+    <button data-t="cards"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.3 3.7a1 1 0 0 0-.7-.3h-3.4a1 1 0 0 0-.7.3L12 7.2 8.5 3.7a1 1 0 0 0-.7-.3H4.4a1 1 0 0 0-1 1v3.4c0 .27.1.52.3.7l5.8 5.8-2.1 2.1-1.2-1.2a1 1 0 1 0-1.4 1.4l1.2 1.2-1.9 1.9a1.2 1.2 0 1 0 1.7 1.7l1.9-1.9 1.2 1.2a1 1 0 1 0 1.4-1.4l-1.2-1.2 2.1-2.1 2.1 2.1-1.2 1.2a1 1 0 1 0 1.4 1.4l1.2-1.2 1.9 1.9a1.2 1.2 0 1 0 1.7-1.7l-1.9-1.9 1.2-1.2a1 1 0 1 0-1.4-1.4l-1.2 1.2-2.1-2.1 5.8-5.8a1 1 0 0 0 .3-.7V4.4a1 1 0 0 0-.3-.7z"/></svg><span>Chefões</span></button>
+    <button data-t="inv"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 4.5A3.5 3.5 0 0 0 1.5 8v2.5h21V8A3.5 3.5 0 0 0 19 4.5H5zm-3.5 7.5v6.5A2.5 2.5 0 0 0 4 21h16a2.5 2.5 0 0 0 2.5-2.5V12H15v1.6a1.4 1.4 0 0 1-1.4 1.4h-3.2A1.4 1.4 0 0 1 9 13.6V12H1.5zm9 0v1.5h3V12h-3z"/></svg><span>Baús</span></button>
+    <button data-t="cats"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.2l8.2 3.2c.5.2.8.67.8 1.2v5.3c0 5-3.4 8.7-8.5 10.1a1.8 1.8 0 0 1-1 0C6.4 20.6 3 16.9 3 11.9V6.6c0-.53.3-1 .8-1.2L12 2.2zm0 3.3l-1.4 3.8-3.8 1.4 3.8 1.4L12 16l1.4-3.9 3.8-1.4-3.8-1.4L12 5.5z"/></svg><span>Escudos</span></button>
 
     <div class="nav-sep"></div>
 
@@ -2890,7 +2930,7 @@
     <button type="button" data-nav-act="undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Desfazer</span><span class="nav-sub" id="navUndoLbl"></span></button>
     <button type="button" data-nav-act="theme"><span id="navThemeIc" style="font-size:18px;width:20px;text-align:center;line-height:1">🌓</span><span>Tema</span><span class="nav-sub" id="navThemeLbl">Automático</span></button>
     <button type="button" data-nav-act="roll-d20"><span style="font-size:17px;width:20px;text-align:center;line-height:1">🎲</span><span>Rolar D20</span><span class="nav-sub">Oráculo</span></button>
-    <button type="button" data-nav-act="classic"><span style="font-size:17px;width:20px;text-align:center;line-height:1">🌊</span><span>Modo Clássico</span><span class="nav-sub">Finfin</span></button>
+    <button type="button" data-nav-act="classic"><span style="font-size:17px;width:20px;text-align:center;line-height:1">🌊</span><span>Modo Mar</span><span class="nav-sub">Finfin</span></button>
     <button type="button" data-nav-act="settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configurações</span></button>
 
     <div class="nav-footer">
@@ -2903,11 +2943,11 @@
   </nav>
 
   <nav class="bnav" aria-label="Navegação inferior">
-    <button type="button" data-t="home" aria-label="Resumo" title="Resumo"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 4a5.5 5.5 0 0 0-5.5 5.5c0 .7.14 1.37.38 1.98A4.2 4.2 0 0 1 9 11c1.1 0 1.9.6 3 .6s1.9-.6 3-.6c.77 0 1.47.18 2.12.48.24-.61.38-1.28.38-1.98A5.5 5.5 0 0 0 12 4z"/><path d="M3 14.3c1.6 0 2.4-.9 4.5-.9s2.9.9 4.5.9 2.4-.9 4.5-.9 2.9.9 4.5.9v2.2c-1.6 0-2.4-.9-4.5-.9s-2.9.9-4.5.9-2.4-.9-4.5-.9-2.9.9-4.5.9v-2.2zm0 4c1.6 0 2.4-.9 4.5-.9s2.9.9 4.5.9 2.4-.9 4.5-.9 2.9.9 4.5.9v2.2c-1.6 0-2.4-.9-4.5-.9s-2.9.9-4.5.9-2.4-.9-4.5-.9-2.9.9-4.5.9v-2.2z"/></svg><i class="bn-dot"></i></button>
-    <button type="button" data-t="list" aria-label="Extrato" title="Extrato"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V21l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21V3.5zm3 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg><i class="bn-dot"></i></button>
-    <button type="button" data-t="prev" aria-label="Previsão" title="Previsão"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 2a1.2 1.2 0 0 1 1.2 1.2V5h7.6V3.2a1.2 1.2 0 1 1 2.4 0V5H19a2.5 2.5 0 0 1 2.5 2.5v12A2.5 2.5 0 0 1 19 22H5a2.5 2.5 0 0 1-2.5-2.5v-12A2.5 2.5 0 0 1 5 5h.8V3.2A1.2 1.2 0 0 1 7 2zM5 10v9.5c0 .14.11.25.25.25h13.5a.25.25 0 0 0 .25-.25V10H5zm2.5 2.2h2.6v2.4H7.5v-2.4zm3.2 0h2.6v2.4h-2.6v-2.4zm3.2 0h2.6v2.4h-2.6v-2.4zM7.5 15.6h2.6V18H7.5v-2.4zm3.2 0h2.6V18h-2.6v-2.4z"/></svg><i class="bn-dot"></i></button>
-    <button type="button" data-t="cards" aria-label="Cartões" title="Cartões"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2 7.5A2.5 2.5 0 0 1 4.5 5h15A2.5 2.5 0 0 1 22 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5v-9zm2 1.7v2h16v-2H4zm2 5.3a1 1 0 0 0 0 2h4a1 1 0 1 0 0-2H6z"/></svg><i class="bn-dot"></i></button>
-    <button type="button" data-t="inv" aria-label="Investimentos" title="Investimentos"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M14.5 5a1.2 1.2 0 0 0 0 2.4h2.6l-4.6 4.6-2.8-2.8a1.3 1.3 0 0 0-1.84 0L2.4 14.66a1.3 1.3 0 1 0 1.84 1.84l4.54-4.54 2.8 2.8a1.3 1.3 0 0 0 1.84 0l5.48-5.48v2.62a1.2 1.2 0 1 0 2.4 0V6.2A1.2 1.2 0 0 0 20.1 5h-5.6zM3 19.2a1.1 1.1 0 0 0 0 2.2h18a1.1 1.1 0 1 0 0-2.2H3z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="home" aria-label="Diário" title="Diário"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 3A2.5 2.5 0 0 0 4 5.5V18a3 3 0 0 0 3 3h10.5a2.5 2.5 0 0 0 2.5-2.5V17a1 1 0 0 0-1-1h-1.5V5.5A2.5 2.5 0 0 0 15 3H6.5zm2 4.5a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2h-4a1 1 0 0 1-1-1zm0 3.5a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.5a1 1 0 0 1 1-1h3a1 1 0 1 1 0 2h-3a1 1 0 0 1-1-1zM7 18a1 1 0 0 1 1-1h9.5v1.5a.5.5 0 0 1-.5.5H8a1 1 0 0 1-1-1z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="list" aria-label="Taverna" title="Taverna"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 2.5A1.5 1.5 0 0 0 3 4v16.4l2.1-1.6 2.1 1.6 2.1-1.6 2.1 1.6 2.1-1.6 2.1 1.6V17h1.4a3.5 3.5 0 0 0 0-7h-1.4V4a1.5 1.5 0 0 0-1.5-1.5h-9.6zm11.1 9.5v3h1.2a1.5 1.5 0 0 0 0-3h-1.2zM6.2 7a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.8a1 1 0 0 1 1-1h5a1 1 0 1 1 0 2h-5a1 1 0 0 1-1-1zm0 3.8a1 1 0 0 1 1-1h3.2a1 1 0 1 1 0 2H7.2a1 1 0 0 1-1-1z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="prev" aria-label="Oráculo" title="Oráculo"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm-1.4 3.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zm4.8 4.4l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1zM7 18.8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.4a1.8 1.8 0 0 1-1.8 1.8H8.8A1.8 1.8 0 0 1 7 19.2v-.4z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="cards" aria-label="Chefões" title="Chefões"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.3 3.7a1 1 0 0 0-.7-.3h-3.4a1 1 0 0 0-.7.3L12 7.2 8.5 3.7a1 1 0 0 0-.7-.3H4.4a1 1 0 0 0-1 1v3.4c0 .27.1.52.3.7l5.8 5.8-2.1 2.1-1.2-1.2a1 1 0 1 0-1.4 1.4l1.2 1.2-1.9 1.9a1.2 1.2 0 1 0 1.7 1.7l1.9-1.9 1.2 1.2a1 1 0 1 0 1.4-1.4l-1.2-1.2 2.1-2.1 2.1 2.1-1.2 1.2a1 1 0 1 0 1.4 1.4l1.2-1.2 1.9 1.9a1.2 1.2 0 1 0 1.7-1.7l-1.9-1.9 1.2-1.2a1 1 0 1 0-1.4-1.4l-1.2 1.2-2.1-2.1 5.8-5.8a1 1 0 0 0 .3-.7V4.4a1 1 0 0 0-.3-.7z"/></svg><i class="bn-dot"></i></button>
+    <button type="button" data-t="inv" aria-label="Baús" title="Baús"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 4.5A3.5 3.5 0 0 0 1.5 8v2.5h21V8A3.5 3.5 0 0 0 19 4.5H5zm-3.5 7.5v6.5A2.5 2.5 0 0 0 4 21h16a2.5 2.5 0 0 0 2.5-2.5V12H15v1.6a1.4 1.4 0 0 1-1.4 1.4h-3.2A1.4 1.4 0 0 1 9 13.6V12H1.5zm9 0v1.5h3V12h-3z"/></svg><i class="bn-dot"></i></button>
   </nav>
 
   <input type="file" id="impFile" accept=".json,application/json" style="display:none">
@@ -3239,7 +3279,8 @@
     let tab = "home";
     let mo = T0.slice(0, 7);
     let ltype = "all";
-    let listScope = "month"; // "month" | "all"
+    let listScope = "month"; // "month" | "year"
+    let listYear = Number(T0.slice(0, 4)); // number | "all"
     let searchQ = "";
     let cardSearch = "";
     let cd = null;
@@ -5252,6 +5293,20 @@
         </div>`;
     }
 
+    function yearNavBarHtml(val, shiftAct, resetAct, extraCls) {
+      const curY = Number(T0.slice(0, 4));
+      const lbl = val === "all" ? "Todos os anos" : String(val);
+      const isCur = val === curY;
+      return `
+        <div class="mon-bar${extraCls ? " " + extraCls : ""}">
+          <div class="mon">
+            <button class="ib" data-action="${esc(shiftAct)}" data-dir="-1" aria-label="Ano anterior">‹</button>
+            <button type="button" class="mon-btn" data-action="${esc(resetAct)}" title="${isCur ? "Ano atual" : "Toque para voltar ao ano atual"}">${esc(lbl)}</button>
+            <button class="ib" data-action="${esc(shiftAct)}" data-dir="1" aria-label="Próximo ano">›</button>
+          </div>
+        </div>`;
+    }
+
     const MONEY_RE = /[+−-]?\s?R\$\s?\d[\d.]*(?:,\d+)?/g;
     let marking = false;
     function markMoney(root) {
@@ -5510,8 +5565,10 @@
        ========================================================================= */
     function renderListContent() {
       const q = norm(searchQ);
-      const base = listScope === "all"
-        ? tx.slice().sort((a, b) => b.d.localeCompare(a.d) || (TXI[b.id] ?? 0) - (TXI[a.id] ?? 0))
+      const isYearScope = listScope === "all";
+      const yFilter = listYear === "all" ? null : String(listYear);
+      const base = isYearScope
+        ? tx.filter(t => !yFilter || t.d.startsWith(yFilter)).sort((a, b) => b.d.localeCompare(a.d) || (TXI[b.id] ?? 0) - (TXI[a.id] ?? 0))
         : inM();
       const L = base.filter(t => {
         if (t.c === "Saldo inicial") return false;
@@ -5524,8 +5581,9 @@
 
       const subTotal = sum(L, t => t.v);
       const hasFilter = !!(q || ltype !== "all" || listScope === "all");
+      const scopeLbl = isYearScope ? (yFilter ? ` em ${yFilter}` : " no histórico") : (" filtrado" + (L.length === 1 ? "" : "s"));
       const subBar = L.length
-        ? `<div class="subbar"><span>${L.length} lançamento${L.length === 1 ? "" : "s"}${hasFilter ? (listScope === "all" ? " no histórico" : " filtrado" + (L.length === 1 ? "" : "s")) : ""}</span><b class="${subTotal < 0 ? "neg" : "pos"}">${esc(R(subTotal))}</b></div>`
+        ? `<div class="subbar"><span>${L.length} lançamento${L.length === 1 ? "" : "s"}${hasFilter ? scopeLbl : ""}</span><b class="${subTotal < 0 ? "neg" : "pos"}">${esc(R(subTotal))}</b></div>`
         : "";
 
       const bm = monthBalances(mo);
@@ -5549,13 +5607,25 @@
       } else if (bm.hasSched) {
         endLblList = "Saldo no fim do mês (com pendentes)";
       }
-      const balCard = listScope === "month"
-        ? `<div class="card" style="padding:12px 14px">
+      let balCard = "";
+      if (listScope === "month") {
+        balCard = `<div class="card" style="padding:12px 14px">
             <div class="row"><span class="mut">${esc(startLblList)}</span><b class="${startValList < 0 ? "neg" : ""}">${esc(R(startValList))}</b></div>
             ${bm.today !== null ? `<div class="row"><span class="mut">Saldo hoje</span><b class="${bm.today < 0 ? "neg" : ""}">${esc(R(bm.today))}</b></div>` : ""}
             <div class="row"><span class="mut">${esc(endLblList)}</span><b class="${endValList < 0 ? "neg" : ""}">${esc(R(endValList))}</b></div>
-          </div>`
-        : "";
+          </div>`;
+      } else {
+        const yReal = base.filter(t => isRealized(t) && !NEUT.includes(t.c));
+        const yIn = round2(sum(yReal.filter(t => t.v > 0), t => t.v));
+        const yOut = round2(-sum(yReal.filter(t => t.v < 0), t => t.v));
+        const yNet = round2(yIn - yOut);
+        const yTag = yFilter ? `em ${yFilter}` : "no histórico";
+        balCard = `<div class="card" style="padding:12px 14px">
+            <div class="row"><span class="mut">Entradas ${esc(yTag)}</span><b class="pos">${esc(R(yIn))}</b></div>
+            <div class="row"><span class="mut">Saídas ${esc(yTag)}</span><b class="neg">${esc(R(yOut))}</b></div>
+            <div class="row"><span class="mut">Resultado ${esc(yTag)}</span><b class="${yNet < 0 ? "neg" : "pos"}">${esc(R(yNet))}</b></div>
+          </div>`;
+      }
 
       let rowsHtml = "";
       if (listScope === "all") {
@@ -5577,10 +5647,15 @@
     }
 
     function renderCatDetail() {
-      const L = (ca ? tx : tx.filter(x => x.d.slice(0, 7) === mo))
-        .filter(x => x.c === cd && isRealized(x));
-      const ci = cardItemsFor(cd, ca ? null : mo);
       const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
+      const cyStr = catYear === "all" ? null : String(catYear);
+      const L = tx.filter(x => {
+        if (x.c !== cd || !isRealized(x)) return false;
+        if (!ca) return x.d.slice(0, 7) === mo;
+        return !cyStr || x.d.startsWith(cyStr);
+      });
+      const ciAll = cardItemsFor(cd, ca ? null : mo);
+      const ci = (!ca || !cyStr) ? ciAll : ciAll.filter(x => cardItemMonth(x, invById).startsWith(cyStr));
 
       const unified = [
         ...L.map(x => ({
@@ -5638,16 +5713,16 @@
           <button class="bk" data-action="edit-cat" data-cat="${esc(cd)}">Editar categoria</button>
         </div>
         <div class="fl sm">
-          <button class="${ca ? "on" : ""}" data-action="cat-scope" data-val="1">Todos os meses</button>
-          <button class="${ca ? "" : "on"}" data-action="cat-scope" data-val="0">Só ${esc(mname(mo))}</button>
+          <button class="${ca ? "" : "on"}" data-action="cat-scope" data-val="0">Mensal</button>
+          <button class="${ca ? "on" : ""}" data-action="cat-scope" data-val="1">Anual</button>
         </div>
-        ${!ca ? monthNavBarHtml("below-fl") : ""}
+        ${ca ? yearNavBarHtml(catYear, "cat-det-year-shift", "cat-det-year-reset", "below-fl") : monthNavBarHtml("below-fl")}
         <div class="card">
           <div class="row">
             <div class="row" style="justify-content:flex-start;gap:10px">${ib(cd)}<b style="font-size:18px">${esc(cn(cd))}</b></div>
             <b class="${tot2 < 0 ? "neg" : "pos"}" style="font-size:20px">${esc(R(Math.abs(tot2)))}</b>
           </div>
-          <div class="mut" style="margin-top:6px">${totalCnt} lançamento${totalCnt === 1 ? "" : "s"}${cntDetail} · ${ca ? "mais recentes primeiro" : esc(mname(mo))}</div>
+          <div class="mut" style="margin-top:6px">${totalCnt} lançamento${totalCnt === 1 ? "" : "s"}${cntDetail} · ${ca ? (cyStr ? "ano de " + esc(cyStr) : "todos os anos") : esc(mname(mo))}</div>
         </div>
         <div class="card">${body || '<div class="mut">Sem lançamentos realizados por aqui.</div>'}</div>`;
     }
@@ -6569,8 +6644,8 @@
         pool.push({
           kind: "quest",
           title: "Limpar o Mural de Missões",
-          body: `Há ${pendCnt} pendência${pendCnt === 1 ? "" : "s"} esperando confirmação na Taverna. Confirmar agora atualiza seu Ouro na Bolsa e rende +25 XP!`,
-          actLabel: "Ir à Taverna",
+          body: `Há ${pendCnt} pendência${pendCnt === 1 ? "" : "s"} esperando confirmação no Diário. Confirmar agora atualiza seu Ouro na Bolsa e rende +25 XP!`,
+          actLabel: "Ir ao Diário",
           act: () => { tab = "home"; draw(); }
         });
       }
@@ -6699,6 +6774,66 @@
       doRoll();
     }
 
+
+    /* Popover flutuante (zero Layout Shift) para Buffs/Condições da Maré */
+    let activePopBtn = null;
+    function hideFinPop() {
+      const pop = document.getElementById("finPop");
+      if (pop) {
+        pop.classList.remove("show", "pos-top", "pos-bottom");
+        pop.setAttribute("aria-hidden", "true");
+      }
+      if (activePopBtn) {
+        activePopBtn.classList.remove("active");
+        activePopBtn = null;
+      }
+    }
+    function showFinPop(btn, text) {
+      let pop = document.getElementById("finPop");
+      if (!pop) {
+        pop = document.createElement("div");
+        pop.id = "finPop";
+        pop.className = "fin-pop";
+        pop.setAttribute("role", "tooltip");
+        pop.setAttribute("aria-hidden", "true");
+        document.body.appendChild(pop);
+      }
+      if (activePopBtn === btn && pop.classList.contains("show")) {
+        hideFinPop();
+        return;
+      }
+      if (activePopBtn) activePopBtn.classList.remove("active");
+      activePopBtn = btn;
+      btn.classList.add("active");
+      pop.textContent = text || "";
+      pop.classList.remove("show", "pos-top", "pos-bottom");
+      pop.style.left = "12px";
+      pop.style.top = "12px";
+      const br = btn.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const pad = 12;
+      let left = br.left + br.width / 2 - pr.width / 2;
+      left = Math.max(pad, Math.min(vw - pr.width - pad, left));
+      const spaceAbove = br.top - 12;
+      const placeBelow = spaceAbove < pr.height + 14;
+      const top = placeBelow ? (br.bottom + 10) : (br.top - pr.height - 10);
+      const arrowX = Math.max(16, Math.min(pr.width - 16, (br.left + br.width / 2) - left));
+      pop.style.left = Math.round(left) + "px";
+      pop.style.top = Math.round(Math.max(8, top)) + "px";
+      pop.style.setProperty("--arrow-x", Math.round(arrowX) + "px");
+      pop.classList.add(placeBelow ? "pos-bottom" : "pos-top");
+      pop.setAttribute("aria-hidden", "false");
+      requestAnimationFrame(() => pop.classList.add("show"));
+    }
+    window.addEventListener("scroll", hideFinPop, { passive: true });
+    window.addEventListener("resize", hideFinPop, { passive: true });
+    document.addEventListener("click", (e) => {
+      if (!activePopBtn) return;
+      if (e.target && e.target.closest && e.target.closest("[data-buff-desc], #finPop")) return;
+      hideFinPop();
+    });
+
     /** Identifica unicamente um Segmented Control para animar o Sliding Thumb entre renders */
     function segTrackKey(fl) {
       if (!fl) return "";
@@ -6760,6 +6895,7 @@
 
     /** Renderização principal */
     function draw() {
+      hideFinPop();
       BAL = balanceMap();
       buildInvoicePaymentMap();
       document.querySelectorAll(".tabs button[data-t], .bnav button[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
@@ -6999,7 +7135,6 @@
               <div class="rpg-buffs">
                 ${heroRpg.buffs.map((b, i) => `<button type="button" class="rpg-buff ${b.cls}" data-buff-desc="${esc(b.desc)}" data-buff-idx="${i}" title="Toque para entender">${esc(b.text)} <span style="opacity:.65;font-size:10px">?</span></button>`).join("")}
               </div>
-              <div class="rpg-buff-info" id="rpgBuffInfo"></div>
               ${safeToSpendInlineHtml(P, tot)}
             </div>`
           : "";
@@ -7027,7 +7162,7 @@
           : "";
 
         h = `
-          ${topHeader("Taverna", true)}
+          ${topHeader("Diário", true)}
           ${heroTodayHtml}
           ${isHomeCurMonth ? upcomingDueCardHtml() : ""}
           ${isHomeCurMonth ? pendHtml : ""}
@@ -7037,7 +7172,7 @@
             <div class="flow-head">
               <div>
                 <b>Fluxo de ${esc(mname(mo))}</b>
-                <div><button type="button" class="act-link" style="margin-top:2px" data-action="go-list">ver extrato completo ›</button></div>
+                <div><button type="button" class="act-link" style="margin-top:2px" data-action="go-list">ver comanda da taverna ›</button></div>
               </div>
               <div style="text-align:right">
                 <span class="mut">fim do mês</span><br>
@@ -7066,12 +7201,12 @@
           </div>`;
       } else if (tab === "list") {
         h = `
-          ${topHeader("Diário", false)}
+          ${topHeader("Taverna", false)}
           <div class="fl sm">
-            <button class="${listScope === "month" ? "on" : ""}" data-action="list-scope" data-val="month">Neste mês</button>
-            <button class="${listScope === "all" ? "on" : ""}" data-action="list-scope" data-val="all">Todos os meses</button>
+            <button class="${listScope === "month" ? "on" : ""}" data-action="list-scope" data-val="month">Mensal</button>
+            <button class="${listScope === "all" ? "on" : ""}" data-action="list-scope" data-val="all">Anual</button>
           </div>
-          ${listScope === "month" ? monthNavBarHtml("below-fl") : ""}
+          ${listScope === "month" ? monthNavBarHtml("below-fl") : yearNavBarHtml(listYear, "list-year-shift", "list-year-reset", "below-fl")}
           <div class="search-box">
             <span class="search-ic">🔍</span>
             <input id="listSearch" type="search" placeholder="Buscar por descrição ou categoria..." value="${esc(searchQ)}" autocomplete="off">
@@ -13031,6 +13166,28 @@
         if (act === "toggle-past-home") { showPastHome = !showPastHome; draw(); return; }
         if (act === "toggle-future-home") { showFutureHome = !showFutureHome; draw(); return; }
         if (act === "list-scope") { listScope = actEl.dataset.val === "all" ? "all" : "month"; draw(); return; }
+        if (act === "list-year-shift") {
+          const dir = Number(actEl.dataset.dir);
+          const curY = Number(T0.slice(0, 4));
+          const minY = Math.min(curY - 1, ...tx.map(t => Number(t.d.slice(0, 4))).filter(Boolean));
+          if (listYear === "all") listYear = dir < 0 ? curY : minY;
+          else if (dir > 0 && listYear >= curY) listYear = "all";
+          else if (dir < 0 && listYear <= minY) listYear = "all";
+          else listYear = listYear + dir;
+          draw(); return;
+        }
+        if (act === "list-year-reset") { listYear = Number(T0.slice(0, 4)); draw(); return; }
+        if (act === "cat-det-year-shift") {
+          const dir = Number(actEl.dataset.dir);
+          const curY = Number(T0.slice(0, 4));
+          const minY = Math.min(curY - 1, ...tx.map(t => Number(t.d.slice(0, 4))).filter(Boolean));
+          if (catYear === "all") catYear = dir < 0 ? curY : minY;
+          else if (dir > 0 && catYear >= curY) catYear = "all";
+          else if (dir < 0 && catYear <= minY) catYear = "all";
+          else catYear = Number(catYear) + dir;
+          draw(); return;
+        }
+        if (act === "cat-det-year-reset") { catYear = Number(T0.slice(0, 4)); draw(); return; }
         if (act === "list-type") { ltype = actEl.dataset.val; draw(); return; }
         if (act === "clear-search") { searchQ = ""; draw(); return; }
         if (act === "clear-card-search") { cardSearch = ""; draw(); return; }
@@ -13071,7 +13228,7 @@
         if (act === "goals-edit") { goalsModal(); return; }
         if (act === "emg-edit") { emgModal(); return; }
         if (act === "check-bank-bal") { bankBalanceCheckModal(); return; }
-        if (act === "cat-period") { const nxt = actEl.dataset.val === "year" ? "year" : "month"; if (nxt === "year" && catPeriod !== "year") { pushNavState(); catYear = Number(mo.slice(0, 4)); } catPeriod = nxt; window.scrollTo(0, 0); draw(); return; }
+        if (act === "cat-period") { const nxt = actEl.dataset.val === "year" ? "year" : "month"; if (nxt === "year" && catYear === "all") catYear = Number(T0.slice(0, 4)); if (nxt === "year" && catPeriod !== "year") { pushNavState(); catYear = Number(mo.slice(0, 4)); } catPeriod = nxt; window.scrollTo(0, 0); draw(); return; }
         if (act === "cat-year-shift") { catYear = Math.max(2024, Math.min(Number(T0.slice(0, 4)) + 1, catYear + Number(actEl.dataset.dir))); draw(); return; }
         if (act === "par-open") { const mVal = actEl.dataset.val; openParMonth = openParMonth === mVal ? null : mVal; draw(); return; }
         if (act === "toggle-par-preds") { showParPreds = !showParPreds; draw(); return; }
@@ -13296,19 +13453,8 @@
 
       const buffBtn = e.target.closest("[data-buff-desc]");
       if (buffBtn) {
-        const box = document.getElementById("rpgBuffInfo");
-        if (box) {
-          const wasActive = buffBtn.classList.contains("active");
-          document.querySelectorAll(".rpg-buff.active").forEach(el => el.classList.remove("active"));
-          if (wasActive) {
-            box.classList.remove("show");
-            box.textContent = "";
-          } else {
-            buffBtn.classList.add("active");
-            box.textContent = buffBtn.dataset.buffDesc || "";
-            box.classList.add("show");
-          }
-        }
+        e.stopPropagation();
+        showFinPop(buffBtn, buffBtn.dataset.buffDesc);
         return;
       }
 
