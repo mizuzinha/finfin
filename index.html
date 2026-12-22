@@ -2755,50 +2755,6 @@
       color: #ffe8a3;
     }
 
-    /* Botão e Modal da Bússola do Dia (Modo Mar) */
-    .compass-btn {
-      color: var(--acd) !important;
-      border-color: var(--card-ln) !important;
-      background: var(--ctrl-bg) !important;
-    }
-    .cmp-stage { clear: both; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; text-align: center; box-sizing: border-box; }
-    .cmp-arena { position: relative; width: 164px; height: 164px; display: grid; place-items: center; margin: 6px 0 10px; cursor: pointer; }
-    .cmp-glow {
-      position: absolute;
-      inset: 14px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(22, 163, 144, .28), rgba(28, 179, 189, .14) 58%, transparent 74%);
-      filter: blur(8px);
-    }
-    .cmp-dial { position: relative; width: 136px; height: 136px; display: grid; place-items: center; user-select: none; }
-    .cmp-dial svg { width: 136px; height: 136px; filter: drop-shadow(0 8px 18px rgba(0, 74, 92, .22)); }
-    .cmp-needle {
-      transform-origin: 60px 60px;
-      transition: transform 1550ms cubic-bezier(0.18, 0.88, 0.24, 1.03);
-    }
-    .cmp-dir { font-family: var(--font-disp); font-size: 16px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--acd); margin-bottom: 6px; }
-    .cmp-box {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--bg);
-      border: 1.5px dotted var(--ac);
-      text-align: left;
-      margin: 6px 0 10px;
-    }
-    .cmp-box b { color: var(--tx); font-size: 14.5px; }
-    .cmp-box p { margin: 5px 0 0; font-size: 13.5px; color: var(--mut); line-height: 1.45; }
-    .cmp-tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-      background: var(--ac2);
-      color: var(--acd);
-    }
-    .cmp-tag.quest { background: rgba(28, 179, 189, .18); color: var(--acd); }
 
     .bkp-row {
       display: grid;
@@ -3055,114 +3011,292 @@
       100% { opacity: 0; transform: translate(-50%, -56px) scale(0.96); }
     }
 
-    /* Página dedicada de Jornada, Avatar, Desafios & XP (Tela de Personagem Minimalista) */
+    
+    /* =========================================================================
+       JANELA DE STATUS (SOLO LEVELING UX), MISSÕES GUIADAS & WISHLIST 48H
+       ========================================================================= */
+    .fin-pop .pop-hd {
+      font-weight: 800;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+      color: var(--acd);
+      letter-spacing: .01em;
+    }
+    .fin-pop .pop-ln {
+      font-size: 12px;
+      line-height: 1.38;
+      margin-top: 3px;
+    }
+    .fin-pop .pop-ln b {
+      color: var(--tx);
+      font-weight: 700;
+    }
+
     @keyframes avatarFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
+      50% { transform: translateY(-4px); }
     }
-    .xp-hero-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: nowrap;
+    .card.hero.sw-card {
+      padding: 13px;
     }
-    .xp-stage-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: var(--ac2);
-      color: var(--acd);
-      border: 1px solid var(--ln);
-      white-space: nowrap;
-      flex: none;
+    .sw-grid {
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      gap: 11px;
+      align-items: stretch;
     }
-    .xp-stage-wrap {
+    @media (min-width: 520px) {
+      .sw-grid {
+        grid-template-columns: 146px minmax(0, 1fr);
+        gap: 14px;
+      }
+    }
+    .sw-portrait {
       position: relative;
-      height: 268px;
-      margin: 8px auto 4px;
+      min-height: 196px;
+      border-radius: 14px;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
       overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(72, 206, 190, .28) 0%, rgba(72, 206, 190, .06) 58%, transparent 78%),
+        var(--bg2);
+      border: 1.5px solid var(--card-ln);
+      padding: 6px 4px 0;
     }
-    .xp-stage-aura {
+    .sw-pedestal {
       position: absolute;
-      width: 204px;
-      height: 204px;
+      bottom: 5px;
+      left: 14%;
+      right: 14%;
+      height: 14px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(94, 214, 186, .30) 0%, rgba(72, 187, 175, .12) 48%, transparent 72%);
-      filter: blur(8px);
+      background: radial-gradient(ellipse at center, rgba(47, 245, 220, .42) 0%, rgba(47, 245, 220, .10) 58%, transparent 78%);
       pointer-events: none;
     }
-    .xp-stage-pedestal {
-      position: absolute;
-      bottom: 8px;
-      width: 164px;
-      height: 22px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(72, 198, 176, .38) 0%, rgba(72, 198, 176, .10) 56%, transparent 76%);
-      border: 1px solid rgba(114, 224, 200, .32);
-      pointer-events: none;
-    }
-    .xp-standee {
+    .sw-standee {
       position: relative;
       z-index: 2;
-      max-height: 256px;
-      max-width: 100%;
-      width: auto;
-      height: 256px;
+      width: 100%;
+      height: 194px;
+      max-height: 215px;
       object-fit: contain;
+      object-position: bottom center;
       display: block;
-      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .22));
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .22));
       animation: avatarFloat 3.8s ease-in-out infinite;
     }
-    .xp-standee-fb {
+    .sw-standee-fb {
       position: relative;
       z-index: 2;
-      width: 112px;
-      height: 112px;
+      width: 82px;
+      height: 82px;
+      margin: auto;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      font-size: 50px;
+      font-size: 38px;
       background: linear-gradient(135deg, var(--ac2), var(--bg2));
-      border: 3px solid var(--ac);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, .18);
+      border: 2.5px solid var(--ac);
     }
-    .xp-char-meta {
-      text-align: center;
-      margin-top: 2px;
-    }
-    .xp-char-name {
+    .sw-stage-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 3;
+      font-size: 9.5px;
       font-weight: 800;
-      font-size: 18px;
-      line-height: 1.2;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .84);
+      color: #064e4c;
+      letter-spacing: .02em;
+      pointer-events: none;
     }
-    .xp-char-sub {
-      font-size: 12px;
+    :root[data-theme="dark"] .sw-stage-tag {
+      background: rgba(4, 24, 34, .82);
+      color: #73ffed;
+      border: 1px solid rgba(47, 245, 220, .35);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .sw-stage-tag {
+        background: rgba(4, 24, 34, .82);
+        color: #73ffed;
+        border: 1px solid rgba(47, 245, 220, .35);
+      }
+    }
+    .sw-rank-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      z-index: 3;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .03em;
+      background: var(--btn-grad);
+      color: var(--on-ac);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
+      pointer-events: none;
+    }
+    .sw-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .sw-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .sw-name-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .sw-name {
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sw-rank-txt {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--acd);
+      letter-spacing: .04em;
+      white-space: nowrap;
+      flex: none;
+    }
+    .sw-xp-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .sw-xp-line > span { white-space: nowrap; }
+    .sw-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sw-pills::-webkit-scrollbar { display: none; }
+    .shield-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--ac2);
+      border: 1px solid rgba(16, 168, 152, .38);
+      color: var(--acd);
+      white-space: nowrap;
+      flex: none;
+      cursor: pointer;
+    }
+    button.streak-pill { cursor: pointer; white-space: nowrap; }
+    .sw-stats {
+      display: grid;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--ln);
+    }
+    .sw-stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 2px 0;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .sw-stat-k {
+      width: 28px;
+      flex: none;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      color: var(--acd);
+    }
+    .sw-stat-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(10, 111, 100, .14);
+      overflow: hidden;
+      min-width: 0;
+    }
+    :root[data-theme="dark"] .sw-stat-track { background: rgba(255, 255, 255, .14); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .sw-stat-track { background: rgba(255, 255, 255, .14); }
+    }
+    .sw-stat-fill {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sw-stat-v {
+      min-width: 34px;
+      flex: none;
+      text-align: right;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--tx);
+      white-space: nowrap;
+    }
+    .sw-sub-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
       color: var(--mut);
-      margin-top: 3px;
+      margin-top: 8px;
     }
     .xp-preview-bar {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 8px;
       font-size: 11.5px;
       font-weight: 700;
       color: var(--acd);
+      padding: 4px 8px;
+      border-radius: 9px;
+      background: var(--ac2);
     }
     .xp-week {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 4px;
-      margin-top: 12px;
+      margin-top: 10px;
       padding-top: 10px;
       border-top: 1px dashed var(--ln);
     }
@@ -3192,6 +3326,11 @@
       color: var(--on-ac);
       border-color: transparent;
       box-shadow: 0 3px 8px rgba(16, 163, 144, .28);
+    }
+    .xp-day.shield i {
+      background: var(--ac2);
+      border: 1.5px dashed var(--ac);
+      color: var(--acd);
     }
     .xp-day.today i { border-color: var(--ac); }
     .xp-stages {
@@ -3294,19 +3433,141 @@
       white-space: normal;
       word-break: break-word;
     }
-    .chal-row {
+
+    /* Missões Guiadas */
+    .mis-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--ln);
+      font-size: 12px;
+      color: var(--mut);
+      margin-bottom: 6px;
+    }
+    .mis-strip.on {
+      background: var(--ac2);
+      border-color: transparent;
+      color: var(--acd);
+      font-weight: 700;
+    }
+    .mis-row {
+      display: flex;
+      align-items: center;
       gap: 10px;
       padding: 10px 0;
       border-top: 1px solid var(--ln);
     }
-    .chal-row:first-of-type { margin-top: 6px; }
-    .chal-row.done { opacity: .68; }
-    .chal-row .bsm { white-space: nowrap; flex: none; }
-    .chal-m { flex: 1; min-width: 0; }
-    .chal-m b { font-size: 13.5px; display: block; }
+    .mis-row:first-of-type { margin-top: 4px; }
+    .mis-row.is-done { opacity: .60; }
+    .mis-ic {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex: none;
+      border: 1.5px solid var(--ln);
+      color: var(--mut);
+      background: var(--bg);
+    }
+    .mis-row.is-done .mis-ic {
+      background: var(--btn-grad);
+      color: var(--on-ac);
+      border-color: transparent;
+    }
+    .mis-m { flex: 1; min-width: 0; }
+    .mis-t {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .mis-xp {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--ac2);
+      color: var(--acd);
+      white-space: nowrap;
+    }
+    .mis-row.is-done .mis-xp { background: transparent; border: 1px solid var(--ln); color: var(--mut); }
+    .mis-d { font-size: 12px; color: var(--mut); margin-top: 2px; line-height: 1.32; }
+    .mis-d.is-warn { color: var(--neg); font-weight: 600; }
+    .mis-btn { white-space: nowrap; flex: none; }
+
+    /* Wishlist 48h */
+    .wish-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--ac2);
+      color: var(--acd);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .wish-row {
+      padding: 10px 0;
+      border-top: 1px solid var(--ln);
+    }
+    .wish-row:first-of-type { margin-top: 4px; }
+    .wish-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wish-title { font-size: 13.5px; font-weight: 700; line-height: 1.25; }
+    .wish-meta { font-size: 12px; color: var(--mut); margin-top: 2px; }
+    .wish-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(10, 111, 100, .14);
+      overflow: hidden;
+      margin: 7px 0 6px;
+    }
+    :root[data-theme="dark"] .wish-bar { background: rgba(255, 255, 255, .14); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .wish-bar { background: rgba(255, 255, 255, .14); }
+    }
+    .wish-bar i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--ac), var(--blue));
+    }
+    .wish-acts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .wish-acts .bsm[disabled] { opacity: .52; cursor: not-allowed; }
+    .wish-acc-count {
+      margin-left: auto;
+      margin-right: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ac2);
+      color: var(--acd);
+      white-space: nowrap;
+    }
+
     .chal-tip {
       padding: 9px 0;
       border-top: 1px solid var(--ln);
@@ -3351,6 +3612,7 @@
     }
     .xp-rule-row b { color: var(--acd); white-space: nowrap; }
 
+
   </style>
 </head>
 <body>
@@ -3392,7 +3654,7 @@
 
     <div class="nav-sec-lbl">Ferramentas</div>
     <div class="nav-grp">
-      <button type="button" data-t="xp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 3A1.5 1.5 0 0 0 5 4.5V6H3.8A1.8 1.8 0 0 0 2 7.8v1.4a4.2 4.2 0 0 0 3.7 4.17 5.8 5.8 0 0 0 4.8 3.5V19H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-2.5v-2.13a5.8 5.8 0 0 0 4.8-3.5A4.2 4.2 0 0 0 22 9.2V7.8A1.8 1.8 0 0 0 20.2 6H19V4.5A1.5 1.5 0 0 0 17.5 3h-11zM5 8H4v1.2a2.2 2.2 0 0 0 1.3 2A7 7 0 0 1 5 9V8zm14 0v1a7 7 0 0 1-.3 2.2 2.2 2.2 0 0 0 1.3-2V8h-1z"/></svg><span>Desafios &amp; XP</span><span class="nav-xp-pill" id="navXpPill">NV.1</span></button>
+      <button type="button" data-t="xp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 3A1.5 1.5 0 0 0 5 4.5V6H3.8A1.8 1.8 0 0 0 2 7.8v1.4a4.2 4.2 0 0 0 3.7 4.17 5.8 5.8 0 0 0 4.8 3.5V19H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-2.5v-2.13a5.8 5.8 0 0 0 4.8-3.5A4.2 4.2 0 0 0 22 9.2V7.8A1.8 1.8 0 0 0 20.2 6H19V4.5A1.5 1.5 0 0 0 17.5 3h-11zM5 8H4v1.2a2.2 2.2 0 0 0 1.3 2A7 7 0 0 1 5 9V8zm14 0v1a7 7 0 0 1-.3 2.2 2.2 2.2 0 0 0 1.3-2V8h-1z"/></svg><span>Missões &amp; XP</span><span class="nav-xp-pill" id="navXpPill">NV.1</span></button>
       <button type="button" data-t="cats"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.5 3h7.3a2 2 0 0 1 1.42.59l8.2 8.2a2 2 0 0 1 0 2.83l-5.8 5.8a2 2 0 0 1-2.83 0l-8.2-8.2A2 2 0 0 1 3 10.8V3.5A.5.5 0 0 1 3.5 3zM7.5 9a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z"/></svg><span>Categorias e Metas</span><span class="nav-chev">›</span></button>
       <button type="button" data-nav-act="import-csv"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 2.5A2.5 2.5 0 0 0 3.5 5v14A2.5 2.5 0 0 0 6 21.5h12a2.5 2.5 0 0 0 2.5-2.5V8.8a2.5 2.5 0 0 0-.73-1.77l-4.3-4.3A2.5 2.5 0 0 0 13.7 2.5H6zm6 6.2a1 1 0 0 1 .7.29l3.3 3.3a1 1 0 1 1-1.4 1.42L13 12.1V17a1 1 0 1 1-2 0v-4.9l-1.6 1.6a1 1 0 1 1-1.4-1.41l3.3-3.3a1 1 0 0 1 .7-.29z"/></svg><span>Importar faturas</span><span class="nav-chev">›</span></button>
       <button type="button" data-nav-act="cards-audit"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25a1.25 1.25 0 0 0 1.77-1.77l-4.25-4.24A7.5 7.5 0 0 0 10.5 3zm-5 7.5a5 5 0 1 1 10 0 5 5 0 0 1-10 0z"/></svg><span>Auditar cartões</span><span class="nav-chev">›</span></button>
@@ -3746,7 +4008,7 @@
     let cartoes = { invoices: [], items: [], subs: [], cfg: {}, over: {}, overDate: {}, auditOk: { dup: [], pay: [], misp: [], inv: [], missing: [] } };
     let goals = { limits: {}, warn: 80 };
     let emg = { invs: ["itau"], months: 6, base: "fixas" };
-    let game = { xp: 0, streak: 0, bestStreak: 0, lastDay: "", days: [], done: {}, swap: {}, log: [] };
+    let game = { xp: 0, streak: 0, bestStreak: 0, lastDay: "", days: [], shields: 1, shieldsInit: true, shieldDays: [], lastShieldAt: 0, invDays: [], done: {}, wish: [], wishSaved: 0, log: [] };
 
     // Estado da interface
     let tab = "home";
@@ -3887,6 +4149,7 @@
         if (!j || !j.ok) throw new Error((j && j.error) || "Falha ao ler");
         if (j.data && Array.isArray(j.data.tx)) {
           setState(j.data);
+          ensureStreakStatus(false, false);
           syncUndoBaseline();
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentPayload())); } catch (e) {}
           gsStatus = "ok";
@@ -5750,11 +6013,8 @@
     const privBtn = () => `<button class="ib" data-action="toggle-priv" aria-label="Modo privacidade" aria-pressed="${privOn}" title="Modo privacidade">${eyeSvg(privOn)}</button>`;
     const undoBtn = () => undoStack.length ? `<button class="ib" data-action="open-undo" aria-label="Desfazer ações" title="Desfazer (${undoStack.length})">↩</button>` : "";
 
-    const COMPASS_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity=".22"/></svg>';
-
     function topHeader(title, showMonthNav) {
-      const cmpBtn = `<button type="button" class="ib compass-btn" data-action="open-compass" aria-label="Bússola do Dia" title="Bússola do Dia">${COMPASS_SVG}</button>`;
-      const left = `<div class="topbar-left">${cmpBtn}<span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
+      const left = `<div class="topbar-left"><span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
       const right = `<div class="topbar-right">${menuBtn()}</div>`;
       const tStr = String(title || "Finfin");
       const tCls = tStr.length > 15 ? " is-long" : (tStr.length >= 12 ? " is-med" : "");
@@ -6929,7 +7189,7 @@
         activePopBtn = null;
       }
     }
-    function showFinPop(btn, text) {
+    function showFinPop(btn, payload) {
       let pop = document.getElementById("finPop");
       if (!pop) {
         pop = document.createElement("div");
@@ -6946,7 +7206,16 @@
       if (activePopBtn) activePopBtn.classList.remove("active");
       activePopBtn = btn;
       btn.classList.add("active");
-      pop.textContent = text || "";
+      if (payload && typeof payload === "object") {
+        const lines = [];
+        if (payload.title) lines.push(`<div class="pop-hd">${esc(payload.title)}</div>`);
+        if (payload.now) lines.push(`<div class="pop-ln"><b>Agora:</b> ${esc(payload.now)}</div>`);
+        if (payload.enters) lines.push(`<div class="pop-ln"><b>Entra nisso:</b> ${esc(payload.enters)}</div>`);
+        if (payload.tip) lines.push(`<div class="pop-ln"><b>Dica:</b> ${esc(payload.tip)}</div>`);
+        pop.innerHTML = lines.join("");
+      } else {
+        pop.textContent = payload || "";
+      }
       pop.classList.remove("show", "pos-top", "pos-bottom");
       pop.style.left = "12px";
       pop.style.top = "12px";
@@ -6971,7 +7240,7 @@
     window.addEventListener("resize", hideFinPop, { passive: true });
     document.addEventListener("click", (e) => {
       if (!activePopBtn) return;
-      if (e.target && e.target.closest && e.target.closest("[data-buff-desc], #finPop")) return;
+      if (e.target && e.target.closest && e.target.closest("[data-buff-desc], [data-pop-json], #finPop")) return;
       hideFinPop();
     });
 
@@ -7006,216 +7275,55 @@
       const endCur = P.end(P.ms[0]);
       const pendCnt = getPendingBills().length + tx.filter(t => t.pend && t.d <= T0).length;
       const dueCnt = getUpcomingDueInvoices().length + getUpcomingDueBills().length;
+      const totAlerts = pendCnt + dueCnt;
 
       const pills = [];
-      if (pendCnt === 0 && dueCnt === 0) {
-        pills.push({ cls: "", text: "⚓ Porto Seguro", desc: "Zero pendências atrasadas ou contas vencendo nos próximos 3 dias. Navegação tranquila!" });
+      if (totAlerts === 0) {
+        pills.push({
+          cls: "", text: "✓ Tudo em dia",
+          pop: { title: "✓ Tudo em dia", now: "Nenhuma pendência atrasada ou conta vencendo nos próximos 3 dias.", enters: "Contas fixas pendentes e faturas perto do vencimento.", tip: "Só manter o ritmo de conferir quando entrar conta nova." }
+        });
       } else {
-        pills.push({ cls: "debuff", text: `🔔 ${pendCnt + dueCnt} alerta${pendCnt + dueCnt === 1 ? "" : "s"}`, desc: `Você tem ${pendCnt + dueCnt} pendência(s) ou vencimento(s) próximo(s) aguardando atenção.` });
+        pills.push({
+          cls: "debuff", text: `🔔 ${totAlerts} pend.`,
+          pop: { title: `🔔 ${totAlerts} pendente${totAlerts === 1 ? "" : "s"}`, now: `${pendCnt} pendência${pendCnt === 1 ? "" : "s"} aberta${pendCnt === 1 ? "" : "s"} e ${dueCnt} vencimento${dueCnt === 1 ? "" : "s"} próximo${dueCnt === 1 ? "" : "s"}.`, enters: "Contas fixas pendentes e faturas perto de vencer.", tip: "Resolva no card abaixo para o saldo ficar real." }
+        });
       }
-      if (avgVar > 0 && S.vr <= avgVar * 0.85) {
+      if (avgVar > 0) {
         const pctM = Math.round((S.vr / avgVar) * 100);
-        pills.push({ cls: "", text: "🌊 Maré Calma", desc: `Seus gastos variáveis (${R(S.vr)}) estão em ${pctM}% da sua média dos últimos 3 meses (${R(avgVar)}). Ritmo super leve!` });
-      } else if (avgVar > 0 && S.vr > avgVar) {
-        const pctM = Math.round((S.vr / avgVar) * 100);
-        pills.push({ cls: "debuff", text: "🌬️ Vento Forte", desc: `Seus gastos variáveis (${R(S.vr)}) estão em ${pctM}% da sua média dos últimos 3 meses (${R(avgVar)}).` });
+        if (S.vr <= avgVar * 0.85) {
+          pills.push({
+            cls: "", text: `🌊 Variáveis ${pctM}%`,
+            pop: { title: `🌊 Variáveis em ${pctM}%`, now: `Você gastou ${R(S.vr)} de uma média de ${R(avgVar)}.`, enters: "Tudo fora contas fixas, faturas de cartão e investimentos.", tip: "Ritmo leve — ainda há boa folga antes da média." }
+          });
+        } else if (S.vr > avgVar) {
+          pills.push({
+            cls: "debuff", text: `🌬️ Variáveis ${pctM}%`,
+            pop: { title: `🌬️ Variáveis em ${pctM}%`, now: `${R(S.vr)} acima da média dos últimos 3 meses (${R(avgVar)}).`, enters: "Gastos avulsos fora fixas, cartão e investimentos.", tip: "Abra Categorias para ver o que puxou mais este mês." }
+          });
+        }
       }
       if (endCur < 0) {
-        pills.push({ cls: "debuff", text: "⚠️ Maré Baixa", desc: `O saldo previsto no fim do mês está em ${R(endCur)}. Toque em "ver previsão" para enxergar qual dia aperta.` });
+        const shortNeg = Math.abs(endCur) >= 1000 ? `−${(Math.abs(endCur)/1000).toFixed(1).replace(".", ",")}k` : R(endCur).replace(" ", "");
+        pills.push({
+          cls: "debuff", text: `⚠️ Fim ${shortNeg}`,
+          pop: { title: `⚠️ Previsão negativa (${R(endCur)})`, now: `O fim do mês fecha em ${R(endCur)} com as contas previstas.`, enters: "Saldo hoje + entradas previstas − saídas e faturas.", tip: "Toque em 'ver previsão' para ver qual dia aperta." }
+        });
       }
       if (emgMonths >= emg.months) {
-        pills.push({ cls: "gold", text: "✨ Reserva 100%", desc: `Sua reserva cobre ${emgMonths.toFixed(1).replace(".", ",")} meses — meta de ${emg.months} meses atingida!` });
+        pills.push({
+          cls: "gold", text: "✨ Reserva 100%",
+          pop: { title: "✨ Reserva atingida", now: `Cobre ${emgMonths.toFixed(1).replace(".", ",")} meses (meta: ${emg.months}m).`, enters: "Caixinhas da reserva ÷ contas fixas/típicas.", tip: "Continue atualizando os saldos para ver o rendimento." }
+        });
       } else if (emgMonths >= 1) {
-        pills.push({ cls: "gold", text: `🐚 ${emgMonths.toFixed(1).replace(".", ",")}m Reserva`, desc: `Sua reserva de emergência já cobre ${emgMonths.toFixed(1).replace(".", ",")} meses de tranquilidade.` });
+        pills.push({
+          cls: "gold", text: `🐚 Reserva ${emgMonths.toFixed(1).replace(".", ",")}m`,
+          pop: { title: `🐚 Reserva: ${emgMonths.toFixed(1).replace(".", ",")} meses`, now: `${R(es.value)} guardados (meta: ${emg.months} meses).`, enters: "Caixinhas marcadas na reserva ÷ base mensal.", tip: "Edite a meta e as caixinhas em Investimentos." }
+        });
       }
       return pills;
     }
 
-    function buildCompassReading() {
-      const cm = T0.slice(0, 7);
-      const bd = monthBreakdown(cm, true);
-      const prevBd = monthBreakdown(addMonthStr(cm, -1), true);
-      const sortedCats = Object.entries(bd).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-      const topCat = sortedCats[0];
-      const outrosCnt = cartoes.items.filter(x => x.c === "Outros").length + tx.filter(t => t.c === "Outros" && t.d.slice(0, 7) === cm).length;
-      const es = emgStats();
-      const emgBase = emg.base === "fixas" ? es.fixas : es.total;
-      const emgM = emgBase > 0 ? (es.value / emgBase).toFixed(1).replace(".", ",") : "0";
-      const subsActive = (cartoes.subs || []).filter(s => isSubActiveInMonth(s, cm));
-      const subsTot = round2(sum(subsActive, monthlyOf));
-      const openCards = cartoes.invoices.filter(i => i.open);
-      const openTot = round2(sum(openCards, invCurrent));
-      const pendCnt = getPendingBills().length + tx.filter(t => t.pend && t.d <= T0).length;
-
-      let bestDrop = null;
-      Object.entries(prevBd).forEach(([c, pv]) => {
-        if (pv < 50) return;
-        const cv = bd[c] || 0;
-        const drop = Math.round(((pv - cv) / pv) * 100);
-        if (drop >= 10 && (!bestDrop || drop > bestDrop.drop)) bestDrop = { c, drop, saved: round2(pv - cv) };
-      });
-
-      const pool = [
-        {
-          dir: "NORTE · Economia", deg: 0, kind: "quest",
-          title: "Dia Sem Delivery",
-          body: "Desafio leve para as próximas 24h: preparar ou aproveitar o que já tem em casa e dar uma folga para Comer fora hoje.",
-          actLabel: "Ver Comer fora", act: () => { tab = "cats"; cd = "Delivery e rolê"; draw(); }
-        },
-        {
-          dir: "NORTE · Reserva", deg: 15, kind: "quest",
-          title: "Gota na Caixinha",
-          body: "Que tal separar R$ 15 ou R$ 25 hoje (o valor de um frete ou café) direto para uma das suas caixinhas de investimento?",
-          actLabel: "Abrir Investimentos", act: () => { tab = "inv"; draw(); }
-        },
-        {
-          dir: "OESTE · Conferência", deg: 270, kind: "quest",
-          title: "Conferir o Saldo Real",
-          body: "Dê uma olhadinha rápida no app do banco e compare com o Finfin para garantir que nenhum Pix passou despercebido.",
-          actLabel: "Conferir saldo agora", act: () => { bankBalanceCheckModal(); }
-        },
-        {
-          dir: "SUL · Calma", deg: 180, kind: "quest",
-          title: "24h de Gasto Zero",
-          body: "Tente fechar o resto do dia sem passar nenhuma compra avulsa no cartão. Pequenas pausas mantêm a maré sempre alta.",
-          actLabel: "Ver Cartões", act: () => { tab = "cards"; cardTab = "fat"; draw(); }
-        }
-      ];
-      if (outrosCnt > 0) {
-        pool.push({
-          dir: "LESTE · Organização", deg: 90, kind: "quest",
-          title: "Limpar a Gaveta de Outros",
-          body: `Você tem ${outrosCnt} item${outrosCnt === 1 ? "" : "s"} soltos em "Outros". Categorizar 3 hoje já deixa seus gráficos bem mais fiéis.`,
-          actLabel: "Abrir Reclassificar", act: () => { reclassifyModal(); }
-        });
-      }
-      if (subsTot > 0) {
-        pool.push({
-          dir: "LESTE · Organização", deg: 105, kind: "quest",
-          title: "Revisão de Assinaturas",
-          body: `Suas ${subsActive.length} assinaturas somam ${R(subsTot)}/mês (${R(subsTot * 12)}/ano). Vale conferir se todas ainda fazem sentido!`,
-          actLabel: "Ver Assinaturas", act: () => { tab = "cards"; cardTab = "sub"; draw(); }
-        });
-      }
-      if (openTot > 0) {
-        pool.push({
-          dir: "OESTE · Conferência", deg: 255, kind: "quest",
-          title: "Atualizar 1 Fatura no App",
-          body: `As faturas abertas somam ${R(openTot)}. Atualizar o "Valor real" de um banco hoje evita surpresas no fechamento.`,
-          actLabel: "Abrir Cartões", act: () => { tab = "cards"; cardTab = "fat"; draw(); }
-        });
-      }
-      if (bestDrop) {
-        pool.push({
-          dir: "NORTE · Vento a Favor", deg: 345, kind: "reading",
-          title: `Economia em ${cn(bestDrop.c)}`,
-          body: `Você reduziu ${bestDrop.drop}% em ${cn(bestDrop.c)} comparado ao mês passado — uma economia de ${R(bestDrop.saved)}!`,
-          actLabel: "Ver Categorias", act: () => { tab = "cats"; cd = bestDrop.c; draw(); }
-        });
-      }
-      if (topCat) {
-        pool.push({
-          dir: "SUL · Atenção", deg: 195, kind: "reading",
-          title: `Maior Peso do Mês: ${cn(topCat[0])}`,
-          body: `${cn(topCat[0])} lidera os gastos deste mês com ${R(topCat[1])}. Vale inspecionar o detalhe para ver o que puxou mais.`,
-          actLabel: "Ver detalhe", act: () => { tab = "cats"; cd = topCat[0]; draw(); }
-        });
-      }
-      if (pendCnt > 0) {
-        pool.push({
-          dir: "OESTE · Pendências", deg: 285, kind: "quest",
-          title: "Zerar as Pendências",
-          body: `Há ${pendCnt} pendência${pendCnt === 1 ? "" : "s"} esperando confirmação no Resumo. Confirmar agora atualiza seu saldo na hora.`,
-          actLabel: "Ir ao Resumo", act: () => { tab = "home"; draw(); }
-        });
-      }
-      pool.push({
-        dir: "NORTE · Horizonte", deg: 355, kind: "reading",
-        title: `Reserva de ${emgM} meses`,
-        body: `Suas caixinhas de reserva somam ${R(es.value)} (${emgM} meses de tranquilidade). Atualizar o saldo hoje registra seu rendimento.`,
-        actLabel: "Abrir Investimentos", act: () => { tab = "inv"; draw(); }
-      });
-
-      const lastIdx = Number(window._cmpLastIdx ?? -1);
-      let idx = Math.floor(Math.random() * pool.length);
-      if (pool.length > 1 && idx === lastIdx) idx = (idx + 1) % pool.length;
-      window._cmpLastIdx = idx;
-      return pool[idx];
-    }
-
-    function openCompassModal() {
-      const o = ov(`
-        <div class="cmp-stage">
-          <div class="mut" style="font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--acd)">Bússola do Dia</div>
-          <div class="cmp-arena" id="cmpArena" title="Toque para girar">
-            <div class="cmp-glow"></div>
-            <div class="cmp-dial">
-              <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                <circle cx="60" cy="60" r="54" fill="var(--bg2)" stroke="var(--ac)" stroke-width="2.5"/>
-                <circle cx="60" cy="60" r="46" stroke="var(--ln)" stroke-width="1.4" stroke-dasharray="3 3"/>
-                <text x="60" y="21" text-anchor="middle" fill="var(--acd)" font-size="11" font-weight="800">N</text>
-                <text x="102" y="64" text-anchor="middle" fill="var(--mut)" font-size="10" font-weight="700">L</text>
-                <text x="60" y="108" text-anchor="middle" fill="var(--mut)" font-size="10" font-weight="700">S</text>
-                <text x="18" y="64" text-anchor="middle" fill="var(--mut)" font-size="10" font-weight="700">O</text>
-                <g class="cmp-needle" id="cmpNeedle">
-                  <polygon points="60,24 67,60 60,55 53,60" fill="var(--ac)"/>
-                  <polygon points="60,96 67,60 60,65 53,60" fill="var(--pink)" opacity=".75"/>
-                  <circle cx="60" cy="60" r="5.5" fill="var(--card)" stroke="var(--acd)" stroke-width="2"/>
-                </g>
-              </svg>
-            </div>
-          </div>
-          <div class="cmp-dir" id="cmpDir">Buscando o norte...</div>
-          <div class="cmp-box" id="cmpBox">
-            <b>Lendo as marés do seu mês...</b>
-            <p>Aguarde a agulha apontar seu rumo de hoje.</p>
-          </div>
-          <div style="display:flex;gap:8px;width:100%">
-            <button type="button" class="sv" id="cmpSpinBtn" style="margin-top:0;flex:1">🧭 Girar bússola</button>
-            <button type="button" class="bp sec" id="cmpGoBtn" style="margin:0;flex:1;display:none">Ir agora ›</button>
-          </div>
-        </div>`);
-
-      const needle = o.querySelector("#cmpNeedle");
-      const dirEl = o.querySelector("#cmpDir");
-      const boxEl = o.querySelector("#cmpBox");
-      const goBtn = o.querySelector("#cmpGoBtn");
-      let spinning = false;
-      let curRot = 0;
-      let curAct = null;
-
-      const doSpin = () => {
-        if (spinning) return;
-        spinning = true;
-        goBtn.style.display = "none";
-        dirEl.textContent = "Girando a bússola...";
-        const res = buildCompassReading();
-        const baseTurns = Math.ceil(curRot / 360) * 360 + 720;
-        curRot = baseTurns + res.deg;
-        requestAnimationFrame(() => {
-          needle.style.transform = `rotate(${curRot}deg)`;
-        });
-        setTimeout(() => {
-          if (!o.isConnected) return;
-          dirEl.textContent = "🧭 " + res.dir;
-          const tagHtml = res.kind === "quest"
-            ? '<span class="cmp-tag quest">🌊 DICA PRÁTICA DO DIA</span><br>'
-            : '<span class="cmp-tag">🐚 LEITURA DA MARÉ</span><br>';
-          boxEl.innerHTML = `${tagHtml}<b>${esc(res.title)}</b><p>${esc(res.body)}</p>`;
-          curAct = res.act;
-          if (curAct) {
-            goBtn.textContent = res.actLabel + " ›";
-            goBtn.style.display = "block";
-          }
-          spinning = false;
-        }, 1520);
-      };
-
-      o.querySelector("#cmpSpinBtn").onclick = doSpin;
-      o.querySelector("#cmpArena").onclick = doSpin;
-      goBtn.onclick = () => { const fn = curAct; o.remove(); if (fn) fn(); };
-      setTimeout(doSpin, 40);
-    }
 
     /** Identifica unicamente um Segmented Control para animar o Sliding Thumb entre renders */
     function segTrackKey(fl) {
@@ -7278,48 +7386,57 @@
 
 
     /* =========================================================================
-       MOTOR DE HÁBITOS, XP, OFENSIVA (STREAK) & DESAFIOS DIÁRIOS
+       MOTOR DE HÁBITOS, JANELA DE STATUS, ESCUDO, MISSÕES GUIADAS & WISHLIST 48H
        ========================================================================= */
+    const MAX_SHIELDS = 2;
+    const WISH_WAIT_MS = 48 * 3600 * 1000;
     const XP_STAGES = [
-      { lv: 1,  range: "NV. 1–3",   icon: "🪙", name: "Iniciante" },
-      { lv: 4,  range: "NV. 4–6",   icon: "🧭", name: "Exploradora" },
-      { lv: 7,  range: "NV. 7–10",  icon: "🏹", name: "Viajante" },
-      { lv: 11, range: "NV. 11–15", icon: "⚡", name: "Arqueira Ágil" },
-      { lv: 16, range: "NV. 16–21", icon: "🛡️", name: "Vanguarda" },
-      { lv: 22, range: "NV. 22–28", icon: "✨", name: "Arqueira Mágica" },
-      { lv: 29, range: "NV. 29–36", icon: "🌙", name: "Comandante Celestial" },
-      { lv: 37, range: "NV. 37–45+", icon: "👑", name: "Caçadora Mítica" }
+      { lv: 1,  rank: "E",  range: "NV. 1–3",   icon: "🪙", name: "Iniciante" },
+      { lv: 4,  rank: "D",  range: "NV. 4–6",   icon: "🧭", name: "Exploradora" },
+      { lv: 7,  rank: "C",  range: "NV. 7–10",  icon: "🏹", name: "Viajante" },
+      { lv: 11, rank: "B",  range: "NV. 11–15", icon: "⚡", name: "Arqueira Ágil" },
+      { lv: 16, rank: "A",  range: "NV. 16–21", icon: "🛡️", name: "Vanguarda" },
+      { lv: 22, rank: "S",  range: "NV. 22–28", icon: "✨", name: "Arqueira Mágica" },
+      { lv: 29, rank: "SS", range: "NV. 29–36", icon: "🌙", name: "Comandante Celestial" },
+      { lv: 37, rank: "M",  range: "NV. 37–45+", icon: "👑", name: "Caçadora Mítica" }
     ];
     let xpPreviewStage = null;
-
-    const DAILY_CHALLENGES_APP = [
-      { id: "upd_inv", title: "Atualizar valores das caixinhas", desc: "Abra Investimentos e atualize os saldos para registrar o rendimento de hoje.", xp: 35, act: "go-inv", actLbl: "Abrir Investimentos ›" },
-      { id: "check_bal", title: "Conferir o saldo real no banco", desc: "Bata o saldo do banco com o Finfin para nenhum Pix escapar.", xp: 25, act: "check-bank-bal", actLbl: "Conferir saldo ›" },
-      { id: "clean_outros", title: "Organizar itens em Outros", desc: "Dê categoria certa aos lançamentos soltos e deixe seus gráficos afiados.", xp: 25, act: "reclassify-cats", actLbl: "Reclassificar ›" },
-      { id: "check_cards", title: "Conferir uma fatura aberta", desc: "Atualize o valor real de 1 cartão no app do banco para evitar sustos.", xp: 25, act: "go-cards", actLbl: "Ver Cartões ›" }
-    ];
-
-    const DAILY_CHALLENGES_ECO = [
-      { id: "no_delivery", title: "Dia Sem Delivery", desc: "Cozinhe ou coma o que já tem em casa hoje. Economia média: ~R$ 45.", xp: 35 },
-      { id: "no_impulse", title: "Zero Gasto por Impulso", desc: "Passou o dia sem nenhuma comprinha avulsa não planejada?", xp: 35 },
-      { id: "rule_48h", title: "Regra das 48 horas", desc: "Teve vontade de comprar algo online? Deixe no carrinho por 2 dias antes de decidir.", xp: 30 },
-      { id: "home_coffee", title: "Café & Lanche de Casa", desc: "Prepare seu café ou lanchinho em casa hoje em vez de pedir fora.", xp: 25 },
-      { id: "fridge_meal", title: "Desafio da Geladeira", desc: "Monte pelo menos 1 refeição usando só ingredientes que já estão em casa.", xp: 25 },
-      { id: "sub_audit", title: "Espiar as Assinaturas", desc: "Confira a aba Assinaturas e veja se todas continuam valendo a pena.", xp: 25, act: "go-subs", actLbl: "Ver Assinaturas ›" },
-      { id: "no_ride", title: "Economia no Transporte", desc: "Troque 1 corrida de app por transporte público, carona ou caminhada curta.", xp: 30 },
-      { id: "round_up", title: "Vitória da Economia", desc: "Evitou um gasto hoje? Comemore — cada pequena escolha conta muito no fim do mês!", xp: 30 }
-    ];
+    let missionTab = "day"; // "day" | "week" | "month"
+    let dwellTimer = null;
+    let dwellKey = "";
 
     function normGame(g) {
       const ok = g && typeof g === "object";
+      const shieldsInit = !!(ok && g.shieldsInit);
+      const rawShields = ok && Number.isFinite(Number(g.shields)) ? Math.round(Number(g.shields)) : 1;
+      const shields = shieldsInit ? Math.min(MAX_SHIELDS, Math.max(0, rawShields)) : 1;
       return {
         xp: ok && Number.isFinite(Number(g.xp)) ? Math.max(0, Math.round(Number(g.xp))) : 0,
         streak: ok && Number.isFinite(Number(g.streak)) ? Math.max(0, Math.round(Number(g.streak))) : 0,
         bestStreak: ok && Number.isFinite(Number(g.bestStreak)) ? Math.max(0, Math.round(Number(g.bestStreak))) : 0,
         lastDay: ok && typeof g.lastDay === "string" ? g.lastDay : "",
         days: ok && Array.isArray(g.days) ? g.days.filter(d => typeof d === "string").slice(-35) : [],
+        shields,
+        shieldsInit: true,
+        shieldDays: ok && Array.isArray(g.shieldDays) ? g.shieldDays.filter(d => typeof d === "string").slice(-35) : [],
+        lastShieldAt: ok && Number.isFinite(Number(g.lastShieldAt)) ? Math.max(0, Math.round(Number(g.lastShieldAt))) : 0,
+        invDays: ok && Array.isArray(g.invDays) ? g.invDays.filter(d => typeof d === "string").slice(-35) : [],
         done: ok && g.done && typeof g.done === "object" ? clone(g.done) : {},
-        swap: ok && g.swap && typeof g.swap === "object" ? clone(g.swap) : {},
+        wish: ok && Array.isArray(g.wish)
+          ? g.wish
+              .filter(w => w && typeof w === "object" && w.n)
+              .slice(0, 50)
+              .map(w => ({
+                id: String(w.id || ("w" + Date.now())),
+                n: String(w.n).slice(0, 80),
+                v: round2(Number(w.v) || 0),
+                addedAt: Number(w.addedAt) || Date.now(),
+                preWaited: !!w.preWaited,
+                note: String(w.note || "").slice(0, 120),
+                cat: w.cat && cats.some(c => c.id === w.cat) ? w.cat : "Compras"
+              }))
+          : [],
+        wishSaved: ok && Number.isFinite(Number(g.wishSaved)) ? Math.max(0, round2(Number(g.wishSaved))) : 0,
         log: ok && Array.isArray(g.log) ? clone(g.log).slice(0, 15) : []
       };
     }
@@ -7328,6 +7445,75 @@
       const [y, m, d] = iso.split("-").map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d + delta, 12, 0, 0));
       return dt.toISOString().slice(0, 10);
+    }
+
+    function daysBetweenIso(isoA, isoB) {
+      if (!isoA || !isoB || isoA.length < 10 || isoB.length < 10) return 0;
+      const [y1, m1, d1] = isoA.slice(0, 10).split("-").map(Number);
+      const [y2, m2, d2] = isoB.slice(0, 10).split("-").map(Number);
+      return Math.round((Date.UTC(y2, m2 - 1, d2, 12) - Date.UTC(y1, m1 - 1, d1, 12)) / 864e5);
+    }
+
+    function dowOfIso(iso) {
+      const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
+    }
+
+    /** Conta quantos dias úteis (seg–sex) existem entre isoA (exclusivo) e isoB (inclusivo) */
+    function businessDaysBetween(isoA, isoB) {
+      if (!isoA || !isoB || isoA >= isoB) return 0;
+      const diff = daysBetweenIso(isoA, isoB);
+      if (diff <= 0) return 0;
+      let count = 0;
+      const cap = Math.min(diff, 120);
+      for (let i = 1; i <= cap; i++) {
+        const dw = dowOfIso(isoShiftDay(isoA, i));
+        if (dw >= 1 && dw <= 5) count++;
+      }
+      return count;
+    }
+
+    function isWeekendIso(iso) {
+      const dw = dowOfIso(iso);
+      return dw === 0 || dw === 6;
+    }
+
+    function weekendPairFor(iso) {
+      const dw = dowOfIso(iso);
+      if (dw === 6) return [iso, isoShiftDay(iso, 1)];
+      if (dw === 0) return [isoShiftDay(iso, -1), iso];
+      return [iso];
+    }
+
+    /** Retorna segunda-feira (YYYY-MM-DD) da semana ISO de `iso` */
+    function weekKey(iso) {
+      const dw = dowOfIso(iso);
+      const back = dw === 0 ? -6 : (1 - dw);
+      return isoShiftDay(iso, back);
+    }
+
+    function periodDoneArr(pkey) {
+      if (!game.done || typeof game.done !== "object") game.done = {};
+      if (!Array.isArray(game.done[pkey])) game.done[pkey] = [];
+      return game.done[pkey];
+    }
+
+    function isPeriodDone(pkey, itemKey) {
+      return !!(game.done && Array.isArray(game.done[pkey]) && game.done[pkey].includes(itemKey));
+    }
+
+    function pruneGameDone() {
+      const cut = isoShiftDay(T0, -45);
+      const cutMo = addMonthStr(T0.slice(0, 7), -2);
+      Object.keys(game.done || {}).forEach(k => {
+        if (k.startsWith("mo_")) {
+          if (k.slice(3) < cutMo) delete game.done[k];
+        } else if (k.startsWith("wk_")) {
+          if (k.slice(3) < cut) delete game.done[k];
+        } else if (k < cut) {
+          delete game.done[k];
+        }
+      });
     }
 
     function xpLevelInfo(totalXp) {
@@ -7346,7 +7532,7 @@
       const nextStage = XP_STAGES[stageIdx + 1] || null;
       return {
         lvl, xpInLvl: xpLeft, need, pct, totalXp: Math.max(0, Math.round(Number(totalXp) || 0)),
-        stageIdx, stageNum: stageIdx + 1, stage, nextStage, title: stage.name
+        stageIdx, stageNum: stageIdx + 1, stage, nextStage, title: stage.name, rank: stage.rank
       };
     }
 
@@ -7354,6 +7540,40 @@
       if (!game.lastDay || !game.streak) return 0;
       const yest = isoShiftDay(T0, -1);
       return (game.lastDay === T0 || game.lastDay === yest) ? game.streak : 0;
+    }
+
+    /** Verifica e aciona automaticamente o Escudo de Ofensiva se houver dias perdidos */
+    function ensureStreakStatus(silent, skipPush) {
+      if (!game.lastDay || !game.streak) return false;
+      const diff = daysBetweenIso(game.lastDay, T0);
+      if (diff <= 1) return false;
+      const missed = diff - 1;
+      const persist = () => {
+        if (!skipPush) save(false);
+        else {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentPayload())); } catch (e) {}
+        }
+      };
+      if (game.shields > 0 && missed <= game.shields) {
+        game.shields = Math.max(0, game.shields - missed);
+        game.shieldDays = Array.isArray(game.shieldDays) ? game.shieldDays : [];
+        for (let i = 1; i <= missed; i++) {
+          const ds = isoShiftDay(game.lastDay, i);
+          if (!game.shieldDays.includes(ds)) game.shieldDays.push(ds);
+        }
+        if (game.shieldDays.length > 35) game.shieldDays = game.shieldDays.slice(-35);
+        game.lastDay = isoShiftDay(T0, -1);
+        game.log.unshift({ d: T0, hm: nowHM(), txt: `🛡️ Escudo protegeu ${missed}d de ofensiva`, xp: 0 });
+        if (game.log.length > 15) game.log = game.log.slice(0, 15);
+        persist();
+        if (!silent) showToast(`🛡️ Seu escudo protegeu sua ofensiva! (${game.shields}/${MAX_SHIELDS} restante${game.shields === 1 ? "" : "s"})`);
+        return true;
+      } else {
+        game.streak = 0;
+        game.lastShieldAt = 0;
+        persist();
+        return false;
+      }
     }
 
     function showXpFloat(msg) {
@@ -7366,14 +7586,14 @@
       } catch (e) {}
     }
 
-    /** Registra uso do app hoje (ofensiva tipo Duolingo) e soma XP, opcionalmente marcando um desafio como feito */
+    /** Soma XP e acende/mantém a ofensiva automaticamente na primeira ação real do dia */
     function awardXp(amount, label, opts) {
       const pts = Math.max(0, Math.round(Number(amount) || 0));
       const beforeInfo = xpLevelInfo(game.xp);
       const beforeLv = beforeInfo.lvl;
       let bonus = 0;
+      let shieldEarned = false;
 
-      // Atualiza ofensiva (streak) na primeira atividade do dia
       if (game.lastDay !== T0) {
         const yest = isoShiftDay(T0, -1);
         game.streak = (game.lastDay === yest) ? ((game.streak || 0) + 1) : 1;
@@ -7386,13 +7606,22 @@
         bonus = 10;
         game.xp += bonus;
         game.log.unshift({ d: T0, hm: nowHM(), txt: `🔥 Ofensiva · Dia ${game.streak}`, xp: bonus });
+        if (game.streak >= 7 && game.streak % 7 === 0 && game.streak > (game.lastShieldAt || 0)) {
+          game.lastShieldAt = game.streak;
+          if ((game.shields || 0) < MAX_SHIELDS) {
+            game.shields = (game.shields || 0) + 1;
+            shieldEarned = true;
+            game.log.unshift({ d: T0, hm: nowHM(), txt: `🛡️ +1 Escudo de Ofensiva`, xp: 0 });
+          }
+        }
       }
 
       if (opts && opts.onceKey) {
-        const doneArr = game.done[T0] = Array.isArray(game.done[T0]) ? game.done[T0] : [];
+        const pkey = opts.periodKey || T0;
+        const doneArr = periodDoneArr(pkey);
         if (doneArr.includes(opts.onceKey)) {
-          if (bonus > 0) showXpFloat(`🔥 Dia ${game.streak}! +${bonus} XP`);
-          return;
+          if (bonus > 0) showXpFloat(`🔥 Dia ${game.streak}! +${bonus} XP${shieldEarned ? " · 🛡️ +1" : ""}`);
+          return false;
         }
         doneArr.push(opts.onceKey);
       }
@@ -7402,43 +7631,415 @@
         game.log.unshift({ d: T0, hm: nowHM(), txt: label || "Atividade", xp: pts });
       }
       if (opts && opts.autoDoneId) {
-        const doneArr = game.done[T0] = Array.isArray(game.done[T0]) ? game.done[T0] : [];
+        const pkey = opts.periodKey || T0;
+        const doneArr = periodDoneArr(pkey);
         if (!doneArr.includes(opts.autoDoneId)) doneArr.push(opts.autoDoneId);
       }
       if (game.log.length > 15) game.log = game.log.slice(0, 15);
-
-      // Limpa chaves antigas de done/swap (> 10 dias) para manter o JSON leve
-      const cut = isoShiftDay(T0, -10);
-      Object.keys(game.done).forEach(k => { if (k < cut) delete game.done[k]; });
-      Object.keys(game.swap).forEach(k => { if (k < cut) delete game.swap[k]; });
+      pruneGameDone();
 
       const afterInfo = xpLevelInfo(game.xp);
       const afterLv = afterInfo.lvl;
       const totPts = pts + bonus;
       if (afterInfo.stageNum > beforeInfo.stageNum) {
         xpPreviewStage = null;
-        showXpFloat(`✨ NOVA EVOLUÇÃO! NV.${afterLv} · ${afterInfo.title}`);
+        showXpFloat(`✨ NOVA EVOLUÇÃO! RANK ${afterInfo.rank} · ${afterInfo.title}`);
         if (typeof playRpgBlip === "function") playRpgBlip("crit");
       } else if (afterLv > beforeLv) {
         showXpFloat(`🎉 LEVEL UP! NV.${afterLv} · ${afterInfo.title}`);
         if (typeof playRpgBlip === "function") playRpgBlip("crit");
       } else if (totPts > 0 && !(opts && opts.silent)) {
-        showXpFloat(`+${totPts} XP ✨${bonus > 0 ? ` · 🔥 ${game.streak}d` : ""}`);
+        showXpFloat(`+${totPts} XP${bonus > 0 ? ` · 🔥 ${game.streak}d` : ""}${shieldEarned ? " · 🛡️ +1" : ""}`);
+      }
+      return true;
+    }
+
+    /** Concede XP uma única vez por período (diário, semanal ou mensal). Retorna true só se concedeu o XP da missão. */
+    function awardPeriodXp(pkey, itemKey, pts, label) {
+      if (isPeriodDone(pkey, itemKey)) {
+        if (game.lastDay !== T0) awardXp(0, label);
+        return false;
+      }
+      return awardXp(pts, label, { onceKey: itemKey, periodKey: pkey });
+    }
+
+    function anyInvUpdatedOn(dateStr) {
+      if ((game.invDays || []).includes(dateStr)) return true;
+      return Object.values(inv).some(i => (i.h || []).some(p => p[0] === dateStr));
+    }
+
+    function isInvDailyDone(iso) {
+      if (!Object.keys(inv).length) return true;
+      if (isWeekendIso(iso)) {
+        return weekendPairFor(iso).some(anyInvUpdatedOn);
+      }
+      return anyInvUpdatedOn(iso);
+    }
+
+    function isInvDailyXpClaimed(iso) {
+      if (isWeekendIso(iso)) {
+        return weekendPairFor(iso).some(ds => isPeriodDone(ds, "inv_up"));
+      }
+      return isPeriodDone(iso, "inv_up");
+    }
+
+    function recordInvUpdateMission(updDate) {
+      const d = updDate || T0;
+      game.invDays = Array.isArray(game.invDays) ? game.invDays : [];
+      if (!game.invDays.includes(d)) {
+        game.invDays.push(d);
+        if (game.invDays.length > 35) game.invDays = game.invDays.slice(-35);
+      }
+      const relevant = d === T0 || (isWeekendIso(T0) && weekendPairFor(T0).includes(d));
+      if (relevant && !isInvDailyXpClaimed(T0)) {
+        return awardPeriodXp(T0, "inv_up", 30, isWeekendIso(T0) ? "📈 Investimentos (fim de semana)" : "📈 Investimentos do dia");
+      }
+      awardXp(0, "📈 Investimentos");
+      return false;
+    }
+
+    function pendingDailyAlerts() {
+      const pendBills = getPendingBills().length;
+      const pendTxDue = tx.filter(t => t.pend && t.d <= T0).length;
+      const autoOutrosCard = cartoes.items.filter(x => isAutoEntry(x) && x.c === "Outros").length;
+      const autoOutrosTx = tx.filter(t => isAutoEntry(t) && t.c === "Outros").length;
+      return {
+        pendBills,
+        pendTxDue,
+        autoOutros: autoOutrosCard + autoOutrosTx,
+        total: pendBills + pendTxDue + autoOutrosCard + autoOutrosTx
+      };
+    }
+
+    function checkAlertsClearedMission() {
+      const al = pendingDailyAlerts();
+      if (al.total === 0 && !isPeriodDone(T0, "alerts_clr")) {
+        awardPeriodXp(T0, "alerts_clr", 20, "✓ Alertas do dia zerados");
       }
     }
 
-    function todayChallenges() {
-      const daySeed = Number(T0.replace(/-/g, "")) || 20260101;
-      const off = Number((game.swap && game.swap[T0]) || 0);
-      const appIdx = (daySeed + off) % DAILY_CHALLENGES_APP.length;
-      const eco1 = (daySeed + off * 2) % DAILY_CHALLENGES_ECO.length;
-      const eco2 = (eco1 + 3) % DAILY_CHALLENGES_ECO.length;
-      const doneToday = new Set((game.done && game.done[T0]) || []);
+    /** Identifica cartões cujo último ciclo já fechou (<= T0) e ainda não possui arquivo oficial importado */
+    function pendingClosedImports() {
+      const BANKS = ["Santander", "Itaú", "Nubank"];
+      const activeCards = BANKS.filter(b => cartoes.invoices.some(i => i.card === b));
+      const okMissing = new Set(getAuditOk().missing);
+      const pending = [];
+      let nextClose = null;
+
+      activeCards.forEach(card => {
+        const curYm = T0.slice(0, 7);
+        const candidates = [closeDateForMonth(card, curYm), closeDateForMonth(card, addMonthStr(curYm, -1))];
+        const lastClosedDate = candidates.find(d => d <= T0);
+        const nextClDate = candidates.find(d => d > T0) || closeDateForMonth(card, addMonthStr(curYm, 1));
+        if (!nextClose || nextClDate < nextClose) nextClose = nextClDate;
+        if (!lastClosedDate) return;
+        const closeYm = lastClosedDate.slice(0, 7);
+        const payYm = addMonthStr(closeYm, cardCfg(card).off);
+        if (okMissing.has(`${card}|${payYm}`)) return;
+
+        const invObj = cartoes.invoices.find(i => i.card === card && i.close.slice(0, 7) === closeYm);
+        if (invObj && !invObj.est && (invObj.official || invObj.locked || Number.isFinite(invObj.pdfTotal))) return;
+        if (invObj && !invObj.open && !invObj.est && cartoes.items.some(x => x.inv === invObj.id)) return;
+        pending.push({ card, closeDate: lastClosedDate, payYm, hasInv: !!invObj });
+      });
+      return { activeCards, pending, nextClose };
+    }
+
+    /** Constrói as Missões Guiadas (Diárias, Semanais e Mensais) conectadas a dados reais */
+    function buildGuidedMissions(preProj, preAudit) {
+      const wk = weekKey(T0);
+      const wPkey = "wk_" + wk;
+      const moKey = "mo_" + T0.slice(0, 7);
+      const weekend = isWeekendIso(T0);
+      const hasInv = Object.keys(inv).length > 0;
+
+      // 1. Diárias
+      const day = [];
+      if (hasInv) {
+        const invDone = isInvDailyDone(T0);
+        day.push({
+          id: "inv_up",
+          done: invDone,
+          xp: 30,
+          title: weekend ? "Atualizar investimentos (fim de semana)" : "Atualizar investimentos",
+          desc: invDone
+            ? (weekend ? "Atualização do fim de semana registrada ✓" : "Valores de hoje registrados ✓")
+            : (weekend ? "Basta atualizar no sábado ou no domingo" : "Registre o valor atual das suas caixinhas hoje"),
+          act: "go-inv",
+          actLbl: "Abrir ›"
+        });
+      }
+      const al = pendingDailyAlerts();
+      if (al.total > 0) {
+        const parts = [];
+        if (al.pendBills + al.pendTxDue > 0) parts.push(`${al.pendBills + al.pendTxDue} pendência${(al.pendBills + al.pendTxDue) === 1 ? "" : "s"}`);
+        if (al.autoOutros > 0) parts.push(`${al.autoOutros} em Outros`);
+        day.push({
+          id: "alerts_clr",
+          done: false,
+          xp: 20,
+          warn: true,
+          title: "Resolver alertas do dia",
+          desc: parts.join(" · "),
+          act: (al.pendBills + al.pendTxDue > 0) ? "go-home" : "reclassify-cats",
+          actLbl: (al.pendBills + al.pendTxDue > 0) ? "Ver ›" : "Classificar ›"
+        });
+      } else if (isPeriodDone(T0, "alerts_clr")) {
+        day.push({
+          id: "alerts_clr",
+          done: true,
+          xp: 20,
+          title: "Resolver alertas do dia",
+          desc: "Nenhum alerta pendente agora ✓",
+          act: "",
+          actLbl: ""
+        });
+      }
+
+      // 2. Semanais (resetam toda segunda-feira)
+      const wkBalDone = isPeriodDone(wPkey, "wk_bal");
+      const openInvs = cartoes.invoices.filter(i => i.open);
+      const anyRealThisWeek = openInvs.some(i => i.realAt && i.realAt >= wk);
+      const wkCardsDone = isPeriodDone(wPkey, "wk_cards") || anyRealThisWeek;
+      const wkListDone = isPeriodDone(wPkey, "wk_list");
+      const wkPrevDone = isPeriodDone(wPkey, "wk_prev");
+      const P = preProj || proj();
+      const Q = series(P, 0);
+      const prevDesc = Q.firstNeg
+        ? `⚠️ Previsto ${R(Q.firstNeg.v)} em ${dmy(Q.firstNeg.d)}`
+        : `✓ Sem saldo negativo previsto (mín. ${R(Q.mn[1])})`;
+
+      const week = [
+        {
+          id: "wk_bal",
+          done: wkBalDone,
+          xp: 30,
+          title: "Conferir saldo real no banco",
+          desc: wkBalDone ? "Saldo conferido nesta semana ✓" : "Compare o saldo do banco com o app",
+          act: "check-bank-bal",
+          actLbl: "Conferir ›"
+        },
+        {
+          id: "wk_cards",
+          done: wkCardsDone,
+          xp: 30,
+          title: "Atualizar valor real das faturas",
+          desc: wkCardsDone
+            ? "Fatura aberta conferida nesta semana ✓"
+            : (openInvs.length ? `${openInvs.length} fatura${openInvs.length === 1 ? "" : "s"} aberta${openInvs.length === 1 ? "" : "s"} para bater com o app` : "Nenhuma fatura aberta no momento"),
+          act: "go-cards",
+          actLbl: "Faturas ›"
+        },
+        {
+          id: "wk_list",
+          done: wkListDone,
+          xp: 20,
+          title: "Conferir extrato da semana",
+          desc: wkListDone ? "Extrato revisado nesta semana ✓" : "Abra e confira os últimos lançamentos (3s)",
+          act: "go-list",
+          actLbl: "Extrato ›"
+        },
+        {
+          id: "wk_prev",
+          done: wkPrevDone,
+          xp: 25,
+          title: "Espiar a Previsão",
+          desc: prevDesc,
+          warn: !!Q.firstNeg && !wkPrevDone,
+          act: "go-prev-month",
+          actLbl: "Previsão ›"
+        }
+      ];
+
+      // 3. Mensais (importação guiada pelo fechamento real das faturas)
+      const impInfo = pendingClosedImports();
+      const moImpDone = impInfo.activeCards.length > 0 && impInfo.pending.length === 0;
+      const impDesc = !impInfo.activeCards.length
+        ? "Nenhum cartão cadastrado ainda"
+        : (moImpDone
+          ? `Todas em dia ✓${impInfo.nextClose ? ` · próx. fecha ${dmy(impInfo.nextClose)}` : ""}`
+          : `Falta arquivo: ${impInfo.pending.map(p => p.card).join(", ")}`);
+
+      const aud = preAudit || runCardAudit();
+      const moAudDone = isPeriodDone(moKey, "mo_aud");
+      const moCatsDone = isPeriodDone(moKey, "mo_cats");
+      const moSubsDone = isPeriodDone(moKey, "mo_subs");
+      const subsActive = (cartoes.subs || []).filter(s => isSubActiveInMonth(s, T0.slice(0, 7)));
+      const subsTot = round2(sum(subsActive, monthlyOf));
+
+      const month = [
+        {
+          id: "mo_imp",
+          done: moImpDone || (isPeriodDone(moKey, "mo_imp") && impInfo.pending.length === 0),
+          xp: 50,
+          warn: impInfo.pending.length > 0,
+          title: "Importar faturas fechadas",
+          desc: impDesc,
+          act: "import-card-csv",
+          actLbl: "Importar ›"
+        },
+        {
+          id: "mo_aud",
+          done: moAudDone,
+          xp: 40,
+          warn: aud.totalIssues > 0 && !moAudDone,
+          title: "Auditar cartões",
+          desc: aud.totalIssues > 0
+            ? `${aud.totalIssues} ponto${aud.totalIssues === 1 ? "" : "s"} para conferir`
+            : "Nenhum problema encontrado nos cartões",
+          act: "cards-audit",
+          actLbl: "Auditar ›"
+        },
+        {
+          id: "mo_cats",
+          done: moCatsDone,
+          xp: 35,
+          title: "Revisar Categorias e Metas",
+          desc: moCatsDone ? "Categorias e metas revisadas este mês ✓" : "Confira o ritmo do mês e o Raio-X",
+          act: "go-cats",
+          actLbl: "Abrir ›"
+        },
+        {
+          id: "mo_subs",
+          done: moSubsDone,
+          xp: 25,
+          title: "Revisar Assinaturas",
+          desc: subsActive.length
+            ? `${subsActive.length} ativas · ${R(subsTot)}/mês`
+            : "Nenhuma assinatura ativa",
+          act: "go-subs",
+          actLbl: "Abrir ›"
+        }
+      ];
+
+      const sortList = (arr) => arr.slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+      return {
+        day: sortList(day),
+        week: sortList(week),
+        month: sortList(month),
+        dayPending: day.filter(x => !x.done).length,
+        weekPending: week.filter(x => !x.done).length,
+        monthPending: month.filter(x => !x.done).length,
+        weekDoneCount: week.filter(x => x.done).length,
+        weekTotal: week.length
+      };
+    }
+
+    /** Resumo curto da missão para exibir no card principal do Resumo / Diário */
+    function homeMissionLinkText() {
+      const weekend = isWeekendIso(T0);
+      const dayRem = (Object.keys(inv).length && !isInvDailyDone(T0) ? 1 : 0) + (pendingDailyAlerts().total > 0 ? 1 : 0);
+      if (dayRem > 0) return `${dayRem} ${dayRem === 1 ? "missão hoje" : "missões hoje"} ›`;
+      const wk = "wk_" + weekKey(T0);
+      const wkRem = ["wk_bal", "wk_cards", "wk_list", "wk_prev"].filter(k => {
+        if (k === "wk_cards" && cartoes.invoices.some(i => i.open && i.realAt && i.realAt >= weekKey(T0))) return false;
+        return !isPeriodDone(wk, k);
+      }).length;
+      if (wkRem > 0) return `${wkRem} na semana ›`;
+      return weekend ? "✓ fim de semana ok ›" : "✓ tudo em dia ›";
+    }
+
+    /** Calcula os 4 atributos reais da Janela de Status (RES, CTL, CON, ORD) */
+    function computeStatusAttrs(P, S, mis, aud) {
+      const es = emgStats();
+      const base = emg.base === "fixas" ? es.fixas : es.total;
+      const emgMonths = base > 0 ? es.value / base : 0;
+      const resScore = emg.months > 0 ? Math.min(100, Math.round((emgMonths / emg.months) * 100)) : 0;
+
+      const avgVar = P.avg || 0;
+      const ratio = avgVar > 0 ? S.vr / avgVar : 0;
+      const ctlScore = avgVar <= 0
+        ? 80
+        : (ratio <= 1 ? Math.round(100 - ratio * 40) : Math.max(5, Math.round(60 - (ratio - 1) * 110)));
+      const ctlPct = avgVar > 0 ? Math.round(ratio * 100) : 0;
+
+      const streak = currentStreakCount();
+      const wkDone = mis ? mis.weekDoneCount : 0;
+      const wkTot = mis ? Math.max(1, mis.weekTotal) : 4;
+      const conScore = Math.min(100, Math.round(Math.min(60, streak * 5) + (wkDone / wkTot) * 40));
+
+      const cm = T0.slice(0, 7);
+      const monthTx = tx.filter(t => t.d.slice(0, 7) === cm && isRealized(t));
+      const allOpenCardIds = new Set(cartoes.invoices.filter(i => i.open).map(i => i.id));
+      const monthCard = cartoes.items.filter(x => allOpenCardIds.has(x.inv) || x.d.slice(0, 7) === cm);
+      const totItems = monthTx.length + monthCard.length;
+      const outrosItems = monthTx.filter(t => t.c === "Outros").length + monthCard.filter(x => x.c === "Outros").length;
+      const catCleanRatio = totItems > 0 ? (totItems - outrosItems) / totItems : 1;
+      const audObj = aud || runCardAudit();
+      const audBonus = audObj.totalIssues === 0 ? 40 : Math.max(0, 40 - audObj.totalIssues * 8);
+      const ordScore = Math.min(100, Math.round(catCleanRatio * 60 + audBonus));
+
       return [
-        DAILY_CHALLENGES_APP[appIdx],
-        DAILY_CHALLENGES_ECO[eco1],
-        DAILY_CHALLENGES_ECO[eco2]
-      ].map(c => ({ ...c, done: doneToday.has(c.id) }));
+        {
+          key: "RES", score: resScore, val: `${emgMonths.toFixed(1).replace(".", ",")}m`,
+          col: "linear-gradient(90deg, #10a898, #2ff5dc)",
+          title: "RES · Reserva",
+          now: `${emgMonths.toFixed(1).replace(".", ",")} meses cobertos de uma meta de ${emg.months} meses (${R(es.value)}).`,
+          enters: `Saldo das caixinhas marcadas na reserva dividido por ${emg.base === "fixas" ? "suas contas fixas" : "seu gasto típico"}.`,
+          tip: "Atualize o saldo em Investimentos para acompanhar o rendimento real."
+        },
+        {
+          key: "CTL", score: ctlScore, val: avgVar > 0 ? `${ctlPct}%` : "—",
+          col: ctlScore < 40 ? "linear-gradient(90deg, #e11d48, #ff66a3)" : "linear-gradient(90deg, #1789a8, #38d9f5)",
+          title: "CTL · Controle",
+          now: avgVar > 0 ? `Variáveis em ${R(S.vr)} (${ctlPct}% da média de ${R(avgVar)}).` : "Ainda sem 3 meses de histórico para calcular a média.",
+          enters: "Tudo fora contas fixas, faturas pagas e transferências de investimento.",
+          tip: "Quanto menor a % em relação à média, maior sua folga no mês."
+        },
+        {
+          key: "CON", score: conScore, val: `${streak}d`,
+          col: "linear-gradient(90deg, #f59e0b, #ffd166)",
+          title: "CON · Consistência",
+          now: `Ofensiva de ${streak} dia${streak === 1 ? "" : "s"} · ${wkDone}/${wkTot} missões semanais feitas.`,
+          enters: "Dias seguidos fazendo uma ação real no app + revisões semanais concluídas.",
+          tip: "Seu Escudo de Ofensiva protege a sequência se você esquecer um dia."
+        },
+        {
+          key: "ORD", score: ordScore, val: `${ordScore}%`,
+          col: "linear-gradient(90deg, #7c3aed, #a085f5)",
+          title: "ORD · Organização",
+          now: `${outrosItems} ite${outrosItems === 1 ? "m" : "ns"} em "Outros" e ${audObj.totalIssues} ponto${audObj.totalIssues === 1 ? "" : "s"} na auditoria de cartões.`,
+          enters: "Lançamentos categorizados fora de 'Outros' + ausência de alertas nos cartões.",
+          tip: "Classificar 'Outros' e rodar a auditoria deixam gráficos e previsões confiáveis."
+        }
+      ];
+    }
+
+    /** Temporizador silencioso de 3s para auto-marcar missões de conferência (Extrato, Previsão, Categorias, Assinaturas) */
+    function scheduleDwellMission() {
+      let nextKey = "";
+      let pkey = "";
+      let itemKey = "";
+      let pts = 0;
+      let label = "";
+
+      if (tab === "list") {
+        pkey = "wk_" + weekKey(T0); itemKey = "wk_list"; pts = 20; label = "📋 Conferiu extrato semanal";
+      } else if (tab === "prev") {
+        pkey = "wk_" + weekKey(T0); itemKey = "wk_prev"; pts = 25; label = "🔮 Espiou a Previsão";
+      } else if (tab === "cats") {
+        pkey = "mo_" + T0.slice(0, 7); itemKey = "mo_cats"; pts = 35; label = "🏷️ Revisou Categorias e Metas";
+      } else if (tab === "cards" && cardTab === "sub") {
+        pkey = "mo_" + T0.slice(0, 7); itemKey = "mo_subs"; pts = 25; label = "🔁 Revisou Assinaturas";
+      }
+
+      if (pkey && !isPeriodDone(pkey, itemKey)) {
+        nextKey = `${pkey}|${itemKey}`;
+      }
+      if (nextKey === dwellKey) return;
+      clearTimeout(dwellTimer);
+      dwellTimer = null;
+      dwellKey = nextKey;
+      if (!nextKey) return;
+
+      dwellTimer = setTimeout(() => {
+        dwellTimer = null;
+        if (dwellKey !== nextKey) return;
+        if (awardPeriodXp(pkey, itemKey, pts, label)) {
+          save(false);
+          updateNavThemeLabel();
+        }
+      }, 3000);
     }
 
     function buildSavingsTips() {
@@ -7447,7 +8048,6 @@
       const prevBd = monthBreakdown(addMonthStr(cm, -1), true);
       const tips = [];
 
-      // 1. Maior economia vs mês passado
       let bestDrop = null;
       Object.entries(prevBd).forEach(([c, pv]) => {
         if (pv < 50) return;
@@ -7458,120 +8058,285 @@
         }
       });
       if (bestDrop) {
-        tips.push(`🌟 Você economizou <b>${esc(R(bestDrop.saved))}</b> (${bestDrop.drop}%) em <b>${esc(cn(bestDrop.c))}</b> até agora comparado ao mês passado!`);
+        tips.push(`Você economizou <b>${esc(R(bestDrop.saved))}</b> (${bestDrop.drop}%) em <b>${esc(cn(bestDrop.c))}</b> até agora comparado ao mês passado.`);
       }
 
-      // 2. Delivery vs Mercado
       const delV = bd["Delivery e rolê"] || 0;
       const mktV = bd["Mercado"] || 0;
       if (delV > 120) {
         const save2 = round2(delV * 0.25);
-        tips.push(`🍜 <b>Comer fora</b> está em <b>${esc(R(delV))}</b> este mês${mktV > 0 ? ` (Mercado: ${esc(R(mktV))})` : ""}. Trocar apenas 2 pedidos por comida em casa pode poupar cerca de <b>${esc(R(save2))}</b>.`);
+        tips.push(`<b>Comer fora</b> está em <b>${esc(R(delV))}</b> este mês${mktV > 0 ? ` (Mercado: ${esc(R(mktV))})` : ""}. Trocar 2 pedidos por comida em casa pode poupar cerca de <b>${esc(R(save2))}</b>.`);
       }
 
-      // 3. Assinaturas anuais
       const subsActive = (cartoes.subs || []).filter(s => isSubActiveInMonth(s, cm));
       const subsTot = round2(sum(subsActive, monthlyOf));
       if (subsTot > 0) {
-        tips.push(`🔁 Suas <b>${subsActive.length} assinaturas</b> somam <b>${esc(R(subsTot))}/mês</b> (${esc(R(subsTot * 12))}/ano). Cancelar 1 serviço pouco usado já vira economia automática todo mês.`);
+        tips.push(`Suas <b>${subsActive.length} assinaturas</b> somam <b>${esc(R(subsTot))}/mês</b> (${esc(R(subsTot * 12))}/ano).`);
       }
 
-      // 4. Atualização de investimentos
       const invDates = Object.values(inv).map(i => (i.h && i.h.length ? i.h[i.h.length - 1][0] : "")).filter(Boolean).sort();
       const lastInvD = invDates.length ? invDates[invDates.length - 1] : "";
-      const invGap = lastInvD ? Math.round((Date.parse(T0) - Date.parse(lastInvD)) / 864e5) : 99;
-      if (Object.keys(inv).length && invGap >= 3) {
-        tips.push(`📈 Faz <b>${invGap} dias</b> desde a última atualização dos seus investimentos. Atualizar hoje rende <b>+40 XP</b> e registra seu rendimento real!`);
+      if (Object.keys(inv).length) {
+        const bizGap = lastInvD ? businessDaysBetween(lastInvD, T0) : 99;
+        if (isWeekendIso(T0) && !isInvDailyDone(T0)) {
+          tips.push(`Fim de semana: basta atualizar seus investimentos no <b>sábado ou no domingo</b> para registrar a movimentação.`);
+        } else if (bizGap >= 2) {
+          tips.push(`Faz <b>${bizGap} dias úteis</b> desde a última atualização dos seus investimentos (sáb/dom não contam como atraso).`);
+        }
       }
 
       if (!tips.length) {
-        tips.push(`💡 Dica prática: antes de fechar uma compra online, aplique a <b>Regra das 48h</b> — se depois de 2 dias ainda fizer sentido, compre sem culpa!`);
+        tips.push(`Tudo bem equilibrado por aqui — conforme novos lançamentos entrarem no mês, esta seção mostra comparações e alertas automáticos.`);
       }
-      return tips.slice(0, 3);
+      return tips.slice(0, 4);
+    }
+
+    function formatWaitLeft(ms) {
+      const totalMin = Math.max(1, Math.ceil(ms / 60000));
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      if (h >= 1) return m ? `${h}h ${m}min` : `${h}h`;
+      return `${m}min`;
+    }
+
+    function wishModal() {
+      const o = ov(`
+        <b style="font-size:18px">Adicionar à Wishlist 48h</b>
+        <div class="mut" style="margin:3px 0 8px">O item fica salvo sem prazo para expirar. A compra pelo preço cheio libera após 48h (em promoção, libera na hora).</div>
+        <input id="wName" placeholder="O que você quer comprar?" maxlength="80">
+        <div class="val-hero">
+          <span class="val-rs">R$</span>
+          <input id="wVal" type="text" inputmode="decimal" placeholder="Preço cheio (ex.: 249,90)" autocomplete="off">
+        </div>
+        <label class="mut" style="display:block;margin-top:6px">Categoria</label>
+        <select id="wCat">
+          ${cats.filter(c => !NEUT.includes(c.id) && c.id !== "Salário" && c.id !== "Cartão").map(c => `<option value="${esc(c.id)}"${c.id === "Compras" ? " selected" : ""}>${esc(c.n)}</option>`).join("")}
+        </select>
+        <input id="wNote" placeholder="Observação ou link (opcional)" maxlength="120">
+        <label class="chk"><input type="checkbox" id="wAlready48"> Já estou pensando nesse item há mais de 48h</label>
+        <button type="button" class="sv">Salvar na Wishlist</button>
+      `);
+      const q = (s) => o.querySelector(s);
+      q("#wName").focus();
+      q(".sv").onclick = () => {
+        const n = q("#wName").value.trim();
+        const v = parseMoney(q("#wVal").value);
+        if (!n) { showToast("Informe o nome do item"); q("#wName").focus(); return; }
+        if (!Number.isFinite(v) || v <= 0) { showToast("Informe o preço cheio"); q("#wVal").focus(); return; }
+        const already = !!(q("#wAlready48") && q("#wAlready48").checked);
+        game.wish = Array.isArray(game.wish) ? game.wish : [];
+        game.wish.unshift({
+          id: "w" + Date.now(),
+          n,
+          v: round2(v),
+          addedAt: already ? Date.now() - (49 * 3600 * 1000) : Date.now(),
+          preWaited: already,
+          note: q("#wNote").value.trim(),
+          cat: q("#wCat").value || "Compras"
+        });
+        save(false, `Adicionou ${n} à Wishlist`);
+        o.remove();
+        draw();
+        showToast(already ? "Adicionado (já liberado!) ✓" : "Adicionado · trava de 48h ativa");
+      };
+    }
+
+    function wishBuyModal(item, isPromo) {
+      const o = ov(`
+        <b style="font-size:18px">${isPromo ? "🏷️ Comprei na promoção!" : "Registrar compra"}</b>
+        <div class="mut" style="margin:3px 0 8px">${esc(item.n)} · preço cheio: <b>${esc(R(item.v))}</b></div>
+        ${isPromo ? `
+          <div class="val-hero">
+            <span class="val-rs">R$</span>
+            <input id="wpVal" type="text" inputmode="decimal" placeholder="Valor pago na promoção" autocomplete="off">
+          </div>
+          <div class="mut" id="wpSaveInfo" style="min-height:18px;margin:2px 2px 6px"></div>
+        ` : ""}
+        <div class="mut" style="margin:6px 0 6px">Onde você pagou?</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button type="button" class="sv" style="margin-top:0" data-wp-go="card">Cartão</button>
+          <button type="button" class="bp sec" style="margin:0" data-wp-go="tx">Pix / Débito</button>
+        </div>
+      `);
+      const q = (s) => o.querySelector(s);
+      if (isPromo) {
+        const inp = q("#wpVal");
+        const info = q("#wpSaveInfo");
+        inp.focus();
+        inp.oninput = () => {
+          const pv = parseMoney(inp.value);
+          if (!Number.isFinite(pv) || pv <= 0) { info.textContent = ""; return; }
+          const diff = round2(item.v - pv);
+          info.innerHTML = diff > 0
+            ? `<span class="pos"><b>Economia de ${esc(R(diff))}</b> (${Math.round(diff / item.v * 100)}% off)</span>`
+            : `<span>Valor igual ou acima do preço cheio.</span>`;
+        };
+      }
+      o.onclick = (e) => {
+        const btn = e.target.closest("[data-wp-go]");
+        if (!btn) return;
+        let finalV = item.v;
+        let savedDiff = 0;
+        if (isPromo) {
+          finalV = parseMoney(q("#wpVal").value);
+          if (!Number.isFinite(finalV) || finalV <= 0) { showToast("Informe o valor pago"); q("#wpVal").focus(); return; }
+          savedDiff = Math.max(0, round2(item.v - finalV));
+          if (savedDiff > 0) game.wishSaved = round2((game.wishSaved || 0) + savedDiff);
+        }
+        game.wish = (game.wish || []).filter(w => w.id !== item.id);
+        save(false, `Moveu ${item.n} da Wishlist para lançamento`);
+        const kind = btn.dataset.wpGo;
+        o.remove();
+        if (savedDiff > 0) showToast(`Economia de ${R(savedDiff)} registrada!`);
+        if (kind === "card") {
+          citemNewModal({ t: item.n, val: finalV, cat: item.cat || "Compras", date: T0 });
+        } else {
+          sheet({ d: T0, v: -finalV, t: item.n, c: item.cat || "Compras", pend: false }, false);
+        }
+      };
     }
 
     function renderXpPage() {
+      const P = proj();
+      const S = stats();
       const lv = xpLevelInfo(game.xp);
       const streak = currentStreakCount();
       const activeSet = new Set(game.days || []);
-      const chals = todayChallenges();
+      const shieldSet = new Set(game.shieldDays || []);
+      const aud = runCardAudit();
+      const mis = buildGuidedMissions(P, aud);
+      const attrs = computeStatusAttrs(P, S, mis, aud);
       const tips = buildSavingsTips();
       const wkNames = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
       const last7 = Array.from({ length: 7 }, (_, idx) => {
         const ds = isoShiftDay(T0, idx - 6);
-        const [y, m, d] = ds.split("-").map(Number);
-        const dow = new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
-        return { ds, lbl: wkNames[dow], on: activeSet.has(ds), isToday: ds === T0 };
+        const dw = dowOfIso(ds);
+        return { ds, lbl: wkNames[dw], on: activeSet.has(ds), sh: !activeSet.has(ds) && shieldSet.has(ds), isToday: ds === T0 };
       });
 
       const showNum = (xpPreviewStage && xpPreviewStage >= 1 && xpPreviewStage <= lv.stageNum) ? xpPreviewStage : lv.stageNum;
       const showStage = XP_STAGES[showNum - 1] || lv.stage;
       const isPreview = showNum !== lv.stageNum;
       const avatarImg = `./avatar_${showNum}.png`;
-      const checkedToday = activeSet.has(T0);
       const nextEvoTxt = lv.nextStage
-        ? `próx. evolução no NV.${lv.nextStage.lv}`
-        : `forma lendária máxima ✨`;
+        ? `próx. Rank ${lv.nextStage.rank} no NV.${lv.nextStage.lv}`
+        : `rank máximo`;
+
+      const shieldPopHtml = JSON.stringify({
+        title: `🛡️ Escudo de Ofensiva (${game.shields || 0}/${MAX_SHIELDS})`,
+        now: game.shields > 0
+          ? `Você tem ${game.shields} escudo${game.shields === 1 ? "" : "s"} pronto${game.shields === 1 ? "" : "s"} para salvar seu fogo.`
+          : "Nenhum escudo no estoque agora.",
+        enters: "Começa com 1 escudo e ganha +1 a cada 7 dias seguidos (máximo de 2).",
+        tip: "Se você passar 1 dia sem ação no app, o escudo é usado sozinho no dia seguinte."
+      });
+      const daysToShield = 7 - (streak % 7);
+      const streakPopHtml = JSON.stringify({
+        title: `🔥 Ofensiva (${streak} dia${streak === 1 ? "" : "s"})`,
+        now: game.lastDay === T0
+          ? `Ofensiva ativa hoje! Recorde: ${game.bestStreak || streak} dia${(game.bestStreak || streak) === 1 ? "" : "s"}.`
+          : `Faça 1 ação real hoje para manter a sequência (recorde: ${game.bestStreak || streak}d).`,
+        enters: "Acende automaticamente na primeira ação real (investimentos, gasto, saldo, fatura ou revisão).",
+        tip: (game.shields || 0) >= MAX_SHIELDS
+          ? `Estoque de escudos cheio (${MAX_SHIELDS}/${MAX_SHIELDS})!`
+          : `Faltam ${daysToShield} dia${daysToShield === 1 ? "" : "s"} para o próximo escudo.`
+      });
+
+      const curMisList = missionTab === "week" ? mis.week : (missionTab === "month" ? mis.month : mis.day);
+      const totPendingAll = mis.dayPending + mis.weekPending + mis.monthPending;
+      const wishList = Array.isArray(game.wish) ? game.wish : [];
+      const nowMs = Date.now();
+      const wishReadyCnt = wishList.filter(w => nowMs - (w.addedAt || 0) >= WISH_WAIT_MS).length;
 
       return `
-        ${topHeader("Desafios & XP")}
-        <div class="card hero">
-          <div class="xp-hero-top">
-            <div class="row" style="gap:6px;align-items:center">
-              <span class="mar-lv-pill">NV.${lv.lvl}</span>
-              <span class="streak-pill">🔥 ${streak} ${streak === 1 ? "dia" : "dias"}</span>
+        ${topHeader("Missões & XP")}
+        <div class="card hero sw-card">
+          <div class="sw-grid">
+            <div class="sw-portrait" title="Estágio ${showNum} · ${esc(showStage.name)}">
+              <span class="sw-stage-tag">${showNum}/${XP_STAGES.length}</span>
+              <div class="sw-pedestal"></div>
+              <img class="sw-standee" src="${avatarImg}" alt="Avatar ${esc(showStage.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="sw-standee-fb" style="display:none">${showStage.icon}</div>
+              <span class="sw-rank-badge" title="Rank ${esc(showStage.rank)}">${esc(showStage.rank)}</span>
             </div>
-            <span class="xp-stage-pill">Estágio ${showNum}/${XP_STAGES.length}</span>
-          </div>
 
-          <div class="xp-stage-wrap" title="Estágio ${showNum} · ${esc(showStage.name)}">
-            <div class="xp-stage-aura"></div>
-            <div class="xp-stage-pedestal"></div>
-            <img class="xp-standee" src="${avatarImg}" alt="Avatar ${esc(showStage.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
-            <div class="xp-standee-fb" style="display:none">${showStage.icon}</div>
-          </div>
+            <div class="sw-info">
+              <div>
+                <div class="sw-head">
+                  <span class="mar-lv-pill">NV.${lv.lvl}</span>
+                  <span class="sw-rank-txt">RANK ${esc(showStage.rank)}</span>
+                </div>
+                <div class="sw-name-row" style="margin-top:4px">
+                  <div class="sw-name">${esc(showStage.name)}</div>
+                </div>
+              </div>
 
-          <div class="xp-char-meta">
-            <div class="xp-char-name">${esc(showStage.name)}</div>
-            <div class="xp-char-sub">${lv.totalXp} XP · recorde ${game.bestStreak || streak}d · ${esc(nextEvoTxt)}</div>
-            ${isPreview ? `<div class="xp-preview-bar"><span>Visualizando estágio anterior</span><button type="button" class="act-link" data-action="xp-preview-reset">Voltar ao atual</button></div>` : ""}
-          </div>
+              <div>
+                <div class="sw-xp-line">
+                  <span>★ XP</span>
+                  <span class="mut">${lv.xpInLvl} / ${lv.need}</span>
+                </div>
+                <div class="bar" style="margin-top:0;height:7px"><i style="width:${lv.pct}%;background:linear-gradient(90deg,var(--ac),var(--blue))"></i></div>
+              </div>
 
-          <div style="margin-top:12px">
-            <div class="row" style="font-size:12px;font-weight:700">
-              <span>★ ${lv.xpInLvl} / ${lv.need} XP</span>
-              <span class="mut">faltam ${lv.need - lv.xpInLvl} XP p/ NV.${lv.lvl + 1}</span>
+              <div class="sw-pills">
+                <button type="button" class="streak-pill" data-pop-json="${esc(streakPopHtml)}">🔥 ${streak}d</button>
+                <button type="button" class="shield-pill" data-pop-json="${esc(shieldPopHtml)}">🛡️ ${game.shields || 0}/${MAX_SHIELDS}</button>
+              </div>
+
+              <div class="sw-stats">
+                ${attrs.map(a => {
+                  const pJson = JSON.stringify({ title: a.title, now: a.now, enters: a.enters, tip: a.tip });
+                  return `<button type="button" class="sw-stat" data-pop-json="${esc(pJson)}">
+                    <span class="sw-stat-k">${a.key}</span>
+                    <span class="sw-stat-track"><i class="sw-stat-fill" style="width:${a.score}%;background:${a.col}"></i></span>
+                    <span class="sw-stat-v">${esc(a.val)}</span>
+                  </button>`;
+                }).join("")}
+              </div>
             </div>
-            <div class="bar" style="margin-top:5px"><i style="width:${lv.pct}%;background:linear-gradient(90deg,var(--ac),var(--blue))"></i></div>
           </div>
+
+          <div class="sw-sub-meta">
+            <span>${lv.totalXp} XP total · recorde ${game.bestStreak || streak}d</span>
+            <span>${esc(nextEvoTxt)}</span>
+          </div>
+          ${isPreview ? `<div class="xp-preview-bar"><span>Visualizando estágio anterior</span><button type="button" class="act-link" data-action="xp-preview-reset">Voltar ao atual</button></div>` : ""}
 
           <div class="xp-week">
-            ${last7.map(d => `<div class="xp-day${d.on ? " on" : ""}${d.isToday ? " today" : ""}"><i>${d.on ? "🔥" : d.ds.slice(8)}</i><span>${d.lbl}</span></div>`).join("")}
+            ${last7.map(d => `<div class="xp-day${d.on ? " on" : ""}${d.sh ? " shield" : ""}${d.isToday ? " today" : ""}"><i>${d.on ? "🔥" : (d.sh ? "🛡️" : d.ds.slice(8))}</i><span>${d.lbl}</span></div>`).join("")}
           </div>
-
-          ${!checkedToday ? `<button type="button" class="sv" style="margin-top:10px" data-action="xp-checkin">🔥 Check-in de Hoje (+10 XP)</button>` : ""}
         </div>
 
         <div class="card">
-          <div class="row">
-            <b>🎯 Desafios de Hoje</b>
-            <button type="button" class="act-link" data-action="xp-swap">↻ Trocar</button>
+          <div class="row" style="margin-bottom:8px">
+            <b>Missões Guiadas</b>
+            <span class="mut">${totPendingAll ? `${totPendingAll} pendente${totPendingAll === 1 ? "" : "s"}` : "tudo em dia ✓"}</span>
           </div>
-          ${chals.map(c => `
-            <div class="chal-row${c.done ? " done" : ""}">
-              <div class="chal-m">
-                <b>${esc(c.title)}</b>
-                <div class="mut">${esc(c.desc)}</div>
-                ${c.act && !c.done ? `<button type="button" class="act-link" style="margin-top:4px" data-action="${esc(c.act)}">${esc(c.actLbl)}</button>` : ""}
+          <div class="fl sm" style="margin-bottom:8px">
+            <button type="button" class="${missionTab === "day" ? "on" : ""}" data-action="mis-tab" data-val="day">Diárias${mis.dayPending ? ` (${mis.dayPending})` : ""}</button>
+            <button type="button" class="${missionTab === "week" ? "on" : ""}" data-action="mis-tab" data-val="week">Semanais${mis.weekPending ? ` (${mis.weekPending})` : ""}</button>
+            <button type="button" class="${missionTab === "month" ? "on" : ""}" data-action="mis-tab" data-val="month">Mensais${mis.monthPending ? ` (${mis.monthPending})` : ""}</button>
+          </div>
+          ${missionTab === "day" ? `
+            <div class="mis-strip${game.lastDay === T0 ? " on" : ""}">
+              <span>${game.lastDay === T0 ? "✓ Ofensiva de hoje ativa (+10 XP)" : "Faça 1 ação real hoje para acender o 🔥 (+10 XP)"}</span>
+            </div>` : ""}
+          ${curMisList.map(m => `
+            <div class="mis-row${m.done ? " is-done" : ""}">
+              <div class="mis-ic">${m.done ? "✓" : "○"}</div>
+              <div class="mis-m">
+                <div class="mis-t"><span>${esc(m.title)}</span><span class="mis-xp">+${m.xp} XP</span></div>
+                <div class="mis-d${m.warn && !m.done ? " is-warn" : ""}">${esc(m.desc)}</div>
               </div>
-              <button type="button" class="bsm${c.done ? "" : " primary"}" data-xp-chal="${esc(c.id)}" data-xp-pts="${c.xp}" data-xp-lbl="${esc(c.title)}"${c.done ? " disabled" : ""}>${c.done ? `✓ +${c.xp}` : `Fiz! +${c.xp}`}</button>
-            </div>`).join("")}
+              ${m.act ? `<button type="button" class="bsm${m.done ? "" : " primary"} mis-btn" data-action="${esc(m.act)}">${esc(m.actLbl)}</button>` : ""}
+            </div>`).join("") || '<div class="mut" style="padding:8px 0">Nada pendente aqui hoje ✓</div>'}
         </div>
 
         <div class="card">
           <div class="row">
-            <b>🌟 Evolução da Personagem</b>
+            <b>Evolução da Personagem</b>
             <span class="mut">${lv.stageNum}/${XP_STAGES.length}</span>
           </div>
           <div class="mut" style="margin-top:2px">Toque num estágio liberado para visualizar</div>
@@ -7594,27 +8359,66 @@
         </div>
 
         <div class="card">
-          <b>💡 Dicas do Seu Mês</b>
+          <b>Dicas do Seu Mês</b>
           ${tips.map(t => `<div class="chal-tip">${t}</div>`).join("")}
         </div>
 
         <details class="card xp-acc">
-          <summary><span>⚡ Como ganhar XP &amp; histórico</span></summary>
+          <summary>
+            <span>Wishlist 48h</span>
+            ${wishList.length ? `<span class="wish-acc-count">${wishList.length}${wishReadyCnt ? ` · ${wishReadyCnt} ok` : ""}</span>` : ""}
+          </summary>
+          <div class="xp-acc-body">
+            ${game.wishSaved > 0 ? `<div class="wish-summary-bar"><span>Evitado / economizado</span><span>${esc(R(game.wishSaved))}</span></div>` : ""}
+            ${wishList.map(w => {
+              const elapsed = Math.max(0, nowMs - (w.addedAt || nowMs));
+              const ready = elapsed >= WISH_WAIT_MS;
+              const remMs = Math.max(0, WISH_WAIT_MS - elapsed);
+              const pctW = Math.min(100, Math.round((elapsed / WISH_WAIT_MS) * 100));
+              const daysAge = Math.floor(elapsed / 864e5);
+              return `<div class="wish-row">
+                <div class="wish-top">
+                  <div style="min-width:0">
+                    <div class="wish-title">${esc(w.n)}</div>
+                    <div class="wish-meta">${esc(cn(w.cat))}${ready ? ` · <span class="pos"><b>liberada</b></span>${daysAge >= 7 ? ` · há ${daysAge} dias na lista` : ""}` : ` · faltam <b>${esc(formatWaitLeft(remMs))}</b>`}${w.note ? ` · ${esc(w.note)}` : ""}</div>
+                  </div>
+                  <b style="flex:none;white-space:nowrap">${esc(R(w.v))}</b>
+                </div>
+                ${!ready ? `<div class="wish-bar"><i style="width:${pctW}%"></i></div>` : ""}
+                <div class="wish-acts">
+                  ${ready
+                    ? `<button type="button" class="bsm primary" data-wish-buy="${esc(w.id)}">Comprar</button>
+                       <button type="button" class="bsm" data-wish-promo="${esc(w.id)}">Promoção</button>
+                       <button type="button" class="bsm" data-wish-skip="${esc(w.id)}">${w.preWaited ? "Desisti" : "Desisti (+35)"}</button>`
+                    : `<button type="button" class="bsm" disabled>48h (${esc(formatWaitLeft(remMs))})</button>
+                       <button type="button" class="bsm primary" data-wish-promo="${esc(w.id)}">Promoção</button>
+                       <button type="button" class="bsm ghost" data-wish-del="${esc(w.id)}">Remover</button>`}
+                </div>
+              </div>`;
+            }).join("") || '<div class="mut" style="padding:2px 0 8px">Anote algo que quer comprar: ele só libera pelo preço cheio após 48h (em promoção, libera na hora).</div>'}
+            <button type="button" class="bp sec" style="margin:10px 0 2px" data-action="wish-add">+ Adicionar desejo</button>
+          </div>
+        </details>
+
+        <details class="card xp-acc">
+          <summary><span>Como ganhar XP &amp; histórico</span></summary>
           <div class="xp-acc-body">
             <div class="xp-rules-list">
-              <div class="xp-rule-row"><span>🔥 Check-in / primeira ação do dia</span><b>+10 XP</b></div>
-              <div class="xp-rule-row"><span>⚡ Lançar Pix ou gasto</span><b>+15 XP</b></div>
-              <div class="xp-rule-row"><span>💳 Compra no cartão</span><b>+15 XP</b></div>
-              <div class="xp-rule-row"><span>✓ Confirmar conta pendente</span><b>+25 XP</b></div>
-              <div class="xp-rule-row"><span>📈 Atualizar caixinhas</span><b>+25~40 XP</b></div>
-              <div class="xp-rule-row"><span>🎯 Concluir desafio de hoje</span><b>+25~35 XP</b></div>
+              <div class="xp-rule-row"><span>1ª ação real do dia (ofensiva)</span><b>+10 XP</b></div>
+              <div class="xp-rule-row"><span>Atualizar investimentos (1x/dia · sáb ou dom)</span><b>+30 XP</b></div>
+              <div class="xp-rule-row"><span>Lançar gasto / Pix / compra no cartão</span><b>+15 XP</b></div>
+              <div class="xp-rule-row"><span>Confirmar conta / zerar alertas do dia</span><b>+20~25 XP</b></div>
+              <div class="xp-rule-row"><span>Conferir saldo ou faturas abertas (semanal)</span><b>+30 XP</b></div>
+              <div class="xp-rule-row"><span>Conferir extrato ou Previsão (semanal)</span><b>+20~25 XP</b></div>
+              <div class="xp-rule-row"><span>Importar / auditar / revisar mês</span><b>+25~50 XP</b></div>
+              <div class="xp-rule-row"><span>Desistir de item após 48h na Wishlist</span><b>+35 XP</b></div>
             </div>
             ${(game.log && game.log.length) ? `
               <div class="mut" style="margin:12px 0 4px;font-weight:700">Histórico recente</div>
               ${game.log.slice(0, 8).map(l => `
                 <div class="row" style="padding:5px 0;border-top:1px solid var(--ln);font-size:12.5px">
                   <span>${esc(l.txt)} <span class="mut">· ${esc(dmy(l.d))} ${esc(l.hm || "")}</span></span>
-                  <b class="pos">+${l.xp} XP</b>
+                  <b class="${l.xp > 0 ? "pos" : "mut"}">${l.xp > 0 ? `+${l.xp} XP` : "—"}</b>
                 </div>`).join("")}
             ` : ""}
           </div>
@@ -7832,7 +8636,7 @@
         const heroTodayHtml = isHomeCurMonth
           ? `<div class="card hero">
               <div class="mar-lvl-top">
-                <div class="mar-lvl-left" data-action="go-xp" title="Ver Desafios e XP">
+                <div class="mar-lvl-left" data-action="go-xp" title="Ver Missões e XP">
                   <span class="mar-lv-pill">NV.${mLv.lvl}</span>
                   <span class="mar-lv-title">${esc(mLv.title)}</span>
                   ${mStreak > 0 ? `<span class="streak-pill">🔥 ${mStreak}d</span>` : ""}
@@ -7846,15 +8650,15 @@
               <button type="button" class="act-link" style="margin-top:2px;font-weight:600" data-action="go-prev-month" data-val="${esc(P.ms[0])}" title="Abrir fluxo na Previsão">
                 Fim do mês (${esc(monthEndDm(P.ms[0]))}): <b class="${endCur < 0 ? "neg" : ""}" style="${endCur < 0 ? "" : "color:var(--ht)"}">${esc(R(endCur))}</b> · ver previsão ›
               </button>
-              <div class="mar-xp-wrap" data-action="go-xp" title="Toque para ver seus desafios e XP">
+              <div class="mar-xp-wrap" data-action="go-xp" title="Toque para ver suas missões e XP">
                 <div class="mar-xp-head">
                   <span class="mut" style="font-weight:700">★ XP · ${mLv.xpInLvl}/${mLv.need}</span>
-                  <span class="mut" style="font-weight:700">ver desafios ›</span>
+                  <span class="mut" style="font-weight:700">${esc(homeMissionLinkText())}</span>
                 </div>
                 <div class="mar-xp-track"><i class="mar-xp-fill" style="width:${mLv.pct}%"></i></div>
               </div>
               <div class="mar-buffs">
-                ${marConditions(P, S).map(b => `<button type="button" class="mar-buff ${b.cls}" data-buff-desc="${esc(b.desc)}" title="Toque para entender">${esc(b.text)}</button>`).join("")}
+                ${marConditions(P, S).map(b => `<button type="button" class="mar-buff ${b.cls}" data-pop-json="${esc(JSON.stringify(b.pop))}" title="Toque para entender">${esc(b.text)}</button>`).join("")}
               </div>
               ${safeToSpendInlineHtml(P, tot)}
             </div>`
@@ -8316,6 +9120,7 @@
         }
       }
       if (privOn) markMoney(appEl);
+      scheduleDwellMission();
     }
 
     /* =========================================================================
@@ -8964,6 +9769,8 @@
         if (!ed) {
           const isInvCat = cat === "Investimento";
           awardXp(isInvCat ? 30 : 15, isInvCat ? `📈 ${ds}` : `⚡ ${ds}`);
+        } else if (t.c === "Outros" && cat !== "Outros") {
+          checkAlertsClearedMission();
         }
 
         const applyAllTx = q("#fAllTx") && q("#fAllTx").checked;
@@ -9077,8 +9884,8 @@
         item.h = item.h.filter(x => x[0] !== d);
         item.h.push([d, v]);
         item.h.sort((a, b) => a[0].localeCompare(b[0]));
-        awardXp(25, `📈 Atualizou ${item.n}`, { autoDoneId: "upd_inv" });
-        save(); o.remove(); draw(); showToast(`${item.n} atualizado (+25 XP)`);
+        const gotXp = recordInvUpdateMission(d);
+        save(); o.remove(); draw(); showToast(gotXp ? `${item.n} atualizado (+30 XP)` : `${item.n} atualizado ✓`);
       };
     }
 
@@ -9122,8 +9929,8 @@
           n++;
         });
         if (!n) { showToast("Nenhum valor preenchido"); return; }
-        awardXp(40, `📈 Atualizou ${n} caixinha${n === 1 ? "" : "s"}`, { autoDoneId: "upd_inv" });
-        save(); o.remove(); draw(); showToast(`${n} valor${n === 1 ? "" : "es"} atualizado${n === 1 ? "" : "s"} (+40 XP)`);
+        const gotXp = recordInvUpdateMission(d);
+        save(); o.remove(); draw(); showToast(`${n} valor${n === 1 ? "" : "es"} atualizado${n === 1 ? "" : "s"}${gotXp ? " (+30 XP)" : " ✓"}`);
       };
     }
 
@@ -9407,6 +10214,7 @@
               }
             }
           });
+          checkAlertsClearedMission();
           save(true, `Reclassificou ${toApply.length} lançamento${toApply.length === 1 ? "" : "s"}`);
           o.remove();
           draw();
@@ -9729,6 +10537,7 @@
             if (v > 0) limits[el.dataset.c] = v;
           });
           goals = { limits, warn: Math.min(100, Math.max(50, Math.round(Number(o.querySelector("#gWarn").value) || 80))) };
+          awardPeriodXp("mo_" + T0.slice(0, 7), "mo_cats", 35, "🏷️ Revisou Categorias e Metas");
           save(); o.remove(); draw(); showToast("Metas salvas ✓");
         }
       };
@@ -9784,13 +10593,14 @@
       const q = (s) => o.querySelector(s);
       const inp = q("#cbBankVal");
       const resBox = q("#cbResult");
+      let matchedOnce = false;
 
       const update = () => {
         const bankVal = parseMoney(inp.value);
         if (!Number.isFinite(bankVal)) { resBox.innerHTML = ""; return; }
         const diff = round2(bankVal - appBal);
         if (Math.abs(diff) < 0.01) {
-          resBox.innerHTML = `<div class="aud-sec ok"><b>✅ Bate 100% no centavo!</b><div class="mut" style="margin-top:2px">Sua conta corrente está totalmente em dia.</div></div>`; awardXp(15, "🏦 Conferiu saldo real", { onceKey: "check_bal", autoDoneId: "check_bal" }); save();
+          resBox.innerHTML = `<div class="aud-sec ok"><b>✅ Bate 100% no centavo!</b><div class="mut" style="margin-top:2px">Sua conta corrente está totalmente em dia.</div></div>`; if (!matchedOnce) { matchedOnce = true; if (awardPeriodXp("wk_" + weekKey(T0), "wk_bal", 30, "🏦 Conferiu saldo no banco")) { save(false); updateNavThemeLabel(); } }
         } else if (diff > 0) {
           resBox.innerHTML = `
             <div class="aud-sec warn">
@@ -9843,7 +10653,8 @@
           const v = parseMoney(inp.value);
           if (!Number.isFinite(v) || v < 0) { showToast("Informe o valor"); inp.focus(); return; }
           invc.realVal = round2(v); invc.realAt = T0; invc.realTs = Date.now();
-          save(); o.remove(); draw(); showToast("Valor real atualizado");
+          const gotXp = awardPeriodXp("wk_" + weekKey(T0), "wk_cards", 30, "💳 Atualizou valor real da fatura");
+          save(); o.remove(); draw(); showToast(gotXp ? "Valor real atualizado (+30 XP)" : "Valor real atualizado ✓");
         }
       };
     }
@@ -9853,8 +10664,9 @@
       let forcedInvId = (opts && opts.invId) || "";
       const initValStr = (opts && Number.isFinite(opts.val) && opts.val > 0) ? String(round2(opts.val)).replace(".", ",") : "";
       const initDateStr = (opts && opts.date) ? opts.date : T0;
-      let cat = "Outros";
-      let manual = false;
+      const initDescStr = (opts && opts.t) ? opts.t : "";
+      let cat = (opts && opts.cat && cats.some(c => c.id === opts.cat)) ? opts.cat : "Outros";
+      let manual = !!(opts && opts.cat);
       let showMore = !!forcedInvId;
       let rememberedExpr = "";
       let rememberedVal = NaN;
@@ -9872,7 +10684,7 @@
         ${CALC_BAR_HTML}
         <div class="calc-prev muted" id="cCalcPrev"></div>
 
-        <input id="fDesc" placeholder="Descrição" maxlength="80">
+        <input id="fDesc" placeholder="Descrição" value="${esc(initDescStr)}" maxlength="80">
         <div class="grid-2">
           <input id="fDate" type="date" value="${esc(initDateStr)}">
           <input id="fPar" type="number" min="1" max="24" value="1" placeholder="Parcelas">
@@ -10346,6 +11158,7 @@
           let ruleSaved = false;
           if (fr && fr.checked && newDesc) { ruleSaved = upsertUserRule(newDesc, cat); }
           recalcClosedInvoiceTotals(touched);
+          checkAlertsClearedMission();
           save(); o.remove(); draw();
           const bits = ["Atualizado"];
           if (extraUpdated) bits.push(`+${extraUpdated} iguais`);
@@ -12153,6 +12966,7 @@
               }
             });
             if (verifiedCnt) {
+              awardPeriodXp("mo_" + T0.slice(0, 7), "mo_imp", 50, "📥 Importou faturas fechadas");
               save(true, `Conferiu ${verifiedCnt} fatura${verifiedCnt === 1 ? "" : "s"} com arquivo oficial`);
               o.remove(); draw();
               showToast(`✓ ${verifiedCnt} fatura${verifiedCnt === 1 ? "" : "s"} conferida${verifiedCnt === 1 ? "" : "s"} com o arquivo oficial!`);
@@ -12166,6 +12980,7 @@
           cardTab = "fat";
           cardFilter = touchedInvIds.size > 1 ? "all" : (lastCard || "all");
           openInv = touchedInvIds.size === 1 ? lastInvId : null;
+          awardPeriodXp("mo_" + T0.slice(0, 7), "mo_imp", 50, "📥 Importou faturas fechadas");
           save(true, totalReplaced ? `Substituiu ${totalReplaced} fatura${totalReplaced === 1 ? "" : "s"} (${totalAdded} compras)` : `Importou ${totalAdded} compras`);
           o.remove();
           draw();
@@ -13274,6 +14089,12 @@
       };
 
       const o = ov(renderContent());
+      setTimeout(() => {
+        if (o && o.isConnected && awardPeriodXp("mo_" + T0.slice(0, 7), "mo_aud", 40, "🔎 Auditou cartões")) {
+          save(false);
+          updateNavThemeLabel();
+        }
+      }, 3000);
       const sh = o.querySelector(".sh");
       const refresh = () => {
         const prevTop = sh.scrollTop;
@@ -13640,6 +14461,7 @@
 
           const i = cartoes.subs.findIndex(x => x.id === s.id);
           if (i < 0) cartoes.subs.push(s); else cartoes.subs[i] = s;
+          awardPeriodXp("mo_" + T0.slice(0, 7), "mo_subs", 25, "🔁 Revisou Assinaturas");
           save(); o.remove(); draw();
           showToast(pre && pre.reactivate ? `${s.n} reativada ✓` : "Assinatura salva ✓");
         }
@@ -13856,6 +14678,7 @@
           delete item.est;
           if (item.d > T0) item.d = T0;
           awardXp(25, `✓ Confirmou ${item.t}`);
+          checkAlertsClearedMission();
           save(); draw();
           showToast(`${item.t} confirmado ✓`, () => {
             item.pend = prevPend;
@@ -13957,11 +14780,11 @@
         if (act === "go-cards") { pushNavState(); tab = "cards"; cardTab = "fat"; cardFilter = "all"; cardCat = null; window.scrollTo(0, 0); draw(); return; }
         if (act === "go-inv") { pushNavState(); tab = "inv"; window.scrollTo(0, 0); draw(); return; }
         if (act === "go-xp") { pushNavState(); tab = "xp"; window.scrollTo(0, 0); draw(); return; }
+        if (act === "go-home") { pushNavState(); tab = "home"; window.scrollTo(0, 0); draw(); return; }
         if (act === "go-subs") { pushNavState(); tab = "cards"; cardTab = "sub"; cardCat = null; window.scrollTo(0, 0); draw(); return; }
-        if (act === "xp-checkin") { awardXp(0, "Check-in"); save(); draw(); return; }
-        if (act === "xp-swap") { game.swap[T0] = ((game.swap && game.swap[T0]) || 0) + 1; save(); draw(); return; }
+        if (act === "mis-tab") { missionTab = actEl.dataset.val || "day"; draw(); return; }
+        if (act === "wish-add") { wishModal(); return; }
         if (act === "xp-preview-reset") { xpPreviewStage = null; draw(); return; }
-        if (act === "open-compass") { openCompassModal(); return; }
         if (act === "go-prev-month") { pushNavState(); tab = "prev"; prevMonth = actEl.dataset.val || T0.slice(0, 7); prevInit = false; window.scrollTo(0, 0); draw(); return; }
       }
 
@@ -13979,13 +14802,55 @@
         return;
       }
 
-      const xpChalBtn = e.target.closest("[data-xp-chal]");
-      if (xpChalBtn && !xpChalBtn.disabled) {
-        const cid = xpChalBtn.dataset.xpChal;
-        const pts = Number(xpChalBtn.dataset.xpPts) || 25;
-        const lbl = xpChalBtn.dataset.xpLbl || "Desafio concluído";
-        awardXp(pts, `🎯 ${lbl}`, { onceKey: cid });
-        save(); draw();
+      const popBtn = e.target.closest("[data-pop-json]");
+      if (popBtn) {
+        e.stopPropagation();
+        try { showFinPop(popBtn, JSON.parse(popBtn.dataset.popJson)); } catch (err) {}
+        return;
+      }
+
+      const wBuy = e.target.closest("[data-wish-buy]");
+      if (wBuy) {
+        const item = (game.wish || []).find(w => w.id === wBuy.dataset.wishBuy);
+        if (item) wishBuyModal(item, false);
+        return;
+      }
+      const wPromo = e.target.closest("[data-wish-promo]");
+      if (wPromo) {
+        const item = (game.wish || []).find(w => w.id === wPromo.dataset.wishPromo);
+        if (item) wishBuyModal(item, true);
+        return;
+      }
+      const wSkip = e.target.closest("[data-wish-skip]");
+      if (wSkip) {
+        const item = (game.wish || []).find(w => w.id === wSkip.dataset.wishSkip);
+        if (item) {
+          const elapsed = Date.now() - (item.addedAt || 0);
+          if (elapsed < WISH_WAIT_MS) { showToast("Aguarde completar 48h para desistir por aqui"); return; }
+          game.wish = (game.wish || []).filter(w => w.id !== item.id);
+          game.wishSaved = round2((game.wishSaved || 0) + item.v);
+          if (item.preWaited) {
+            save(false, `Desistiu de ${item.n} na Wishlist`);
+            draw();
+            showToast(`${R(item.v)} somado ao total evitado!`);
+          } else {
+            awardXp(35, `Desistiu: ${item.n}`);
+            save(false, `Desistiu de ${item.n} na Wishlist`);
+            draw();
+            showToast(`+35 XP · ${R(item.v)} economizado!`);
+          }
+        }
+        return;
+      }
+      const wDel = e.target.closest("[data-wish-del]");
+      if (wDel) {
+        const item = (game.wish || []).find(w => w.id === wDel.dataset.wishDel);
+        if (item) {
+          game.wish = (game.wish || []).filter(w => w.id !== item.id);
+          save(false, `Removeu ${item.n} da Wishlist`);
+          draw();
+          showToast("Removido da Wishlist");
+        }
         return;
       }
 
@@ -14019,6 +14884,7 @@
           const newId = "n" + Date.now();
           tx.push({ id: newId, d, t: r.t, v: recEffectiveVal(r), c: r.c, pend: false, fromRec: r.id, ord: nextOrdForDate(d) });
           awardXp(25, `✓ Confirmou ${r.t}`);
+          checkAlertsClearedMission();
           save(); draw();
           showToast(`${r.t} confirmada ✓`, () => {
             tx = tx.filter(x => x.id !== newId);
@@ -14386,6 +15252,7 @@
       applyDispFont(lsGet(FONT_KEY));
       initManifest();
       initData();
+      ensureStreakStatus(false, isGsConnected());
       privOn = lsGet(PRIV_KEY) === "1";
       applyPriv();
 
@@ -14394,6 +15261,7 @@
         if (now !== T0) {
           const oldMonth = T0.slice(0, 7);
           T0 = now;
+          ensureStreakStatus(false, isGsConnected());
           if (mo === oldMonth) mo = T0.slice(0, 7);
           if (prevMonth === oldMonth) prevMonth = T0.slice(0, 7);
           prevInit = false;
