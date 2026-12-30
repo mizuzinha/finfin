@@ -6,7 +6,7 @@ const CACHE = PREFIX + 'v1';
 const BASE = new URL('./', self.registration.scope);
 const PAGE = new URL('index.html', BASE).href;
 const OLD_RPG = new URL('rpg.html', BASE).href;
-const IMAGES = ['bg_mar_dia.jpeg', 'bg_mar_dia.jpg', 'bg_mar_dia.png', 'bg_mar_noite.jpeg', 'bg_mar_noite.jpg', 'bg_mar_noite.png', 'bg-dia.jpg', 'bg-noite.jpg', 'coin.jpeg', 'favicon.png', 'oinc.jpeg'];
+const IMAGES = ['bg_mar_dia.jpeg', 'bg_mar_dia.jpg', 'bg_mar_dia.png', 'bg_mar_noite.jpeg', 'bg_mar_noite.jpg', 'bg_mar_noite.png', 'bg-dia.jpg', 'bg-noite.jpg', 'coin.jpeg', 'favicon.png', 'oinc.jpeg', 'avatar_1.png', 'avatar_2.png', 'avatar_3.png', 'avatar_4.png', 'avatar_5.png', 'avatar_6.png', 'avatar_7.png', 'avatar_8.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {

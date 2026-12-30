@@ -4438,6 +4438,25 @@
       .fab { bottom: calc(1px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px))); right: 16px; z-index: 17; }
       body { padding-bottom: calc(78px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px))); }
     }
+    /* Tela mais clara: nomes nas categorias, atributos por extenso, passado legível */
+    .pp { opacity: .92; }
+    .cat-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+    .cat-ic-btn { height: 52px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0 2px; }
+    .cat-ic-btn .cat-nm { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 1.15; color: var(--tx); letter-spacing: -.01em; }
+    .cat-ic-btn.on .cat-nm { color: inherit; font-weight: 700; }
+    .sw-stat .sw-stat-k { width: 72px; font-family: inherit !important; font-size: 11px !important; font-weight: 700; letter-spacing: 0; }
+
+    /* Resumo em duas colunas no computador e no iPad deitado */
+    .home-col { min-width: 0; }
+    .home-col .hero .bal-tap { display: block; width: fit-content; }
+    @media (min-width: 1080px) {
+      .w:has(> .home-cols) { max-width: 1240px; }
+      .home-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    }
+    /* Pictogramas no lugar dos emojis */
+    .pic-ui { width: 1.2em; height: 1.2em; vertical-align: -.22em; margin-right: 0; }
+    .pic-ui svg.picto, .cat-active-pill .pic-ui svg.picto { width: 100%; height: 100%; }
+    button:not(.act-link):not(.link-btn) .pic-ui, .badge .pic-ui, .toast .pic-ui, .streak-pill .pic-ui, .xp-float .pic-ui { color: inherit !important; }
   </style>
 </head>
 <body>
@@ -4530,7 +4549,7 @@
     const UNDO_KEY = "fin_undo_v1";
     const GS_BASE_KEY = "fin_gs_base_v1";
     const BROKEN_KEY = "fin2026c_danificado";
-    const APP_VERSION = "2.4";
+    const APP_VERSION = "2.6";
 
     const FIXED = ["Contas"];
     const NEUT = ["Investimento", "Saldo inicial"];
@@ -4576,12 +4595,110 @@
       bank: '<path d="M12 2.4L2.5 7.2a.7.7 0 0 0 .3 1.3h18.4a.7.7 0 0 0 .3-1.3L12 2.4zM4.5 10v7.5H7V10H4.5zm4.5 0v7.5h2.5V10H9zm4.5 0v7.5H16V10h-2.5zm4 0v7.5H20V10h-2.5zM2.5 19a1 1 0 0 0 0 2h19a1 1 0 1 0 0-2h-19z"/>'
     };
 
+    /* Pictogramas da interface, no mesmo traço cheio dos ícones das categorias */
+    const PS = (d, w) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w || 2.4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const PF = (d) => `<path fill-rule="evenodd" d="${d}"/>`;
+    const LOCK_BODY = "h8.2A2.5 2.5 0 0 1 20 11.5v7a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-7A2.5 2.5 0 0 1 6.5 9H7zM12 12.8a1.7 1.7 0 0 0-.9 3.1v1.6a.9.9 0 0 0 1.8 0v-1.6a1.7 1.7 0 0 0-.9-3.1z";
+    const UI_PICTO = {
+      clock: PF("M12 4.6a8.4 8.4 0 1 0 0 16.8 8.4 8.4 0 0 0 0-16.8zm1.2 4a1.2 1.2 0 0 0-2.4 0v4.7c0 .35.15.68.42.9l2.9 2.5a1.2 1.2 0 0 0 1.56-1.8l-2.48-2.15V8.6z") + PF("M6.6 2.5a1.1 1.1 0 0 1 .1 1.6L4 6.8a1.1 1.1 0 0 1-1.6-1.6l2.7-2.6a1.1 1.1 0 0 1 1.5-.1zm10.8 0a1.1 1.1 0 0 0-.1 1.6L20 6.8a1.1 1.1 0 0 0 1.6-1.6l-2.7-2.6a1.1 1.1 0 0 0-1.5-.1z"),
+      warn: PF("M10.1 3.6a2.2 2.2 0 0 1 3.8 0l8 14a2.2 2.2 0 0 1-1.9 3.3H4a2.2 2.2 0 0 1-1.9-3.3l8-14zM12 8a1.3 1.3 0 0 0-1.3 1.4l.3 4.2a1 1 0 0 0 2 0l.3-4.2A1.3 1.3 0 0 0 12 8zm0 7.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"),
+      bolt: PF("M13.6 2.2L4.4 13.3a.8.8 0 0 0 .6 1.3h5.3l-1.5 6.6c-.2.8.8 1.3 1.3.7l9.4-11.2a.8.8 0 0 0-.6-1.3h-5.2l1.3-6.5c.1-.8-.9-1.3-1.4-.7z"),
+      calendar: PF("M7.5 2a1.2 1.2 0 0 1 1.2 1.2V4h6.6v-.8a1.2 1.2 0 1 1 2.4 0V4h.8A2.5 2.5 0 0 1 21 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-12A2.5 2.5 0 0 1 5.5 4h.8v-.8A1.2 1.2 0 0 1 7.5 2zM5.2 9.5v8.6c0 .4.3.7.7.7h12.2c.4 0 .7-.3.7-.7V9.5H5.2zM7.3 11.5h3.2v3.2H7.3zM13.5 11.5h3.2v3.2h-3.2z"),
+      fire: PF("M12.6 1.8c.5 3.2-.8 4.8-2.4 6.6C8.9 9.9 8 11 8 12.6c-.9-.6-1.5-1.6-1.6-2.9C4.8 11.4 4 13.2 4 15a8 7.2 0 0 0 16 0c0-3.4-1.8-5.7-3.6-7.8-1.5-1.8-3.1-3.3-3.8-5.4zM12.2 12c1.9 1.6 3 2.8 3 4.5a3.2 3.2 0 0 1-6.4 0c0-1.9 2.3-2.6 3.4-4.5z"),
+      shield: PF("M12 2.2l8 2.8v6.2c0 5-3.2 8.6-8 10.6-4.8-2-8-5.6-8-10.6V5l8-2.8zM12 5v13.9c3.3-1.7 5.4-4.3 5.4-7.7V6.9L12 5z"),
+      swords: PS("M3.5 3.5L15 15M20.5 3.5L9 15M12.8 18.2l5.4-5.4M5.8 12.8l5.4 5.4M16.6 16.6l3.9 3.9M7.4 16.6l-3.9 3.9"),
+      scroll: PF("M6 3h12.5a2.5 2.5 0 0 1 0 5H18v10.5a2.5 2.5 0 0 1-2.5 2.5h-10a2.5 2.5 0 0 1 0-5H6V3zM8.5 6.8v1.6h6.8V6.8H8.5zM8.5 10.3v1.6h6.8v-1.6H8.5zM8.5 13.8v1.6h4.5v-1.6H8.5z"),
+      burst: PF("M12 1.8l2 5.2 5-2.6-2.4 5.1 5.6 2.5-5.6 2.5 2.4 5.1-5-2.6-2 5.2-2-5.2-5 2.6 2.4-5.1L1.8 12l5.6-2.5L5 4.4l5 2.6 2-5.2z"),
+      lock: PF("M7 9V7.2a5 5 0 0 1 10 0V9h-2.3V7.2a2.7 2.7 0 0 0-5.4 0V9" + LOCK_BODY),
+      unlock: PF("M7 9V6.2a5 5 0 0 1 9.7-1.6 1.150 1.150 0 0 1-2.2.7A2.7 2.7 0 0 0 9.3 6.2V9" + LOCK_BODY),
+      search: '<circle cx="10.3" cy="10.3" r="6.3" fill="none" stroke="currentColor" stroke-width="2.8"/>' + PS("M15.3 15.3l5 5", 3.2),
+      skull: PF("M12 2.5c-5 0-8.5 3.4-8.5 8 0 2.7 1.2 4.8 3.2 6.1v2.6c0 1 .8 1.8 1.8 1.8h7c1 0 1.8-.8 1.8-1.8v-2.6c2-1.3 3.2-3.4 3.2-6.1 0-4.6-3.5-8-8.5-8zM8.5 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 14.2l-1.2 2.2h2.4L12 14.2z"),
+      crown: PF("M3.2 7.3c-.1-.8.8-1.3 1.4-.8l3.7 3 2.9-5.3a.9.9 0 0 1 1.6 0l2.9 5.3 3.7-3c.6-.5 1.5 0 1.4.8L19.6 16H4.4L3.2 7.3zM4.5 17.8h15v1.7a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-1.7z"),
+      gem: PF("M6.5 3.5h11L22 9.2 12 21.5 2 9.2l4.5-5.7zM5.5 9.8l5 6.2-2.3-6.2H5.5zM18.5 9.8l-5 6.2 2.3-6.2h2.7z"),
+      star: PICTO.star, sparkle: PICTO.sparkle, coin: PICTO.coin, chart: PICTO.chart, card: PICTO.card, bank: PICTO.bank, bulb: PICTO.bulb, repeat: PICTO.repeat, pencil: PICTO.pencil, heart: PICTO.heart,
+      dice: PF("M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM8 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm8 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm-4 4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm-4 4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm8 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"),
+      orb: PF("M12 2a7.8 7.8 0 1 0 0 15.6A7.8 7.8 0 0 0 12 2zM8 9.7a4.2 4.2 0 0 1 3.7-3.8 1 1 0 0 1 .2 2 2.2 2.2 0 0 0-1.9 2 1 1 0 0 1-2-.2z") + PF("M6.6 18.8h10.8l1.2 2a.8.8 0 0 1-.7 1.2H6.1a.8.8 0 0 1-.7-1.2l1.2-2z"),
+      bell: PF("M12 2.2a1.5 1.5 0 0 1 1.5 1.5v.5a6 6 0 0 1 4.5 5.8v3.6l1.7 2.7a1 1 0 0 1-.8 1.5H5.1a1 1 0 0 1-.8-1.5L6 13.6V10a6 6 0 0 1 4.5-5.8v-.5A1.5 1.5 0 0 1 12 2.2zM9.5 19.2h5a2.5 2.5 0 0 1-5 0z"),
+      wave: PS("M2.5 7.5c1.6-2 3.2-2 4.750 0s3.2 2 4.750 0 3.2-2 4.750 0 3.2 2 4.750 0M2.5 12.5c1.6-2 3.2-2 4.750 0s3.2 2 4.750 0 3.2-2 4.750 0 3.2 2 4.750 0M2.5 17.5c1.6-2 3.2-2 4.750 0s3.2 2 4.750 0 3.2-2 4.750 0 3.2 2 4.750 0"),
+      wind: PS("M3 9h10.5a2.8 2.8 0 1 0-2.7-3.7M3 13h15.3a2.6 2.6 0 1 1-2.5 3.5M3 17h7a2 2 0 1 1-1.9 2.7"),
+      shell: PF("M12 3c5.5 0 9.5 4 9.5 8.6 0 .9-.3 1.6-1 2.1L14.5 18v2a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-2l-6-4.3c-.7-.5-1-1.2-1-2.1C2.5 7 6.5 3 12 3zM11.3 6v9.5h1.4V6h-1.4zM6.7 7.9l2.6 7.3 1.2-.2-2.5-7.7-1.3.6zM17.3 7.9l-2.6 7.3-1.2-.2 2.5-7.7 1.3.6z"),
+      compass: PF("M12 2.2a9.8 9.8 0 1 0 0 19.6 9.8 9.8 0 0 0 0-19.6zM17 7l-3.4 6.6L7 17l3.4-6.6L17 7z"),
+      bow: PS("M5.5 3.5c8.5 0 15 6.5 15 15M5.5 3.5l15 15M3.5 20.5l12.5-12.5M3.5 16.5v4h4", 2.2),
+      moon: PF("M20.5 14.5A9 9 0 0 1 9.5 3.5a.8.8 0 0 0-1.1-.9A10 10 0 1 0 21.4 15.6a.8.8 0 0 0-.9-1.1z"),
+      hanabi: '<circle cx="12" cy="12" r="2.3"/>' + PS("M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M5.3 18.7l2.8-2.8M15.9 8.1l2.8-2.8"),
+      clip: PF("M9.5 2h5A1.5 1.5 0 0 1 16 3.5h1.5A2.5 2.5 0 0 1 20 6v13.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19.5V6a2.5 2.5 0 0 1 2.5-2.5H8A1.5 1.5 0 0 1 9.5 2zM7.5 9v1.8h9V9h-9zM7.5 13v1.8h9V13h-9zM7.5 17v1.8H13V17H7.5z"),
+      tag: PF("M3 4.8A1.8 1.8 0 0 1 4.8 3h6.7c.5 0 1 .2 1.3.5l8 8a1.9 1.9 0 0 1 0 2.7l-6.6 6.6a1.9 1.9 0 0 1-2.7 0l-8-8A1.8 1.8 0 0 1 3 11.5V4.8zM7.7 5.7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"),
+      chest: PF("M7 4h10a5 5 0 0 1 5 5v2.5h-7.5V11a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1v.5H2V9a5 5 0 0 1 5-5zM2 13.3h7.5V14a2.5 2.5 0 0 0 5 0v-.7H22v5.2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.2z"),
+      soroban: PF("M4 4h16a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 4 4zM4.7 6.2v2.9h14.6V6.2H4.7zM4.7 11v6.8h14.6V11H4.7z") + '<ellipse cx="8" cy="7.7" rx="1.7" ry="1.2"/><ellipse cx="12" cy="7.7" rx="1.7" ry="1.2"/><ellipse cx="16" cy="7.7" rx="1.7" ry="1.2"/><ellipse cx="8" cy="15.8" rx="1.7" ry="1.2"/><ellipse cx="12" cy="13" rx="1.7" ry="1.2"/><ellipse cx="12" cy="15.8" rx="1.7" ry="1.2"/><ellipse cx="16" cy="15.8" rx="1.7" ry="1.2"/>',
+      check: PF("M12 2.2a9.8 9.8 0 1 0 0 19.6 9.8 9.8 0 0 0 0-19.6zM17 8a1.3 1.3 0 0 0-1.850 0l-4.450 4.6-1.9-1.9A1.3 1.3 0 0 0 7 12.550l2.850 2.850a1.3 1.3 0 0 0 1.850 0L17 9.850A1.3 1.3 0 0 0 17 8z"),
+      target: PF("M12 2.2a9.8 9.8 0 1 0 0 19.6 9.8 9.8 0 0 0 0-19.6zM12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14z") + '<circle cx="12" cy="12" r="3.8"/>',
+      copies: PF("M8.5 2.5h9A2.5 2.5 0 0 1 20 5v9.5a2.5 2.5 0 0 1-2.5 2.5h-.3V9.3A2.5 2.5 0 0 0 14.7 6.8H6V5a2.5 2.5 0 0 1 2.5-2.5z") + PF("M5.5 8.5h8A1.8 1.8 0 0 1 15.3 10.3v9.4a1.8 1.8 0 0 1-1.8 1.8h-8a1.8 1.8 0 0 1-1.8-1.8v-9.4A1.8 1.8 0 0 1 5.5 8.5z"),
+      shuffle: PS("M3 7h3.5c4.5 0 6 10 10.5 10h3.5M3 17h3.5c1.7 0 2.9-1.4 4-3.2M13.5 10.2c1-1.8 2-3.2 3.5-3.2h3.5M18 4.2L20.8 7 18 9.8M18 14.2l2.8 2.8-2.8 2.8"),
+      inbox: PF("M12 2.5a1.3 1.3 0 0 1 1.3 1.3v5.6l1.7-1.7a1.3 1.3 0 0 1 1.850 1.850l-3.9 3.9a1.350 1.350 0 0 1-1.9 0l-3.9-3.9A1.3 1.3 0 0 1 9 7.7l1.7 1.7V3.8A1.3 1.3 0 0 1 12 2.5zM3 14.5h4.5l1.5 2.5h6l1.5-2.5H21v4.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4.5z"),
+      doc: PF("M6.5 2H13v5.5A1.5 1.5 0 0 0 14.5 9H20v10.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2zM7.5 12v1.8h9V12h-9zM7.5 16v1.8H14V16H7.5zM14.8 2.3l4.9 4.9h-4.9V2.3z"),
+      link: PS("M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.3 6M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.3-1.3", 2.6),
+      oni: PF("M4.5 2.3c.3 1.7 1.2 2.9 2.7 3.7A9 9 0 0 1 12 4.7c1.8 0 3.4.5 4.8 1.3 1.5-.8 2.4-2 2.7-3.7 1.6 2 1.8 4.3.7 6.6.5 1.1.8 2.3.8 3.6 0 5.3-4 9.3-9 9.3s-9-4-9-9.3c0-1.3.3-2.5.8-3.6-1.1-2.3-.9-4.6.7-6.6zM6.5 10.5c.2 1.8 1.4 2.9 3.9 2.9-.4-1.6-1.7-2.6-3.9-2.9zM17.5 10.5c-.2 1.8-1.4 2.9-3.9 2.9.4-1.6 1.7-2.6 3.9-2.9zM7.5 15.5c.7 2 2.3 3 4.5 3s3.8-1 4.5-3l-1.8.6-.9 1.3-1-1h-1.6l-1 1-.9-1.3-1.8-.6z"),
+      undo: PS("M8.5 4.5L4 9l4.5 4.5M4.5 9H14a5.5 5.5 0 0 1 0 11h-3.5", 2.6)
+    };
+    // Emoji -> [pictograma, cor]. Vale para tudo o que o app escreve na tela, inclusive avisos e janelas.
+    const EMOJI_PICTO = {
+      "⏰": ["clock", "#f2952b"], "⚠": ["warn", "#f2952b"], "⚡": ["bolt", "#e0a21b"], "📅": ["calendar", "#5b8fe8"], "🔥": ["fire", "#ff7a45"],
+      "🛡": ["shield", "#5b8fe8"], "⚔": ["swords", "#8f95ab"], "📜": ["scroll", "#c28d5f"], "💥": ["burst", "#ee5f95"], "✨": ["sparkle", "#e0a21b"],
+      "🔒": ["lock", "#5b8fe8"], "🔓": ["unlock", "#8f95ab"], "💡": ["bulb", "#e0a21b"], "🔎": ["search", "#17b597"], "🔍": ["search", "#17b597"],
+      "🔁": ["repeat", "#5bb8e8"], "💀": ["skull", "#ee5f95"], "👑": ["crown", "#e0a21b"], "💎": ["gem", "#2fbfd3"], "🌟": ["star", "#e0a21b"],
+      "⭐": ["star", "#e0a21b"], "★": ["star", ""], "♥": ["heart", ""], "🎲": ["dice", "#a085f5"], "🔮": ["orb", "#a085f5"], "🔔": ["bell", "#f2952b"],
+      "🌊": ["wave", "#2fbfd3"], "🌬": ["wind", "#5bb8e8"], "🐚": ["shell", "#e8939b"], "🪙": ["coin", "#e0a21b"], "💰": ["coin", "#2fc98a"],
+      "🧭": ["compass", "#2fbfa8"], "🏹": ["bow", "#c28d5f"], "🌙": ["moon", "#a085f5"], "🎉": ["hanabi", "#d96bd0"], "📈": ["chart", "#17b597"],
+      "📋": ["clip", "#5b8fe8"], "🏷": ["tag", "#17b597"], "🧰": ["chest", "#c28d5f"], "🧮": ["soroban", "#c28d5f"], "✅": ["check", "#2fc98a"],
+      "🎯": ["target", "#ee5f95"], "👯": ["copies", "#8f95ab"], "💳": ["card", "#8f95ab"], "🔀": ["shuffle", "#5bb8e8"], "📥": ["inbox", "#5b8fe8"],
+      "🏦": ["bank", "#5b8fe8"], "📄": ["doc", "#5b8fe8"], "🔗": ["link", "#17b597"], "🐉": ["oni", "#ee5f95"], "✎": ["pencil", ""], "↩": ["undo", ""],
+      "🌿": ["leaf_can", "#17b597"], "🥦": ["basket", "#2fc98a"], "🍜": ["ramen", "#ff8a5c"], "🪴": ["plant", "#2fbfa8"], "🚅": ["train", "#2fbfd3"],
+      "✈": ["plane", "#6a8bff"], "💗": ["health_heart", "#ee5f95"], "🪷": ["lotus", "#a085f5"], "🐾": ["paw", "#c28d5f"], "🎟": ["ticket", "#3fcf9b"],
+      "✏": ["pencil", "#f2b13f"], "🛍": ["bag", "#d96bd0"], "🎁": ["gift", "#ff7fc0"], "💝": ["heart", "#ff9ec7"], "📦": ["box", "#aab0bd"]
+    };
+    const EMOJI_RX = new RegExp("(" + Object.keys(EMOJI_PICTO).join("|") + ")\\uFE0F?", "gu");
+    function pictoTextNode(n) {
+      const s = n.data, p = n.parentElement;
+      EMOJI_RX.lastIndex = 0;
+      if (!p || !EMOJI_RX.test(s)) return;
+      if (p.namespaceURI !== "http://www.w3.org/1999/xhtml" || p.closest("textarea, select, script, style, [contenteditable]")) return;
+      const f = document.createDocumentFragment();
+      let at = 0;
+      s.replace(EMOJI_RX, (m, ch, i) => {
+        if (i > at) f.append(s.slice(at, i));
+        const [key, col] = EMOJI_PICTO[ch];
+        const el = document.createElement("span");
+        el.className = "picto-in pic-ui";
+        if (col) el.style.setProperty("--cat-c", col);
+        el.innerHTML = `<svg class="picto" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${UI_PICTO[key] || PICTO[key]}</svg>`;
+        f.append(el);
+        at = i + m.length;
+        return m;
+      });
+      if (at < s.length) f.append(s.slice(at));
+      n.replaceWith(f);
+    }
+    function pictoTree(root) {
+      if (root.nodeType === 3) { pictoTextNode(root); return; }
+      if (root.nodeType !== 1) return;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+      while (w.nextNode()) list.push(w.currentNode);
+      list.forEach(pictoTextNode);
+    }
+    function initPictos() {
+      pictoTree(document.body);
+      // Roda antes de a tela ser pintada, então o emoji nunca chega a aparecer
+      new MutationObserver((ms) => ms.forEach((m) => {
+        if (m.type === "characterData") pictoTextNode(m.target);
+        else m.addedNodes.forEach((n) => { if (n.isConnected) pictoTree(n); });
+      })).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
     const CAT_DEF_PICTO = {
       "Contas": "bulb", "Moradia": "bulb", "Casa": "plant", "Mercado": "basket",
       "Delivery e rolê": "ramen", "Comida": "ramen", "Transporte": "train", "Viagens": "plane",
       "Saúde": "health_heart", "Autocuidado": "lotus", "Pets": "paw", "Acessórios": "leaf_can",
       "Lazer": "ticket", "Educação": "pencil", "Compras": "bag", "Mimos": "gift",
-      "Assinaturas": "repeat", "Juros e multas": "percent", "Mami": "heart",
+      "Assinaturas": "repeat", "Juros e multas": "percent",
       "Cartão": "card", "Investimento": "chart", "Salário": "coin", "Outros": "box"
     };
 
@@ -4602,7 +4719,7 @@
       { id: "Mimos", n: "Mimos", e: "🎁", ic: "gift", c: "#ff7fc0" },
       { id: "Assinaturas", n: "Assinaturas", e: "🔁", ic: "repeat", c: "#5bb8e8" },
       { id: "Juros e multas", n: "Taxas e juros", e: "%", ic: "percent", c: "#8f95ab" },
-      { id: "Mami", n: "Mami", e: "💝", ic: "heart", c: "#ff9ec7" },
+
       { id: "Cartão", n: "Cartão", e: "💳", ic: "card", c: "#8f95ab" },
       { id: "Investimento", n: "Investimento", e: "📈", ic: "chart", c: "#17b597" },
       { id: "Salário", n: "Salário", e: "💰", ic: "coin", c: "#2fc98a" },
@@ -4611,30 +4728,32 @@
 
     const FEE_RE = /\b(iof|juros|multa|encargos?|anuidade|rotativo|mora|atraso|aval\s+emerg|tarifa\s+(?:de\s+)?(?:manutencao|cesta|pacote|bancaria|cartao|saque|emissao)|seguro\s+(?:cartao|fatura|prestamista|perda|roubo|protegido|ita)|taxa\s+(?:de\s+)?(?:saque|parcelamento|emissao|juros|mora|operacao))\b/;
 
+    // As posições são guardadas em disabledRules: nunca remova nem reordene linhas (use null).
+    // Palavras pessoais ficam em "Suas regras automáticas", nos dados, e não aqui.
     const RULES = [
       ["^saldo", "Investimento"],
-      ["^(presente )?mamis?\\b", "Mami"],
-      ["pc gamer", "Mimos"],
+      null,
+      null,
       ["13°|13º|adiantam", "Salário"],
       ["amazon\\s*prime|spotify|youtube\\s*premium|youtubepremium|apple\\.com\\/bill|netflix|disney\\+|disney\\s*plus|hbo|max\\.com|globoplay|icloud|google\\s*one|chatgpt|openai|claude\\.ai|canva|adobe|audible|kindle\\s*unlim|meli\\+|clube\\s*ifood|rappi\\s*prime|gympass|wellhub|totalpass|allugator", "Assinaturas"],
       [FEE_RE.source, "Juros e multas"],
-      ["ubatuba|guaruja|\\bguaru\\b|\\bcunha\\b|airbnb|booking|decolar|\\bhotel\\b|pousada|hospedag|gol\\s+linhas|latam|azul\\s+linhas|passagem\\s+aerea|buser|clickbus|viagem", "Viagens"],
-      ["caixinha|resgate|amortiza|retirada invest|stip|dolares|irrf|cor ir|c6|liberacao|dindin|privilege|invest", "Investimento"],
+      ["airbnb|booking|decolar|\\bhotel\\b|pousada|hospedag|gol\\s+linhas|latam|azul\\s+linhas|passagem\\s+aerea|buser|clickbus|viagem", "Viagens"],
+      ["caixinha|resgate|amortiza|retirada invest|dolares|irrf|cor ir|c6|liberacao|dindin|privilege|invest", "Investimento"],
       ["salario|ferias|restituicao", "Salário"],
       ["cartao", "Cartão"],
       ["aluguel|condominio|iptu", "Contas"],
-      ["enel|agua|^tim|vivo|claro|internet|fibra|mensalidade|^aho|contador|comgas", "Contas"],
-      ["zuka|veterin|giardia|petlove|petiko|petsupermark|\\bpetz\\b|cobasi|pet\\s*shop|racao", "Pets"],
+      ["enel|agua|^tim|vivo|claro|internet|fibra|mensalidade|contador|comgas", "Contas"],
+      ["veterin|petlove|petiko|petsupermark|\\bpetz\\b|cobasi|pet\\s*shop|racao", "Pets"],
       ["terapia|fisio|lash|massag|sobrancelha|\\bunhas?\\b|manicure|pedicure|depila|espacolaser|estetica|cabelo|cortagu|corta gu|salao|\\bspa\\b|barbearia|skincare|sephora|boticario", "Autocuidado"],
       ["farmacia|drogaria|droga\\s*raia|drogasil|pague\\s*menos|panvel|remedio|exame|derma|vacina|medic|med$|dentista|odonto|clinica|laboratorio|hospital|consulta|psicolog", "Saúde"],
-      ["acessor|mac vale|tabaco|seda|piteira|headshop|dichavador|cannabis", "Acessórios"],
+      ["acessor", "Acessórios"],
       ["english|curso|udemy|alura|coursera|livro|livraria|faculdade|escola|duolingo", "Educação"],
       ["madeira|tinta|leroy|telhanorte|dicico|ferragens|decora|movel|moveis|colchao|lencol|toalha|casas\\s*bahia|tok\\s*&?\\s*stok|camicado|westwing|\\betna\\b|eletrodomest|utilidade|cozinha|cama\\s*mesa", "Casa"],
-      ["99food|ifood|rappi|uber\\s*eats|restaurante|lamen|kazu|pizza|hamburg|burger|mcdonald|sushi|japa|gelato|sorvete|cafe|cafeteria|starbucks|padaria|lanchonete|churrasc|\\bbar\\b|\\bpub\\b|boteco|esfiha|tapioca|acai|caldo|bao|drink|cerveja|chopp|almoco|jantar|bistro|outback|madero", "Delivery e rolê"],
-      ["mercado\\s*livre|mercadolivre|mercado\\*|puff|whey|amz|\\bml\\b|presente|amazon|shopee|shein|aliexpress|magalu|magazine\\s*luiza|americanas|kabum|renner|zara|c&a|riachuelo|hering|nike|adidas|corset|roupa|gucci|calca|tattoo", "Compras"],
+      ["99food|ifood|rappi|uber\\s*eats|restaurante|lamen|pizza|hamburg|burger|mcdonald|sushi|japa|gelato|sorvete|cafe|cafeteria|starbucks|padaria|lanchonete|churrasc|\\bbar\\b|\\bpub\\b|boteco|esfiha|tapioca|acai|caldo|bao|drink|cerveja|chopp|almoco|jantar|bistro|outback|madero", "Delivery e rolê"],
+      ["mercado\\s*livre|mercadolivre|mercado\\*|whey|amz|\\bml\\b|presente|amazon|shopee|shein|aliexpress|magalu|magazine\\s*luiza|americanas|kabum|renner|zara|c&a|riachuelo|hering|nike|adidas|roupa|calca", "Compras"],
       ["feira|mercado|supermerc|hipermerc|atacad|assai|carrefour|pao\\s*de\\s*acucar|hortifruti|sacolao|acougue|peixaria|ovos|salada|fruta|macarr|trufa|chocolate|coco|frango|bolachinha|bebida|carnes|aveia|energetico|morango|comida|zaffari|st\\s*marche|oxxo|hirota|sonda|nagumo", "Mercado"],
-      ["uber|99\\s*ride|99app|99\\s*pop|cabify|carona|gasolina|combustivel|posto\\s|shell|ipiranga|petrobras|estacionamento|estapar|zona\\s*azul|bilhete|metro|onibus|pedagio|sem\\s*parar|veloe|transfer|^ida sp|^volta", "Transporte"],
-      ["role|karoke|karaoke|ingresso|sympla|eventim|cinema|cinemark|\\buci\\b|kinoplex|teatro|\\bshow\\b|jogo|steam|playstation|xbox|nintendo|velas|jardim|chacara|passaporte|parque|museu", "Lazer"]
+      ["uber|99\\s*ride|99app|99\\s*pop|cabify|carona|gasolina|combustivel|posto\\s|shell|ipiranga|petrobras|estacionamento|estapar|zona\\s*azul|bilhete|metro|onibus|pedagio|sem\\s*parar|veloe|transfer", "Transporte"],
+      ["role|karoke|karaoke|ingresso|sympla|eventim|cinema|cinemark|\\buci\\b|kinoplex|teatro|\\bshow\\b|jogo|steam|playstation|xbox|nintendo|jardim|parque|museu", "Lazer"]
     ];
 
     const SEED = [];
@@ -5752,6 +5871,17 @@
       return true;
     }
 
+    /** Regras com "^palavra" valem só no começo da descrição; com "=palavra", só para a palavra inteira */
+    const ruleAnchorHit = (nkw, s) => {
+      const w = nkw.slice(1).trim();
+      if (!w) return false;
+      return nkw[0] === "^" ? s.startsWith(w) : (` ${s.replace(/[^a-z0-9]+/g, " ")} `).includes(` ${w} `);
+    };
+    const ruleLabel = (kw) => {
+      const k = String(kw);
+      return k[0] === "^" ? `Começa com "${k.slice(1)}"` : (k[0] === "=" ? `Palavra "${k.slice(1)}"` : `"${k}"`);
+    };
+
     function guess(text) {
       const s = norm(text);
       if (!s) return "Outros";
@@ -5759,11 +5889,12 @@
       for (const [kw, catId] of userRules) {
         if (!kw || !cats.some(x => x.id === catId)) continue;
         const nkw = norm(kw);
+        if (/^[\^=]/.test(nkw)) { if (ruleAnchorHit(nkw, s)) return catId; continue; }
         const mkw = merchantKey(kw);
         if ((nkw && s.includes(nkw)) || (mkw && mkw.length >= 3 && mk.includes(mkw))) return catId;
       }
       for (let i = 0; i < RULES.length; i++) {
-        if (disabledRules.includes(i)) continue;
+        if (!RULES[i] || disabledRules.includes(i)) continue;
         const [pattern, catId] = RULES[i];
         try {
           if (new RegExp(pattern).test(s)) return cats.some(x => x.id === catId) ? catId : "Outros";
@@ -9765,33 +9896,33 @@
 
       return [
         {
-          key: "RES", score: resScore, val: `${emgMonths.toFixed(1).replace(".", ",")}m`,
+          key: "Reserva", score: resScore, val: `${emgMonths.toFixed(1).replace(".", ",")}m`,
           col: "linear-gradient(90deg, #10a898, #2ff5dc)",
-          title: "RES · Reserva",
+          title: "Reserva",
           now: `${emgMonths.toFixed(1).replace(".", ",")} meses cobertos de uma meta de ${emg.months} meses (${R(es.value)}).`,
           enters: `Saldo das caixinhas marcadas na reserva dividido por ${emg.base === "fixas" ? "suas contas fixas" : "seu gasto típico"}.`,
           tip: "Atualize o saldo em Investimentos para acompanhar o rendimento real."
         },
         {
-          key: "CTL", score: ctlScore, val: avgVar > 0 ? `${ctlPct}%` : "—",
+          key: "Controle", score: ctlScore, val: avgVar > 0 ? `${ctlPct}%` : "—",
           col: ctlScore < 40 ? "linear-gradient(90deg, #e11d48, #ff66a3)" : "linear-gradient(90deg, #1789a8, #38d9f5)",
-          title: "CTL · Controle",
+          title: "Controle",
           now: avgVar > 0 ? `Variáveis em ${R(S.vr)} (${ctlPct}% da média de ${R(avgVar)}).` : "Ainda sem 3 meses de histórico para calcular a média.",
           enters: "Tudo fora contas fixas, faturas pagas e transferências de investimento.",
           tip: "Quanto menor a % em relação à média, maior sua folga no mês."
         },
         {
-          key: "CON", score: conScore, val: `${streak}d`,
+          key: "Constância", score: conScore, val: `${streak}d`,
           col: "linear-gradient(90deg, #f59e0b, #ffd166)",
-          title: "CON · Consistência",
+          title: "Constância",
           now: `Ofensiva de ${streak} dia${streak === 1 ? "" : "s"} · ${wkDone}/${wkTot} missões semanais feitas.`,
           enters: "Dias seguidos fazendo uma ação real no app + revisões semanais concluídas.",
           tip: "Seu Escudo de Ofensiva protege a sequência se você esquecer um dia."
         },
         {
-          key: "ORD", score: ordScore, val: `${ordScore}%`,
+          key: "Organização", score: ordScore, val: `${ordScore}%`,
           col: "linear-gradient(90deg, #7c3aed, #a085f5)",
-          title: "ORD · Organização",
+          title: "Organização",
           now: `${outrosItems} ite${outrosItems === 1 ? "m" : "ns"} em "Outros" e ${audObj.totalIssues} ponto${audObj.totalIssues === 1 ? "" : "s"} na auditoria de cartões.`,
           enters: "Lançamentos categorizados fora de 'Outros' + ausência de alertas nos cartões.",
           tip: "Classificar 'Outros' e rodar a auditoria deixam gráficos e previsões confiáveis."
@@ -10508,11 +10639,13 @@
 
         h = `
           ${topHeader(porModo("Resumo", "Diário"), true)}
+          <div class="home-cols"><div class="home-col">
           ${heroTodayHtml}
           ${isHomeCurMonth ? upcomingDueCardHtml() : ""}
           ${isHomeCurMonth ? pendHtml : ""}
           ${isHomeCurMonth ? applePayReviewHtml(false) : ""}
           ${isHomeCurMonth ? goalsAlert() : ""}
+          ${isHomeCurMonth ? '</div><div class="home-col">' : ""}
           <div class="card flow-card">
             <div class="flow-head">
               <div>
@@ -10526,6 +10659,7 @@
             </div>
             <div class="flow-list">${flowRows}</div>
           </div>
+          ${isHomeCurMonth ? "" : '</div><div class="home-col">'}
           ${homeCardsHtml}
           ${homeInvStripHtml}
           <div class="card" data-action="go-cats" style="cursor:pointer">
@@ -10543,7 +10677,8 @@
             <div class="row" style="border-top:1px dashed var(--ln);margin-top:10px;padding-top:10px"><span>${icon("Contas")}Fixas</span><b>${esc(R(S.fx))}</b></div>
             <div class="row"><span>${icon("Compras")}Variáveis</span><b>${esc(R(S.vr))}</b></div>
             ${paceHtml}
-          </div>`;
+          </div>
+          </div></div>`;
       } else if (tab === "list") {
         h = `
           ${topHeader(porModo("Extrato", "Taverna"), false)}
@@ -10579,12 +10714,14 @@
               <b>Suas regras automáticas (${userRules.length})</b>
               
               ${userRules.length
-                ? userRules.map(([kw, c], idx) => `<div class="li" style="cursor:default"><div class="m"><div>"${esc(kw)}" → ${icon(c)} ${esc(cn(c))}</div></div><button class="bsm" style="color:var(--neg)" data-rm-rule="${idx}">Remover</button></div>`).join("")
+                ? userRules.map(([kw, c], idx) => `<div class="li" style="cursor:default"><div class="m"><div>${esc(ruleLabel(kw))} → ${icon(c)} ${esc(cn(c))}</div></div><button class="bsm" style="color:var(--neg)" data-rm-rule="${idx}">Remover</button></div>`).join("")
                 : '<div class="mut" style="padding:6px 0">Nenhuma regra personalizada ainda. Você pode criar uma ao salvar um lançamento em "Mais opções".</div>'}
             </div>
             <div class="card">
-              <div class="row"><b>Regras padrão (${RULES.length - disabledRules.length}/${RULES.length})</b><button class="bk" style="padding:0;font-size:13px" data-action="toggle-builtin-rules">${showBuiltInRules ? "Ocultar" : "Ver todas"}</button></div>
-              ${showBuiltInRules ? RULES.map(([pat, c], idx) => {
+              <div class="row"><b>Regras padrão (${RULES.filter((r, i) => r && !disabledRules.includes(i)).length}/${RULES.filter(Boolean).length})</b><button class="bk" style="padding:0;font-size:13px" data-action="toggle-builtin-rules">${showBuiltInRules ? "Ocultar" : "Ver todas"}</button></div>
+              ${showBuiltInRules ? RULES.map((rule, idx) => {
+                if (!rule) return "";
+                const [pat, c] = rule;
                 const off = disabledRules.includes(idx);
                 return `<div class="li" style="cursor:default;opacity:${off ? ".5" : "1"}"><div class="m"><div>${icon(c)} ${esc(cn(c))}</div><div class="mut">${esc(pat.replace(/\\b|\^|\$/g, "").replace(/\|/g, ", "))}</div></div><button class="bsm" data-toggle-std="${idx}">${off ? "Ativar" : "Desativar"}</button></div>`;
               }).join("") : ''}
@@ -11268,7 +11405,7 @@
     function renderCatGridHtml(selectedId) {
       return cats.map(x => {
         const on = x.id === selectedId;
-        return `<button type="button" class="cat-ic-btn${on ? " on" : ""}" data-c="${esc(x.id)}" title="${esc(x.n)}" aria-label="${esc(x.n)}" style="--cat-c:${esc(x.c)}">${pictoSvg(pictoKey(x.id))}</button>`;
+        return `<button type="button" class="cat-ic-btn${on ? " on" : ""}" data-c="${esc(x.id)}" title="${esc(x.n)}" aria-label="${esc(x.n)}" style="--cat-c:${esc(x.c)}">${pictoSvg(pictoKey(x.id))}<span class="cat-nm">${esc(x.n)}</span></button>`;
       }).join("");
     }
 
@@ -11801,7 +11938,9 @@
 
     /** Sugere recategorização de lançamentos antigos com base nas novas regras (nunca mexe em Mimos ou Acessórios) */
     function reclassifyModal() {
-      const PROTECTED = new Set(["Mimos", "Acessórios", "Mami", "Saldo inicial", "Salário"]);
+      const PROTECTED = new Set(["Mimos", "Acessórios", "Saldo inicial", "Salário"]);
+      // Categorias criadas por você também nunca são trocadas sozinhas
+      cats.forEach(c => { if (!DEFC.some(x => x.id === c.id) && c.id !== "Comida") PROTECTED.add(c.id); });
       const invById = Object.fromEntries(cartoes.invoices.map(i => [i.id, i]));
       const items = [];
 
@@ -11819,6 +11958,7 @@
         const matchedUserRule = userRules.some(([kw, cId]) => {
           if (!kw || cId !== suggested) return false;
           const nkw = norm(kw), mkw = merchantKey(kw);
+          if (/^[\^=]/.test(nkw)) return ruleAnchorHit(nkw, objS);
           return (nkw && objS.includes(nkw)) || (mkw && mkw.length >= 3 && objMk.includes(mkw));
         });
         const isSafeUpgrade =
@@ -11852,7 +11992,7 @@
       items.sort((a, b) => b.d.localeCompare(a.d));
 
       const catOptsHtml = (selectedId) => cats
-        .map(c => `<option value="${esc(c.id)}"${c.id === selectedId ? " selected" : ""}>${esc(c.e)} ${esc(c.n)}</option>`)
+        .map(c => `<option value="${esc(c.id)}"${c.id === selectedId ? " selected" : ""}>${esc(c.n)}</option>`)
         .join("");
 
       let scope = "all"; // "all" | "outros" | "comida" | "novas"
@@ -11906,7 +12046,7 @@
                 <b>${esc(R(it.v))}</b>
               </div>`).join("") || '<div class="mut" style="padding:8px 0">Nada neste filtro.</div>'}
           </div>
-          <label class="chk" style="margin:8px 2px 2px"><input type="checkbox" id="rcSaveRules"${saveRules ? " checked" : ""}><span>Salvar regra automática para categorias que eu trocar (ex.: Allugator → Assinaturas)</span></label>
+          <label class="chk" style="margin:8px 2px 2px"><input type="checkbox" id="rcSaveRules"${saveRules ? " checked" : ""}><span>Salvar regra automática para categorias que eu trocar (ex.: Spotify → Assinaturas)</span></label>
           <button type="button" class="sv" id="rcApplyBtn" data-rc-apply="1"${marked ? "" : " disabled"}>Aplicar em ${marked} lançamento${marked === 1 ? "" : "s"}</button>
         `;
       };
@@ -12163,12 +12303,29 @@
       } catch (e) { showToast("Não foi possível exportar o arquivo"); }
     }
 
+    /** Junta regras de um arquivo às suas, sem tocar em lançamentos nem nas regras que você já tem */
+    function importPersonalRules(file) {
+      const have = new Set(userRules.map(([k]) => norm(k)));
+      const novas = file.userRules.filter(r => Array.isArray(r) && typeof r[0] === "string" && norm(r[0]).length >= 3
+        && cats.some(c => c.id === r[1]) && !have.has(norm(r[0]))).map(r => [r[0], r[1]]);
+      let mudou = novas.length > 0;
+      (Array.isArray(file.cats) ? file.cats : []).forEach(fc => {
+        const c = fc && cats.find(x => x.id === fc.id);
+        if (c && fc.ng && !c.ng) { c.ng = true; mudou = true; }
+      });
+      if (!mudou) { showToast("Essas regras já estavam no app"); return; }
+      userRules = userRules.concat(novas);
+      save(); draw();
+      showToast(`${novas.length} regra${novas.length === 1 ? "" : "s"} adicionada${novas.length === 1 ? "" : "s"} às suas ✓`);
+    }
+
     function handleImportFile(file) {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || ""));
+          if (parsed && parsed.finfinRegras && Array.isArray(parsed.userRules)) { importPersonalRules(parsed); return; }
           if (!parsed || !Array.isArray(parsed.tx)) { showToast("Arquivo JSON inválido"); return; }
           const invCount = parsed.inv && typeof parsed.inv === "object" ? Object.keys(parsed.inv).length : 0;
           const catCount = Array.isArray(parsed.cats) ? parsed.cats.length : DEFC.length;
@@ -12245,8 +12402,8 @@
     }
 
     function goalsModal() {
-      const HIDE_GOALS = new Set(["Moradia", "Contas", "Saúde", "Pets", "Educação", "Salário", "Mami", "Cartão", "Investimento", "Saldo inicial", "Juros e multas"]);
-      const cand = cats.filter(c => !NEUT.includes(c.id) && !HIDE_GOALS.has(c.id));
+      const HIDE_GOALS = new Set(["Moradia", "Contas", "Saúde", "Pets", "Educação", "Salário", "Cartão", "Investimento", "Saldo inicial", "Juros e multas"]);
+      const cand = cats.filter(c => !NEUT.includes(c.id) && !HIDE_GOALS.has(c.id) && !c.ng);
       const cm = T0.slice(0, 7);
       const bds3 = [1, 2, 3].map(i => monthBreakdown(addMonthStr(cm, -i), true));
       const stat3Of = (id) => {
@@ -17148,6 +17305,7 @@
     try {
       applyTheme(lsGet(THEME_KEY));
       paintMode();
+      initPictos();
       initManifest();
       initData();
       ensureStreakStatus(false, isGsConnected());
