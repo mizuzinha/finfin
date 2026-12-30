@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Press+Start+2P&family=Silkscreen:wght@700&family=Sora:wght@700;800&display=swap">
   <link rel="icon" type="image/png" href="./favicon.png?v=5">
   <link rel="apple-touch-icon" sizes="180x180" href="./coin.jpeg?v=5">
+  <script>if (matchMedia("(any-pointer: coarse)").matches || navigator.maxTouchPoints > 0) document.documentElement.dataset.toque = "1";</script>
   <style>
     /* =========================================================================
        1. DESIGN TOKENS (LIGHT / DARK)
@@ -4383,6 +4384,61 @@
       window.paintModeCss(m === "rpg" ? "rpg" : "mar");
     })();
   </script>
+  <style>
+    /* =========================================================================
+       TOQUE (iPad e celular): alvos de 44 px. Com mouse, tudo continua compacto.
+       ========================================================================= */
+    html[data-toque] .bsm, html[data-toque] .bsm.xs { min-height: 44px; padding: 8px 13px; font-size: 13px; }
+    html[data-toque] .bp, html[data-toque] .sv, html[data-toque] .dl, html[data-toque] .dup { min-height: 44px; }
+    html[data-toque] .ib, html[data-toque] .mon-bar .ib, html[data-toque] .ov-x { width: 44px; height: 44px; }
+    html[data-toque] .mon-btn, html[data-toque] .mon-bar .mon-btn { min-height: 44px; }
+    html[data-toque] .fl button, html[data-toque] .fl.sm button { min-height: 44px; }
+    html[data-toque] .card-hero-nav button { height: 44px; min-width: 44px; }
+    html[data-toque] .calc-bar button { height: 44px; }
+    html[data-toque] .sign-pill, html[data-toque] .more-btn, html[data-toque] .link-btn,
+    html[data-toque] .past-toggle, html[data-toque] .sw-stat, html[data-toque] .chk { min-height: 44px; }
+    html[data-toque] .bk { min-width: 44px; min-height: 44px; }
+    html[data-toque] .rc-cat-sel { min-height: 40px; }
+    html[data-toque] .chk input, html[data-toque] .csv-row input[type="checkbox"] { width: 26px; height: 26px; }
+    html[data-toque] .tabs .nav-seg button, html[data-toque] .tabs .nav-seg button[data-nav-act],
+    html[data-toque] .tabs button[data-t], html[data-toque] .tabs button[data-nav-act],
+    html[data-toque] .nav-sync { min-height: 44px; }
+    html[data-toque] .bnav button { min-height: 44px; }
+    /* Textos e etiquetas: cresce só a área de toque, não o desenho */
+    html[data-toque] .act-link { padding: 12px 8px; margin: -12px -8px; }
+    html[data-toque] .mar-lvl-left { padding-block: 11px; margin-block: -11px; }
+    html[data-toque] .mar-buffs, html[data-toque] .rpg-buffs { padding-block: 9px 11px; margin-block: 1px -9px; }
+    html[data-toque] .sw-pills { padding-block: 9px; margin-block: -9px; }
+    html[data-toque] .mar-buff, html[data-toque] .rpg-buff, html[data-toque] .shield-pill, html[data-toque] .streak-pill { position: relative; }
+    html[data-toque] .mar-buff::after, html[data-toque] .rpg-buff::after,
+    html[data-toque] .shield-pill::after, html[data-toque] .streak-pill::after { content: ""; position: absolute; inset: -9px 0; }
+
+    @media (max-width: 520px) {
+      html[data-toque] .bsm, html[data-toque] .bsm.xs { padding: 8px 9px; font-size: 12px; }
+    }
+    /* Em tela baixa o menu rola inteiro, sem cortar as Ferramentas */
+    .tabs > * { flex: none; }
+
+    /* Botão "+": no menu lateral (iPad e computador) ou na barra de baixo (celular), nunca sobre os valores */
+    .fab { width: 44px; height: 44px; font-size: 26px; opacity: 1; }
+    @media (min-width: 820px) {
+      .fab { top: calc(17px + env(safe-area-inset-top, 0px)); bottom: auto; right: 20px; z-index: 31; }
+      .nav-brand { padding-right: 56px; }
+    }
+    @media (min-width: 820px) and (max-height: 900px) {
+      .nav-brand {
+        position: sticky; top: calc(-16px - env(safe-area-inset-top, 0px)); z-index: 2;
+        margin: calc(-16px - env(safe-area-inset-top, 0px)) -14px 6px;
+        padding: calc(20px + env(safe-area-inset-top, 0px)) 70px 12px 20px;
+        background: var(--bg2);
+      }
+    }
+    @media (max-width: 819px) {
+      .bnav { padding-right: 76px; }
+      .fab { bottom: calc(1px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px))); right: 16px; z-index: 17; }
+      body { padding-bottom: calc(78px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px))); }
+    }
+  </style>
 </head>
 <body>
   <div class="sea-bg" aria-hidden="true"></div>
@@ -4474,7 +4530,7 @@
     const UNDO_KEY = "fin_undo_v1";
     const GS_BASE_KEY = "fin_gs_base_v1";
     const BROKEN_KEY = "fin2026c_danificado";
-    const APP_VERSION = "2.3";
+    const APP_VERSION = "2.4";
 
     const FIXED = ["Contas"];
     const NEUT = ["Investimento", "Saldo inicial"];
@@ -17086,6 +17142,8 @@
       handleImportFile(e.target.files && e.target.files[0]);
     });
 
+    // Guarda o app no aparelho para abrir sem internet (exige sw.js na mesma pasta)
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
     // Boot
     try {
       applyTheme(lsGet(THEME_KEY));
