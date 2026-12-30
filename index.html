@@ -435,7 +435,7 @@
     .pr.drop-after { box-shadow: inset 0 -3px 0 0 var(--ac); }
 
     /* Modais / Bottom-Sheets */
-    .ov { position: fixed; inset: 0; background: rgba(10, 40, 45, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+    .ov { position: fixed; inset: 0; background: rgba(10, 40, 45, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 35; }
     .sh {
       background: var(--card);
       width: 100%;
@@ -3673,6 +3673,9 @@
     const GS_URL_KEY = "fin_gs_url";
     const GS_PASS_KEY = "fin_gs_pass";
     const UNDO_KEY = "fin_undo_v1";
+    const GS_BASE_KEY = "fin_gs_base_v1";
+    const BROKEN_KEY = "fin2026c_danificado";
+    const APP_VERSION = "2.1";
 
     const FIXED = ["Contas"];
     const NEUT = ["Investimento", "Saldo inicial"];
@@ -4072,7 +4075,7 @@
     function gsStatusSummary() {
       if (!isGsConnected()) return "Não conectado — dados salvos só neste aparelho.";
       if (gsStatus === "busy") return "Sincronizando com a planilha...";
-      if (gsStatus === "err") return `Erro ao sincronizar${gsMsg ? ": " + gsMsg : ""}`;
+      if (gsStatus === "err") return `Não sincronizou${gsMsg ? ": " + gsMsg : ""}. Suas mudanças estão guardadas neste aparelho e serão enviadas depois.`;
       if (gsStatus === "ok") return `Conectado · sincronizado às ${gsMsg || nowHM()}`;
       return "Conectado à planilha Google.";
     }
@@ -4081,69 +4084,348 @@
       return { tx, rec, inv, cats, userRules, disabledRules, cartoes, goals, emg, game };
     }
 
-    /** Envia o estado atual para a planilha via Apps Script (text/plain evita preflight CORS) */
-    async function gsPush(silent) {
-      const { url, pass } = getGsCfg();
-      if (!url || !pass) return false;
-      gsStatus = "busy";
-      updateSyncIndicators();
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ pass, data: currentPayload() })
+    /* ---------- Gravação local segura ---------- */
+    let storageWarned = false;
+    function storeState(str) {
+      try { localStorage.setItem(STORAGE_KEY, str); storageWarned = false; return true; } catch (e) {}
+      // Sem espaço: abre mão do histórico de Desfazer para não perder os dados
+      lsDel(UNDO_KEY);
+      try { localStorage.setItem(STORAGE_KEY, str); storageWarned = false; return true; } catch (e) {}
+      if (!storageWarned) {
+        storageWarned = true;
+        setTimeout(() => {
+          const o = ov(`<b style="font-size:18px">⚠️ Este aparelho não conseguiu salvar</b>
+            <div class="mut" style="margin:8px 0 12px">A memória do navegador está cheia ou bloqueada. Não feche o app antes de salvar uma cópia dos seus dados.</div>
+            <button class="sv" data-a="json">Salvar JSON agora</button>`);
+          o.querySelector("[data-a=json]").onclick = () => { exportData("json"); o.remove(); };
+        }, 300);
+      }
+      return false;
+    }
+
+    /* ---------- Junção de mudanças entre aparelhos ----------
+       base = última versão que este aparelho e a planilha tinham em comum.
+       Só o que mudou de cada lado em relação à base é aplicado. */
+    const snapshot = () => clone(currentPayload());
+
+    function canon(v) {
+      if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+      if (v && typeof v === "object") {
+        return "{" + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}";
+      }
+      return JSON.stringify(v === undefined ? null : v);
+    }
+    const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    const same = (a, b) => a === b || (a !== undefined && b !== undefined && canon(a) === canon(b));
+
+    function merge3(b, l, r, noBase) {
+      if (same(l, r)) return l;
+      if (l === undefined) return !noBase && same(r, b) ? undefined : r;
+      if (r === undefined) return !noBase && same(l, b) ? undefined : l;
+      if (!noBase && same(l, b)) return r;
+      if (!noBase && same(r, b)) return l;
+      if (Array.isArray(l) && Array.isArray(r)) return mergeList(Array.isArray(b) ? b : [], l, r, noBase);
+      if (isObj(l) && isObj(r)) {
+        const bb = isObj(b) ? b : {};
+        const out = {};
+        new Set([...Object.keys(r), ...Object.keys(l)]).forEach(k => {
+          const v = merge3(bb[k], l[k], r[k], noBase);
+          if (v !== undefined) out[k] = v;
         });
-        const j = await res.json();
-        if (!j || !j.ok) throw new Error((j && j.error) || "Falha ao gravar");
+        return out;
+      }
+      return noBase ? r : l;
+    }
+
+    /** Listas: casa itens por id, pares [chave, valor] pela chave e o resto pelo conteúdo */
+    function mergeList(b, l, r, noBase) {
+      const isPair = (x) => Array.isArray(x);
+      const index = (arr) => {
+        const seen = new Map(), m = new Map();
+        arr.forEach(x => {
+          const k0 = isObj(x) && x.id !== undefined ? "i" + x.id : (isPair(x) ? "p" + canon(x[0]) : "v" + canon(x));
+          const n = (seen.get(k0) || 0) + 1;
+          seen.set(k0, n);
+          m.set(k0 + "#" + n, x);
+        });
+        return m;
+      };
+      const B = index(b), L = index(l), Rm = index(r);
+      const lCommon = [...L.keys()].filter(k => B.has(k));
+      const bCommon = [...B.keys()].filter(k => L.has(k));
+      const localReordered = !noBase && lCommon.join("|") !== bCommon.join("|");
+      const first = localReordered ? L : Rm, second = localReordered ? Rm : L;
+      const out = [];
+      new Set([...first.keys(), ...second.keys()]).forEach(k => {
+        const lv = L.get(k), rv = Rm.get(k), bv = B.get(k);
+        let v;
+        if (isPair(lv) && isPair(rv)) v = same(lv, rv) ? lv : (noBase || same(lv, bv) ? rv : lv);
+        else v = merge3(bv, lv, rv, noBase);
+        if (v !== undefined) out.push(v);
+      });
+      return out;
+    }
+
+    const stateIsEmpty = (s) => !s || (!(s.tx || []).length && !(s.rec || []).length && !Object.keys(s.inv || {}).length &&
+      !((s.cartoes || {}).items || []).length && !((s.cartoes || {}).invoices || []).length && !((s.cartoes || {}).subs || []).length);
+
+    function mergeState(b, l, r) {
+      const noBase = !b;
+      if (noBase && stateIsEmpty(l)) return clone(r);
+      const out = clone(merge3(b || undefined, l, r, noBase));
+      if (noBase) ["cats", "userRules", "disabledRules", "goals", "emg"].forEach(k => { if (r[k] !== undefined) out[k] = clone(r[k]); });
+
+      // Categorias usadas pelos lançamentos não podem sumir na junção
+      if (Array.isArray(out.cats)) {
+        const used = new Set([...(out.tx || []), ...(out.rec || []), ...((out.cartoes || {}).items || []), ...((out.cartoes || {}).subs || [])].map(x => x.c));
+        [...(l.cats || []), ...(r.cats || [])].forEach(c => {
+          if (c && used.has(c.id) && !out.cats.some(x => x.id === c.id)) out.cats.push(clone(c));
+        });
+      }
+
+      // Totais de fatura guardados: refaz a soma quando os dois lados lançaram compras nela
+      const items = (s) => ((s.cartoes || {}).items || []);
+      const invs = (s) => ((s.cartoes || {}).invoices || []);
+      const tot = (s, id) => round2(sum(items(s).filter(x => x.inv === id), x => x.v));
+      invs(out).forEach(i => {
+        const li = invs(l).find(x => x.id === i.id), ri = invs(r).find(x => x.id === i.id);
+        if (!li || !ri) return;
+        const sm = tot(out, i.id), sl = tot(l, i.id), sr = tot(r, i.id);
+        if (sm === sl && sm === sr) return;
+        ["total", "realVal"].forEach(f => {
+          if (![i[f], li[f], ri[f]].every(Number.isFinite)) return;
+          if (f === "total" && i.open) return;
+          const ol = round2(li[f] - sl), or = round2(ri[f] - sr);
+          if (Math.abs(ol - or) < 0.005) i[f] = round2(sm + ol);
+        });
+      });
+
+      // XP e ofensiva: fica com o progresso maior quando os dois aparelhos pontuaram
+      const g = out.game, gl = l.game, gr = r.game, gb = (b || {}).game;
+      if (g && gl && gr && !same(gl, gr) && (noBase || (!same(gl, gb) && !same(gr, gb)))) {
+        g.xp = Math.max(gl.xp || 0, gr.xp || 0);
+        g.bestStreak = Math.max(gl.bestStreak || 0, gr.bestStreak || 0);
+        const lead = (gl.lastDay || "") === (gr.lastDay || "")
+          ? ((gl.streak || 0) >= (gr.streak || 0) ? gl : gr)
+          : ((gl.lastDay || "") > (gr.lastDay || "") ? gl : gr);
+        ["streak", "lastDay", "shields", "lastShieldAt"].forEach(k => { g[k] = lead[k]; });
+        ["days", "shieldDays", "invDays"].forEach(k => { if (Array.isArray(g[k])) g[k] = g[k].slice().sort().slice(-35); });
+        if (Array.isArray(g.log)) g.log = g.log.slice().sort((x, y) => `${y.d} ${y.hm}`.localeCompare(`${x.d} ${x.hm}`)).slice(0, 15);
+      }
+      return out;
+    }
+
+    /** Passa dados de fora pelo mesmo tratamento do app, sem mexer no que está na tela */
+    function normSnap(raw) {
+      const keep = currentPayload();
+      try {
+        setState(raw);
+        return snapshot();
+      } finally {
+        ({ tx, rec, inv, cats, userRules, disabledRules, cartoes, goals, emg, game } = keep);
+      }
+    }
+
+    let gsBase = null;       // última versão confirmada em comum com a planilha
+    let gsRunning = null;
+    let gsAgain = false;
+    let gsLastSent = "";
+    let gsTries = 0;
+
+    function loadGsBase() {
+      gsBase = null;
+      try {
+        const o = JSON.parse(lsGet(GS_BASE_KEY) || "null");
+        if (o && o.url === getGsCfg().url && o.data && Array.isArray(o.data.tx)) gsBase = o.data;
+      } catch (e) {}
+    }
+
+    function commitGsBase(data) {
+      gsBase = data;
+      const str = JSON.stringify({ url: getGsCfg().url, data });
+      try { localStorage.setItem(GS_BASE_KEY, str); return; } catch (e) {}
+      lsDel(UNDO_KEY);
+      lsSet(GS_BASE_KEY, str);
+    }
+
+    function gsSchedule(ms) {
+      clearTimeout(gsPushTimer);
+      gsPushTimer = setTimeout(() => gsSync({ silent: true }), ms);
+    }
+
+    async function gsFetch(url, opts) {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const res = await fetch(url, { ...opts, signal: ctl.signal });
+        return await res.json();
+      } catch (e) {
+        throw new Error(e && e.name === "SyntaxError" ? "a planilha respondeu algo inesperado" : "sem conexão com a planilha");
+      } finally { clearTimeout(t); }
+    }
+
+    let gsLegacy = false;   // Apps Script antigo, que só lê pelo endereço
+    let gsConflicts = 0;
+
+    const gsPost = (url, body) => gsFetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    });
+
+    /** Lê a planilha sem pôr a senha no endereço; só usa o jeito antigo se o Apps Script ainda não foi atualizado */
+    async function gsRead(url, pass) {
+      if (!gsLegacy) {
+        const j = await gsPost(url, { pass, action: "ler" });
+        if (!j || j.ok || !/^sem dados$/i.test(String(j.error || ""))) return j;
+        gsLegacy = true;
+      }
+      const j = await gsFetch(`${url}${url.includes("?") ? "&" : "?"}pass=${encodeURIComponent(pass)}&_t=${Date.now()}`, { cache: "no-store" });
+      if (j && j.versao) { gsLegacy = false; return gsPost(url, { pass, action: "ler" }); }
+      return j;
+    }
+
+    /** Cópias diárias guardadas na planilha: listar e restaurar */
+    async function sheetCopiesModal() {
+      const { url, pass } = getGsCfg();
+      showToast("Buscando cópias...");
+      let list;
+      try {
+        const j = await gsPost(url, { pass, action: "copias" });
+        if (!j || !j.ok || !Array.isArray(j.copias)) throw new Error(/^sem dados$/i.test(String((j && j.error) || "")) ? "atualize o Apps Script para ter cópias diárias" : ((j && j.error) || "falha ao ler as cópias"));
+        list = j.copias;
+      } catch (e) { showToast("Não deu certo: " + e.message); return; }
+      const br = (d) => d.split("-").reverse().join("/");
+      const o = ov(`<b style="font-size:18px">Cópias diárias</b>
+        <div class="mut" style="margin:6px 0 12px">Cada cópia mostra como tudo estava antes da primeira mudança daquele dia.</div>
+        ${list.length ? list.map(d => `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--ln)"><b>${esc(br(d))}</b><button type="button" class="bsm" data-copy="${esc(d)}">Restaurar</button></div>`).join("") : '<div class="mut">Nenhuma cópia ainda. A primeira é feita na próxima gravação.</div>'}`);
+      let armed = "";
+      o.addEventListener("click", async (e) => {
+        const b = e.target.closest("button[data-copy]");
+        if (!b) return;
+        const d = b.dataset.copy;
+        if (armed !== d) {
+          armed = d;
+          o.querySelectorAll("button[data-copy]").forEach(x => { x.textContent = x === b ? "Confirmar" : "Restaurar"; });
+          return;
+        }
+        b.disabled = true;
+        try {
+          const j = await gsPost(url, { pass, action: "copia", dia: d });
+          if (!j || !j.ok || !j.data || !Array.isArray(j.data.tx)) throw new Error((j && j.error) || "cópia inválida");
+          setState(j.data);
+          o.remove();
+          save(true, `Restaurou a cópia de ${br(d)}`);
+          draw();
+          showToast(`Cópia de ${br(d)} restaurada ✓`, () => undoToIndex(0));
+        } catch (err) { b.disabled = false; showToast("Não deu certo: " + err.message); }
+      });
+    }
+
+    /** Aplica o resultado da junção na tela e ajusta o Desfazer para não reverter o que veio de outro aparelho */
+    function applyMerged(L, M) {
+      const rebase = (e) => {
+        try { return { ...e, stateStr: JSON.stringify(mergeState(L, JSON.parse(e.stateStr), M)) }; } catch (err) { return null; }
+      };
+      undoStack = undoStack.map(rebase).filter(Boolean);
+      redoStack = redoStack.map(rebase).filter(Boolean);
+      const left = new Set([...M.tx, ...M.cartoes.items].map(x => x.id));
+      const gone = [...L.tx, ...L.cartoes.items].filter(x => !left.has(x.id)).length;
+      if (gone) {
+        undoStack.unshift({ id: "u" + Date.now(), ts: nowHM(), label: `Outro aparelho removeu ${gone} ite${gone === 1 ? "m" : "ns"}`, stateStr: JSON.stringify(L) });
+        if (undoStack.length > 15) undoStack.length = 15;
+      }
+      setState(M);
+      ensureStreakStatus(false, true);
+      syncUndoBaseline();
+      storeState(lastSavedStr);
+      persistUndoStack();
+      updateUndoIndicators();
+      draw();
+    }
+
+    /** Sincroniza: lê a planilha, junta com este aparelho, envia o que faltar e confere */
+    function gsSync(opts) {
+      const o = opts || {};
+      if (!isGsConnected()) return Promise.resolve(false);
+      if (gsRunning) { gsAgain = true; return gsRunning; }
+      gsRunning = gsSyncRun(o).finally(() => {
+        gsRunning = null;
+        if (gsAgain) { gsAgain = false; gsSchedule(200); }
+      });
+      return gsRunning;
+    }
+
+    async function gsSyncRun({ silent, force }) {
+      const { url, pass } = getGsCfg();
+      clearTimeout(gsPushTimer);
+      gsStatus = "busy";
+      gsLastPull = Date.now();
+      updateSyncIndicators();
+      const done = (msg) => {
         gsStatus = "ok";
         gsMsg = nowHM();
         updateSyncIndicators();
-        if (!silent) showToast("Planilha atualizada ✓");
+        if (!silent) showToast(msg || "Tudo sincronizado ✓");
         return true;
+      };
+      try {
+        const j = await gsRead(url, pass);
+        if (!j || !j.ok) throw new Error((j && j.error) || "falha ao ler a planilha");
+        if (getGsCfg().url !== url) return false;
+
+        const Rm = j.data && Array.isArray(j.data.tx) ? normSnap(j.data) : null;
+        const L = snapshot();
+        // Planilha vazia com dados aqui: nunca apaga o aparelho, reenvia
+        if (Rm && !(stateIsEmpty(Rm) && !stateIsEmpty(L))) {
+          const M = mergeState(gsBase, L, Rm);
+          if (canon(M) !== canon(L)) {
+            // Com uma janela aberta, espera fechar para não trocar os dados no meio da edição
+            if (!force && (document.querySelector(".ov") || dragState)) { gsSchedule(2000); return true; }
+            applyMerged(L, M);
+          }
+          if (canon(snapshot()) === canon(Rm)) {
+            commitGsBase(Rm);
+            gsTries = 0;
+            return done();
+          }
+        }
+
+        const S = snapshot();
+        const sent = canon(S);
+        gsTries = sent === gsLastSent ? gsTries + 1 : 0;
+        gsLastSent = sent;
+        if (gsTries >= 3) { gsLastSent = ""; gsTries = 0; throw new Error("a planilha não guardou tudo o que foi enviado"); }
+        const w = await gsPost(url, { pass, data: S, rev: j.rev });
+        if (w && w.conflito && gsConflicts < 5) {
+          // Alguém gravou entre a leitura e o envio: lê de novo, junta e reenvia
+          gsConflicts++;
+          gsLastSent = "";
+          gsSchedule(300 + Math.random() * 700);
+          return true;
+        }
+        gsConflicts = 0;
+        if (!w || !w.ok) throw new Error((w && w.error) || "falha ao gravar na planilha");
+        if (w.rev) { // o Apps Script novo já conferiu a gravação
+          commitGsBase(S);
+          gsTries = 0;
+          gsLastSent = "";
+          return done();
+        }
+        gsSchedule(3000); // relê para confirmar que nada se perdeu com outro aparelho gravando junto
+        return done();
       } catch (err) {
         gsStatus = "err";
         gsMsg = err && err.message ? err.message : "sem conexão";
         updateSyncIndicators();
-        if (!silent) showToast("Erro ao enviar para a planilha");
+        gsSchedule(45000);
+        if (!silent) showToast("Não sincronizou: " + gsMsg);
         return false;
       }
     }
 
-    /** Lê o estado salvo na planilha via Apps Script */
-    async function gsPull(silent) {
-      const { url, pass } = getGsCfg();
-      if (!url || !pass) return false;
-      gsStatus = "busy";
-      gsLastPull = Date.now();
-      updateSyncIndicators();
-      try {
-        const sep = url.includes("?") ? "&" : "?";
-        const res = await fetch(`${url}${sep}pass=${encodeURIComponent(pass)}&_t=${Date.now()}`, { cache: "no-store" });
-        const j = await res.json();
-        if (!j || !j.ok) throw new Error((j && j.error) || "Falha ao ler");
-        if (j.data && Array.isArray(j.data.tx)) {
-          setState(j.data);
-          ensureStreakStatus(false, false);
-          syncUndoBaseline();
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentPayload())); } catch (e) {}
-          gsStatus = "ok";
-          gsMsg = nowHM();
-          draw();
-          if (!silent) showToast("Dados puxados da planilha ✓");
-        } else {
-          // Planilha nova e vazia: envia os dados locais atuais
-          await gsPush(true);
-          if (!silent) showToast("Planilha inicializada com seus dados ✓");
-        }
-        return true;
-      } catch (err) {
-        gsStatus = "err";
-        gsMsg = err && err.message ? err.message : "sem conexão";
-        updateSyncIndicators();
-        if (!silent) showToast("Erro ao ler planilha: " + gsMsg);
-        return false;
-      }
-    }
+    const gsPush = (silent) => gsSync({ silent, force: !silent });
+    const gsPull = (silent) => gsSync({ silent, force: !silent });
 
     function normCartoes(c) {
       const ok = c && typeof c === "object";
@@ -4316,7 +4598,7 @@
         skipUndoRecord = true;
         setState(parsed);
         lastSavedStr = JSON.stringify(currentPayload());
-        try { localStorage.setItem(STORAGE_KEY, lastSavedStr); } catch (e) {}
+        storeState(lastSavedStr);
         persistUndoStack();
         if (isGsConnected()) {
           clearTimeout(gsPushTimer);
@@ -4351,17 +4633,27 @@
     }
 
     function initData() {
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
-      if (saved && Array.isArray(saved.tx) && saved.tx.length) {
-        setState(saved);
-      } else {
-        setState({ tx: SEED, rec: REC, inv: INV, cats: DEFC, userRules: [], disabledRules: [], cartoes: CARTOES_SEED });
+      const raw = lsGet(STORAGE_KEY);
+      const read = (str) => { try { const s = JSON.parse(str); return s && Array.isArray(s.tx) ? s : null; } catch (e) { return null; } };
+      const use = (s) => { try { setState(s); return true; } catch (e) { return false; } };
+      loadUndoStack();
+      loadGsBase();
+      const saved = read(raw);
+      if (!(saved && use(saved))) {
+        // Dados ausentes ou danificados: guarda o original e recupera a cópia boa mais recente
+        let recovered = false;
+        if (raw) {
+          lsSet(BROKEN_KEY, raw);
+          const copies = undoStack.map(u => read(u.stateStr)).concat(gsBase ? [gsBase] : []);
+          recovered = copies.some(s => s && use(s));
+        }
+        if (!recovered) setState({ tx: SEED, rec: REC, inv: INV, cats: DEFC, userRules: [], disabledRules: [], cartoes: CARTOES_SEED });
+        gsBase = null; // sem base, a planilha é somada, nunca apagada
+        if (raw) setTimeout(() => showToast(recovered ? "Seus dados estavam danificados. Recuperei a cópia mais recente ✓" : "Os dados deste aparelho estavam danificados. Importe um backup ou sincronize."), 400);
       }
       if (!tx.some(t => t.d.slice(0, 7) === mo) && tx.length) {
         mo = tx.map(t => t.d).sort().pop().slice(0, 7);
       }
-      loadUndoStack();
       syncUndoBaseline();
     }
 
@@ -4369,6 +4661,7 @@
     function save(immediatePush, undoLabel) {
       const payload = currentPayload();
       const newStr = JSON.stringify(payload);
+      storeState(newStr);
       if (!skipUndoRecord && lastSavedStr && newStr !== lastSavedStr) {
         const lbl = undoLabel || inferUndoLabel(lastSavedStr, payload);
         undoStack.unshift({ id: "u" + Date.now(), ts: nowHM(), label: lbl, stateStr: lastSavedStr });
@@ -4377,13 +4670,8 @@
         persistUndoStack();
       }
       lastSavedStr = newStr;
-      try { localStorage.setItem(STORAGE_KEY, newStr); } catch (e) {}
       updateUndoIndicators();
-      if (isGsConnected()) {
-        clearTimeout(gsPushTimer);
-        if (immediatePush) gsPush(true);
-        else gsPushTimer = setTimeout(() => gsPush(true), 900);
-      }
+      if (isGsConnected()) gsSchedule(immediatePush ? 50 : 900);
     }
 
     /* =========================================================================
@@ -4746,7 +5034,7 @@
           const dueDate = `${mon}-${String(dueDay).padStart(2, "0")}`;
           if (dueDate <= T0) return; // já entra em Pendências
           const key = norm(r.k || r.t);
-          if (monthTx.some(t => norm(t.t).includes(key))) return;
+          if (monthTx.some(t => recMatches(t, r))) return;
           const info = businessDueInfo(dueDate);
           if (info.level !== "ok") {
             out.push({ ...r, v: recEffectiveVal(r), month: mon, dueDate, dueInfo: info });
@@ -4756,12 +5044,30 @@
       return out.sort((a, b) => a.dueInfo.effectiveDue.localeCompare(b.dueInfo.effectiveDue));
     }
 
+    /** Diz se um lançamento é o pagamento/recebimento de uma conta fixa (palavra inteira e mesmo sinal: "Tim" não casa com "Ótimo") */
+    function recMatches(t, r) {
+      if (t.fromRec && t.fromRec === r.id) return true;
+      if ((t.v >= 0) !== (r.v >= 0)) return false;
+      if (t.fromRec && rec.some(x => x.id === t.fromRec)) return false;
+      const key = norm(r.k || r.t).trim();
+      if (!key) return false;
+      const s = norm(t.t);
+      const alnum = /[a-z0-9]/;
+      for (let i = s.indexOf(key); i >= 0; i = s.indexOf(key, i + 1)) {
+        const before = i === 0 || !alnum.test(s[i - 1]);
+        const nx = s[i + key.length];
+        const after = !nx || !alnum.test(nx) || key.length >= 5;
+        if (before && after) return true;
+      }
+      return false;
+    }
+
     /** Faturas de cartão não pagas vencendo nos próximos 3 dias úteis (ignora faturas antigas/históricas > 15 dias) */
     function getUpcomingDueInvoices() {
       const out = [];
       cartoes.invoices.forEach(invc => {
         if (invc.est || isInvoicePaid(invc)) return;
-        const payable = invPayable(invc);
+        const payable = invRemaining(invc);
         if (!(payable > 0)) return;
         const dueStr = dueOf(invc);
         if (!dueStr) return;
@@ -4820,7 +5126,7 @@
             <b class="${safeTotal < 0 ? "neg" : "pos"}" style="font-size:17px">${safeTotal >= 0 ? `${esc(R(perWeek))}<span style="font-size:12.5px">/sem</span>` : esc(R(safeTotal))}</b>
           </div>
           <div class="row" style="margin-top:2px">
-            <span class="mut" style="font-size:12px">${esc(detail)}</span>
+            <span class="mut" style="font-size:12px">${esc(detail)}${P.avg > 0 ? `<br>não inclui gastos variáveis (média ${esc(R(P.avg))}/mês)` : ""}</span>
             ${safeTotal >= 0 ? `<span class="mut" style="font-size:12px">total <b>${esc(R(safeTotal))}</b></span>` : '<span class="badge b-fora">saldo apertado</span>'}
           </div>
         </div>`;
@@ -4908,7 +5214,7 @@
       tx.forEach(t => {
         if (!isRealized(t)) return;
         if ((t.v >= 0 ? 1 : -1) !== wantSign) return;
-        const matched = (t.fromRec && t.fromRec === r.id) || norm(t.t).includes(key);
+        const matched = recMatches(t, r);
         if (!matched) return;
         const ym = t.d.slice(0, 7);
         if (!byMonth[ym] || Math.abs(t.v) > Math.abs(byMonth[ym])) byMonth[ym] = t.v;
@@ -4945,7 +5251,7 @@
           const dueDay = Math.min(r.day, maxDay);
           if (mon === cm && dueDay > todayDay) return;
           const key = norm(r.k || r.t);
-          if (monthTx.some(t => norm(t.t).includes(key))) return;
+          if (monthTx.some(t => recMatches(t, r))) return;
           out.push({ ...r, v: recEffectiveVal(r), month: mon, dueDate: `${mon}-${String(dueDay).padStart(2, "0")}` });
         });
       });
@@ -4984,7 +5290,7 @@
         const lastDay = new Date(y, mo2, 0).getDate();
 
         rec
-          .filter(r => !(r.sk || []).includes(m) && !mt.some(t => norm(t.t).includes(norm(r.k || r.t))))
+          .filter(r => !(r.sk || []).includes(m) && !mt.some(t => recMatches(t, r)))
           .forEach(r => {
             let d = `${m}-${String(Math.min(r.day, lastDay)).padStart(2, "0")}`;
             if (d < T0) d = T0;
@@ -5022,6 +5328,15 @@
       };
 
       return { ms, ev, avg, end };
+    }
+
+    /** Saldo no fim do mês descontando também a média de gastos variáveis (no mês atual, só o que ainda falta gastar da média) */
+    function endWithVar(P, m) {
+      const cm = T0.slice(0, 7);
+      const e = P.end(m);
+      if (m < cm) return e;
+      const spent = -sum(tx.filter(t => t.d.slice(0, 7) === cm && t.v < 0 && !NEUT.includes(t.c) && !FIXED.includes(t.c) && t.c !== "Cartão"), t => t.v);
+      return round2(e - Math.max(0, P.avg - spent) - P.avg * Math.max(0, monthDiff(cm, m)));
     }
 
     function series(P, rangeIdx) {
@@ -5481,6 +5796,25 @@
           out.push({ card, M, payMon, d, pred: cardInvoicePrediction(card, M, com, avg), paid });
         }
       });
+      // Faturas já fechadas e ainda não pagas também saem da conta (vencidas há mais de 15 dias ficam de fora, como nos avisos)
+      cartoes.invoices.forEach(i => {
+        if (i.open || i.est || isInvoicePaid(i) || !(invRemaining(i) > 0)) return;
+        const M = i.close.slice(0, 7);
+        if (out.some(s => s.card === i.card && s.M === M)) return;
+        const due = dueOf(i);
+        if ((Date.parse(T0) - Date.parse(due)) / 864e5 > 15) return;
+        const ovD = (cartoes.overDate || {})[`${i.card}|${M}`];
+        let d = ovD || due;
+        if (d < T0) d = T0;
+        if (d.slice(0, 7) > lastMon) return;
+        out.push({ card: i.card, M, payMon: due.slice(0, 7), d, pred: cardInvoicePrediction(i.card, M, com), paid: false });
+      });
+      // Pagamento parcial: só o que falta continua previsto
+      out.forEach(s => {
+        const i = s.pred.invc;
+        if (!i || s.paid || s.pred.overridden || !(invPaidAmount(i) > 0)) return;
+        s.pred.value = Math.max(0, round2(s.pred.value - invPaidAmount(i)));
+      });
       return out.sort((a, b) => a.d.localeCompare(b.d));
     }
 
@@ -5543,10 +5877,12 @@
     const invPayable = (i) => Number.isFinite(i.payable) ? i.payable : Math.max(0, round2(invCurrent(i) - (i.credit || 0)));
 
     let INV_PAY_MAP = null;
+    let INV_PAY_EXTRA = {};
 
     /** Mapeamento 1-para-1 entre faturas e pagamentos no extrato (suporta pagamento adiantado até 25 dias antes sem misturar meses!) */
     function buildInvoicePaymentMap() {
       const map = {};
+      const extra = {};
       const cards = [...new Set(cartoes.invoices.map(i => i.card))];
 
       cards.forEach(card => {
@@ -5598,9 +5934,23 @@
           if (pool.length) { map[invc.id] = pool[0]; usedTx.add(pool[0].id); }
           else map[invc.id] = null;
         });
+
+        // 4ª passada: fatura paga em mais de uma vez — soma os outros pagamentos do período
+        invs.forEach(invc => {
+          if (!map[invc.id]) return;
+          let missing = round2(invPayable(invc) + map[invc.id].v);
+          if (missing <= 0.05) return;
+          avail(invc, -25, 45).sort((a, b) => a.d.localeCompare(b.d)).forEach(x => {
+            if (missing <= 0.05 || usedTx.has(x.id) || -x.v > missing + 0.05) return;
+            (extra[invc.id] = extra[invc.id] || []).push(x);
+            usedTx.add(x.id);
+            missing = round2(missing + x.v);
+          });
+        });
       });
 
       INV_PAY_MAP = map;
+      INV_PAY_EXTRA = extra;
       return map;
     }
 
@@ -5609,7 +5959,21 @@
       const map = INV_PAY_MAP || buildInvoicePaymentMap();
       return map[invc.id] || null;
     }
-    const isInvoicePaid = (invc) => !!(invc && (invc.paidManual || invPayment(invc)));
+    /** Quanto já foi pago desta fatura (soma de todos os pagamentos ligados a ela) */
+    const invPaidAmount = (invc) => {
+      const p = invPayment(invc);
+      return p ? round2(-p.v - sum(INV_PAY_EXTRA[invc.id] || [], x => x.v)) : 0;
+    };
+    /** Paga = marcada à mão ou pagamento cobre o valor (tolera diferença de até R$ 5 ou 1%). Faturas antigas com pagamento seguem como pagas. */
+    const isInvoicePaid = (invc) => {
+      if (!invc) return false;
+      if (invc.paidManual) return true;
+      if (!invPayment(invc)) return false;
+      if ((Date.parse(T0) - Date.parse(dueOf(invc))) / 864e5 > 45) return true;
+      const val = invPayable(invc);
+      return round2(val - invPaidAmount(invc)) <= Math.max(5, val * 0.01);
+    };
+    const invRemaining = (invc) => isInvoicePaid(invc) ? 0 : Math.max(0, round2(invPayable(invc) - invPaidAmount(invc)));
 
     const dueOf = (i) => {
       if (i.due && (!i.close || i.due > i.close)) return i.due;
@@ -6797,9 +7161,11 @@
         const par = sum(its.filter(x => x.par), x => x.v);
         const expanded = openInv === invc.id;
         const payTx = invPayment(invc);
-        const paidFlag = !!(invc.paidManual || payTx);
+        const paidFlag = isInvoicePaid(invc);
         const payable = invPayable(invc);
-        const payBadge = payTx
+        const payBadge = payTx && !paidFlag
+          ? ` <span class="badge b-pend">Pago em parte · faltam ${esc(R(invRemaining(invc)))}</span>`
+          : payTx
           ? (isRealized(payTx) ? ' <span class="badge b-par">Paga</span>' : ' <span class="badge b-sched">Pagamento programado</span>')
           : (invc.paidManual
             ? ' <span class="badge b-par">Paga ✓</span>'
@@ -7544,7 +7910,7 @@
       const persist = () => {
         if (!skipPush) save(false);
         else {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentPayload())); } catch (e) {}
+          storeState(JSON.stringify(currentPayload()));
         }
       };
       if (game.shields > 0 && missed <= game.shields) {
@@ -8527,7 +8893,7 @@
                  const hasReal = invc.open && Number.isFinite(invc.realVal);
                  const cur = invCurrent(invc);
                  const payTx = invPayment(invc);
-                 const paidFlag = !!(invc.paidManual || payTx);
+                 const paidFlag = isInvoicePaid(invc);
                  const dueStr = dueOf(invc);
                  const dueYm = dueStr ? dueStr.slice(0, 7) : invPayMonth(invc);
                  const isEarly = payTx && payTx.d.slice(0, 7) < dueYm;
@@ -8537,6 +8903,8 @@
                  if (paidFlag) {
                    inlineMark = ' <span class="pos" title="Paga">✓</span>';
                    if (isEarly && payTx) subLine = `<span class="pos">paga adiantada (${esc(dmy(payTx.d))})</span>`;
+                 } else if (payTx) {
+                   subLine = `<span class="neg"><b>faltam ${esc(R(invRemaining(invc)))}</b></span> · vence ${esc(dmy(dueStr))}`;
                  } else if (invc.open) {
                    if (hasReal && Math.abs(diff) >= 0.01) {
                      subLine = diff > 0
@@ -8881,6 +9249,7 @@
                 <div class="big">${esc(R(Q.mn[1]))}</div>
                 <div class="mut">${mnd === T0 ? "é o saldo de hoje" : "em " + mnd.slice(8) + "/" + mnd.slice(5, 7)} · sem previsão de ficar no negativo ✓</div>
               </div>`}
+          ${P.avg > 0 ? `<div class="card"><div class="row"><span class="mut">Com seus gastos variáveis de costume (média ${esc(R(P.avg))}/mês), o fim de ${esc(mname(prevMonth))} ficaria em</span><b class="${endWithVar(P, prevMonth) < 0 ? "neg" : ""}" style="white-space:nowrap">${esc(R(endWithVar(P, prevMonth)))}</b></div><div class="mut" style="font-size:12px;margin-top:4px">Os valores abaixo contam só o que já está lançado ou é fixo.</div></div>` : ""}
           <div class="card">
             <b>Saldo ao longo do tempo</b>
             
@@ -9355,8 +9724,8 @@
           <button class="sv" data-a="gsSave">Salvar e sincronizar</button>
           ${connected ? `
             <div class="fl sm" style="margin-top:8px;margin-bottom:0">
-              <button data-a="gsPull">Puxar da planilha</button>
-              <button data-a="gsPush">Enviar para planilha</button>
+              <button data-a="gsPull">Sincronizar agora</button>
+              <button data-a="gsCopies">Cópias diárias</button>
             </div>
             <button class="dl" data-a="gsDisc" style="color:var(--mut)">Desconectar planilha</button>
           ` : ""}
@@ -9372,6 +9741,7 @@
             <button class="bp" style="background:#52636b" data-a="json">Salvar JSON</button>
             <button class="bp sec" data-a="imp">Importar</button>
           </div>
+          <div class="mut" style="margin-top:10px;font-size:12px;text-align:center">Finfin v${APP_VERSION}</div>
         </div>
       `);
 
@@ -9393,14 +9763,18 @@
           if (!u || !p) { showToast("Preencha a URL e a senha"); return; }
           lsSet(GS_URL_KEY, u);
           lsSet(GS_PASS_KEY, p);
+          loadGsBase();
           const ok = await gsPull(false);
           if (ok) { o.remove(); draw(); }
           return;
         }
         if (a === "gsPull") { await gsPull(false); return; }
-        if (a === "gsPush") { await gsPush(false); return; }
+        if (a === "gsCopies") { o.remove(); sheetCopiesModal(); return; }
+
         if (a === "gsDisc") {
-          lsDel(GS_URL_KEY); lsDel(GS_PASS_KEY);
+          clearTimeout(gsPushTimer);
+          lsDel(GS_URL_KEY); lsDel(GS_PASS_KEY); lsDel(GS_BASE_KEY);
+          gsBase = null;
           gsStatus = "idle"; gsMsg = "";
           o.remove(); draw(); showToast("Planilha desconectada");
           return;
@@ -9496,7 +9870,7 @@
 
       // Verifica se este lançamento pendente/programado veio de (ou corresponde a) uma conta fixa recorrente
       const matchedRec = (ed && !isRec && !isRealized(t))
-        ? rec.find(r => (t.fromRec && r.id === t.fromRec) || norm(t.t).includes(norm(r.k || r.t)))
+        ? (rec.find(r => t.fromRec && r.id === t.fromRec) || rec.find(r => recMatches(t, r)))
         : null;
 
       const invOpts = Object.entries(inv)
@@ -11281,7 +11655,8 @@
       buildInvoicePaymentMap();
       const due = dueOf(invc) || T0;
       const dueMs = Date.parse(due);
-      const val = invPayable(invc);
+      const already = isInvoicePaid(invc) ? 0 : invPaidAmount(invc);
+      const val = already > 0 ? invRemaining(invc) : invPayable(invc);
       const cardNorm = norm(invc.card);
       const usedByOther = {};
       cartoes.invoices.forEach(other => {
@@ -11361,7 +11736,7 @@
 
       const o = ov(`
         <b style="font-size:18px">Pagamento · ${cardDot(invc.card)}${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b>
-        <div class="mut" style="margin:3px 0 8px">Valor da fatura: <b>${esc(R(val))}</b> · fecha ${esc(dmy(invc.close))} · vence ${esc(dmy(due))}</div>
+        <div class="mut" style="margin:3px 0 8px">${already > 0 ? `Já pago ${esc(R(already))} de ${esc(R(invPayable(invc)))} · falta` : "Valor da fatura:"} <b>${esc(R(val))}</b> · fecha ${esc(dmy(invc.close))} · vence ${esc(dmy(due))}</div>
 
         <div class="aud-sec" style="margin-top:6px">
           <div class="row" style="margin-bottom:4px">
@@ -15281,7 +15656,7 @@
 
     const navSyncBtn = document.getElementById("navSyncBtn");
     if (navSyncBtn) navSyncBtn.addEventListener("click", () => {
-      if (!isGsConnected() || gsStatus === "err") { closeNav(); settingsModal(); }
+      if (!isGsConnected()) { closeNav(); settingsModal(); }
       else { gsPull(false); }
     });
 
@@ -15315,6 +15690,21 @@
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkNewDay(); });
       window.addEventListener("focus", checkNewDay);
       window.addEventListener("pageshow", checkNewDay);
+      window.addEventListener("online", () => { if (isGsConnected()) gsSchedule(500); });
+      // Outra aba do mesmo navegador salvou: adota a versão dela para não gravar por cima
+      window.addEventListener("storage", (e) => {
+        if (e.key !== STORAGE_KEY || !e.newValue || e.newValue === lastSavedStr) return;
+        try {
+          const s = JSON.parse(e.newValue);
+          if (!s || !Array.isArray(s.tx)) return;
+          setState(s);
+          loadGsBase();
+          loadUndoStack();
+          syncUndoBaseline();
+          updateUndoIndicators();
+          draw();
+        } catch (err) {}
+      });
 
       if (window.visualViewport) {
         window.visualViewport.addEventListener("resize", fitOverlayToViewport);
