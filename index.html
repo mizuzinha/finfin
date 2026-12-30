@@ -628,6 +628,47 @@
     .hero.h2 { background: var(--hb2); }
     .pend-card { background: linear-gradient(90deg, var(--warn-bg), var(--card-glass) 62%); }
 
+    /* Vencendo nos próximos dias: uma linha por conta */
+    .due-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--ln); }
+    .due-row:first-of-type { margin-top: 8px; }
+    .due-main { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; cursor: pointer; }
+    .due-main .badge { margin-left: 0; }
+    .due-nm { font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .due-row .bsm { flex: none; min-height: 36px; }
+
+    /* Gráfico de uso dos cartões */
+    :root { --cb-san: #ec0000; --cb-nub: #820ad1; --cb-ita: #ff6200; --cb-out: #7d8598; }
+    :root[data-theme="dark"] { --cb-san: #e5342b; --cb-nub: #9b5cf0; --cb-ita: #e8791c; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --cb-san: #e5342b; --cb-nub: #9b5cf0; --cb-ita: #e8791c; }
+    }
+    .cch-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .cch-top .fl { margin: 0; min-width: 168px; }
+    .cch-rd { min-height: 84px; }
+    .cch-rd .big { margin: 2px 0; }
+    .cch-parts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin-top: 4px; }
+    .cch-parts span { display: inline-flex; align-items: center; gap: 5px; }
+    .cch-parts i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .cch-box { display: flex; margin-top: 12px; }
+    .cch-ax { position: relative; flex: none; width: 38px; height: 150px; font-size: 11px; color: var(--mut); }
+    .cch-ax span { position: absolute; right: 7px; transform: translateY(50%); white-space: nowrap; }
+    .cch-plot { position: relative; flex: 1; min-width: 0; display: flex; }
+    .cch-ln { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--ln); pointer-events: none; }
+    .cch-col {
+      position: relative; flex: 1; min-width: 0; padding: 0; margin: 0; border: 0; border-radius: 8px;
+      background: transparent; color: var(--mut); font: inherit; font-size: 11px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; touch-action: pan-y;
+    }
+    .cch-col.on { background: color-mix(in srgb, var(--ac) 16%, transparent); color: var(--tx); font-weight: 700; }
+    .cch-col:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
+    .cch-bar { width: 62%; max-width: 30px; height: 150px; display: flex; flex-direction: column-reverse; gap: 2px; }
+    .cch-bar i { display: block; flex: none; min-height: 1px; }
+    .cch-bar i:last-child { border-radius: 4px 4px 0 0; }
+    .cch-col.open .cch-bar { opacity: .55; }
+    .cch-col small { font-size: inherit; height: 32px; padding-top: 4px; line-height: 13px; white-space: nowrap; }
+    .cch-ft { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
+    .priv #app .cch-ax { filter: blur(6px); }
+
     /* Privacidade: borra só dinheiro e gráficos, nunca ícones nem logos */
     .priv #app svg { filter: none; }
     .priv #app svg[data-chart-id] { filter: blur(6px); }
@@ -2547,6 +2588,9 @@
       #app.app-enter { animation: none !important; }
     }
 
+  </style>
+  <!-- Visual só do modo Mar -->
+  <style data-modo="mar">
     /* Popover flutuante (Tooltip/Popover com borda pontilhada — Zero Layout Shift) */
     .fin-pop {
       position: fixed;
@@ -2770,6 +2814,692 @@
       white-space: nowrap;
     }
 
+  </style>
+  <!-- Visual só do modo RPG -->
+  <style data-modo="rpg" media="not all">
+    /* =========================================================================
+       FINFIN RPG: TAVERNA TURQUESA + NEON GAMER PIXEL ART (COLORIDO COM CONTRASTE)
+       ========================================================================= */
+    :root,
+    :root[data-theme="dark"] {
+      --bg: #041822;
+      --bg2: #082433;
+      --card: #0a293a;
+      --card-glass: rgba(9, 34, 48, .88);
+      --card-ln: rgba(47, 245, 220, .38);
+      --nav-glass: rgba(6, 24, 36, .97);
+      --ctrl-bg: rgba(10, 38, 54, .92);
+      --seg-bg: rgba(5, 20, 30, .86);
+      --tx: #f0fcff;
+      --mut: #94c8d8;
+      --ln: rgba(56, 217, 245, .24);
+      --ac: #2ff5dc;
+      --acd: #73ffed;
+      --ac2: rgba(47, 245, 220, .15);
+      --blue: #5ca8ff;
+      --pink: #ff5d9e;
+      --neg: #ff66a3;
+      --pos: #3cf2a6;
+      --warn: #ffd166;
+      --warn-bg: rgba(255, 93, 158, .16);
+      --gold: #ffd166;
+      --xp: #c49cff;
+      --shd: 0 6px 0 rgba(2, 12, 20, .78), 0 0 22px rgba(47, 245, 220, .12);
+      --hb: linear-gradient(135deg, rgba(10, 56, 74, .94), rgba(14, 44, 78, .92) 56%, rgba(28, 34, 72, .92));
+      --hb2: linear-gradient(135deg, rgba(14, 48, 76, .94), rgba(8, 60, 72, .92));
+      --ht: #ffffff;
+      --hm: #b0e0ec;
+      --on-ac: #041c24;
+      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .20), rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, #2ff5dc, #38b6ff 62%, #8b6eff);
+      --btn-shd: inset 0 2px 0 rgba(255, 255, 255, .42), 0 4px 0 rgba(2, 12, 20, .78), 0 0 14px rgba(47, 245, 220, .28);
+      --btn-tshd: none;
+      --title-col: #73ffed;
+      --title-grad: linear-gradient(125deg, #ffe999, #3cf5df 52%, #7ad6ff);
+      --title-shd: 3px 3px 0 #021018, 0 0 12px rgba(47, 245, 220, .42);
+      --title-shd-px: 3px 3px 0 #021018, 0 0 12px rgba(47, 245, 220, .42);
+      --title-glow: drop-shadow(3px 3px 0 #021018) drop-shadow(0 0 10px rgba(47, 245, 220, .36));
+      --title-glow-px: drop-shadow(3px 3px 0 #021018) drop-shadow(0 0 10px rgba(47, 245, 220, .36));
+      --top-mist: linear-gradient(180deg, rgba(4, 22, 34, .84) 0%, rgba(4, 22, 34, .34) 56%, rgba(4, 22, 34, 0) 100%);
+      --bnav-bg: linear-gradient(180deg, #092c3b, #051c28);
+      --bnav-ln: rgba(47, 245, 220, .40);
+      --bnav-ic: #7ec4d2;
+      --bnav-on: #2ff5dc;
+    }
+
+    .sea-bg {
+      background-color: #031520 !important;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Crect x='18' y='22' width='3' height='3' fill='%23ffd166' opacity='.78'/%3E%3Crect x='96' y='14' width='2' height='2' fill='%232ff5dc' opacity='.80'/%3E%3Crect x='138' y='44' width='3' height='3' fill='%23c49cff' opacity='.62'/%3E%3Crect x='46' y='78' width='2' height='2' fill='%23ffffff' opacity='.55'/%3E%3Crect x='122' y='108' width='3' height='3' fill='%23ffd166' opacity='.72'/%3E%3Crect x='24' y='132' width='3' height='3' fill='%232ff5dc' opacity='.68'/%3E%3Crect x='78' y='142' width='2' height='2' fill='%23ff66a3' opacity='.70'/%3E%3Cpath d='M72 48h2v4h4v2h-4v4h-2v-4h-4v-2h4z' fill='%232ff5dc' opacity='.48'/%3E%3Cpath d='M132 132h2v3h3v2h-3v3h-2v-3h-3v-2h3z' fill='%23ffd166' opacity='.44'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 68% 42% at 14% 8%, rgba(255, 206, 92, .22), transparent 60%),
+        radial-gradient(ellipse 68% 46% at 86% 12%, rgba(47, 245, 220, .30), transparent 60%),
+        radial-gradient(ellipse 76% 48% at 50% 54%, rgba(16, 152, 168, .26), transparent 68%),
+        radial-gradient(ellipse 78% 42% at 24% 92%, rgba(255, 93, 158, .18), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(47, 245, 220, .048) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(56, 217, 245, .044) 0 1px, transparent 1px 28px),
+        linear-gradient(180deg, #052030 0%, #041926 48%, #072638 100%) !important;
+      background-size: 160px 160px, cover, cover, cover, cover, auto, auto, cover !important;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat !important;
+    }
+    .sea-bg::after {
+      background: radial-gradient(circle at 50% 45%, transparent 50%, rgba(2, 10, 18, .48) 100%) !important;
+    }
+
+    /* Barras estilo HP de Chefão nas Categorias e Escudos de Mana */
+    .bar {
+      height: 10px;
+      border-radius: 4px;
+      background: rgba(5, 3, 14, .78);
+      border: 1.5px solid rgba(255, 255, 255, .18);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, .45);
+    }
+    .bar i {
+      border-radius: 2px;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .32), 0 0 8px rgba(47, 245, 220, .28);
+    }
+    .stk {
+      height: 13px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255, 255, 255, .20);
+      background: rgba(5, 3, 14, .78);
+    }
+
+    .card {
+      border-radius: 10px;
+      border: 2px solid var(--card-ln);
+      box-shadow: inset 0 0 0 1px rgba(159, 122, 234, .22), 0 5px 0 rgba(5, 3, 14, .78), 0 0 18px rgba(47, 245, 220, .08);
+    }
+    .card.hero {
+      border-color: rgba(255, 209, 102, .52);
+      box-shadow: inset 0 0 0 1px rgba(47, 245, 220, .28), 0 6px 0 rgba(5, 3, 14, .82), 0 0 26px rgba(159, 122, 234, .24);
+    }
+    .topbar-title {
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      text-shadow: none !important;
+      filter: var(--title-glow-px) !important;
+    }
+    .ib, .fl {
+      border-radius: 9px;
+      border-color: rgba(47, 245, 220, .32);
+    }
+    .fl .seg-thumb { border-radius: 7px; }
+    .bp, .sv, .bsm, .m-pill { border-radius: 9px; }
+    .fab {
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, .45);
+      box-shadow: 0 5px 0 rgba(5, 3, 14, .82), 0 0 22px rgba(47, 245, 220, .42);
+    }
+    .d20-btn {
+      color: var(--gold) !important;
+      border-color: rgba(255, 209, 102, .55) !important;
+      background: linear-gradient(135deg, rgba(255, 209, 102, .18), rgba(159, 122, 234, .22)) !important;
+      box-shadow: 0 3px 0 rgba(5, 3, 14, .75), 0 0 12px rgba(255, 209, 102, .22);
+    }
+
+    .rpg-hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(255, 209, 102, .30);
+    }
+    .rpg-class { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .rpg-lv {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9.5px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #ffd166, #ff9f43);
+      color: #160a28;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, .5);
+      flex: none;
+    }
+    .rpg-title {
+      font-family: 'Silkscreen', monospace;
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: .03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rpg-bars {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, .14);
+    }
+    .rpg-bar-row { display: grid; gap: 4px; }
+    .rpg-bar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; font-size: 11.5px; }
+    .rpg-bar-head .rpg-bar-tag { white-space: nowrap; flex: none; }
+    .rpg-bar-head .mut { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .rpg-bar-tag { font-family: 'Press Start 2P', monospace; font-size: 9px; letter-spacing: .04em; }
+    .rpg-bar-tag.hp { color: #3cf2a6; }
+    .rpg-bar-tag.hp-low { color: #ff5d9e; }
+    .rpg-bar-tag.xp { color: #c09cff; }
+    .rpg-track {
+      height: 11px;
+      border-radius: 4px;
+      background: rgba(5, 3, 14, .72);
+      border: 1.5px solid rgba(255, 255, 255, .20);
+      overflow: hidden;
+      position: relative;
+    }
+    .rpg-fill {
+      display: block;
+      height: 100%;
+      transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .36);
+    }
+    .rpg-fill.hp-ok { background: linear-gradient(90deg, #16c784, #2ff5dc); }
+    .rpg-fill.hp-mid { background: linear-gradient(90deg, #f59e0b, #ffd166); }
+    .rpg-fill.hp-low { background: linear-gradient(90deg, #e11d48, #ff5d9e); animation: hpPulse 1.2s ease-in-out infinite; }
+    .rpg-fill.xp-fill { background: linear-gradient(90deg, #7c3aed, #2ff5dc); }
+    @keyframes hpPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
+
+    .rpg-buffs {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .rpg-buffs::-webkit-scrollbar { display: none; }
+    .rpg-buff {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(47, 245, 220, .38);
+      background: rgba(47, 245, 220, .12);
+      color: #8ffff1;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: none;
+    }
+    @media (max-width: 520px) {
+      .rpg-buff { font-size: 10.5px; padding: 3.5px 7px; gap: 3px; }
+    }
+    .rpg-buff.debuff { border-color: rgba(255, 93, 158, .50); background: rgba(255, 77, 141, .16); color: #ff9ec4; }
+    .rpg-buff.gold { border-color: rgba(255, 209, 102, .50); background: rgba(255, 209, 102, .14); color: #ffe294; }
+    .rpg-buff.active { outline: 2px solid #ffffff; outline-offset: 1px; }
+    .fin-pop {
+      background: #082636;
+      border: 1.5px dotted #2ff5dc;
+      box-shadow: 0 8px 0 rgba(2, 12, 20, .75), 0 0 22px rgba(47, 245, 220, .28);
+      border-radius: 9px;
+    }
+    .fin-pop::after { background: #082636; }
+
+    .boss-bar {
+      height: 7px;
+      border-radius: 3px;
+      background: rgba(5, 3, 14, .75);
+      border: 1px solid rgba(255, 255, 255, .18);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .boss-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--bank-c, #ff4d8d), #ffd166); }
+    .badge.b-boss-win {
+      background: linear-gradient(135deg, #16c784, #2ff5dc);
+      color: #071920;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      letter-spacing: .02em;
+    }
+
+    .xp-float {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      color: var(--gold);
+      text-shadow: 2px 2px 0 #070312, 0 0 12px rgba(255, 209, 102, .65);
+      pointer-events: none;
+      z-index: 60;
+      animation: xpRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes xpRise {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -58px) scale(0.95); }
+    }
+
+    .d20-stage { clear: both; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 6px 2px 6px; text-align: center; box-sizing: border-box; }
+    .d20-arena { position: relative; width: 164px; height: 164px; display: grid; place-items: center; margin: 6px 0 10px; cursor: pointer; }
+    .d20-glow {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(47, 245, 220, .38), rgba(159, 122, 234, .22) 55%, transparent 72%);
+      filter: blur(10px);
+    }
+    .d20-die { position: relative; width: 132px; height: 132px; display: grid; place-items: center; user-select: none; will-change: transform; }
+    .d20-die svg { width: 132px; height: 132px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .58)) drop-shadow(0 0 16px rgba(47, 245, 220, .42)); }
+    .d20-num {
+      position: absolute;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 25px;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #090418, 0 0 10px rgba(47, 245, 220, .75);
+      pointer-events: none;
+    }
+    .d20-die.rolling { animation: d20Tumble 1550ms cubic-bezier(0.20, 0.85, 0.28, 1.04); }
+    .d20-die.crit .d20-num { color: #ffd166; text-shadow: 2px 2px 0 #1c0b2e, 0 0 16px rgba(255, 209, 102, .95); }
+    .d20-die.fumble .d20-num { color: #ff5d9e; text-shadow: 2px 2px 0 #1c0b2e, 0 0 16px rgba(255, 77, 141, .95); }
+    @keyframes d20Tumble {
+      0%   { transform: translate3d(-18px, -32px, 0) rotate(0deg) scale(0.76); }
+      18%  { transform: translate3d(14px, 12px, 0) rotate(140deg) scale(1.12); }
+      36%  { transform: translate3d(-12px, -20px, 0) rotate(295deg) scale(0.92); }
+      54%  { transform: translate3d(8px, 10px, 0) rotate(455deg) scale(1.08); }
+      72%  { transform: translate3d(-5px, -8px, 0) rotate(595deg) scale(0.96); }
+      88%  { transform: translate3d(2px, 4px, 0) rotate(690deg) scale(1.03); }
+      100% { transform: translate3d(0, 0, 0) rotate(720deg) scale(1); }
+    }
+    .d20-kind-tag {
+      display: inline-block;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-bottom: 6px;
+      background: rgba(47, 245, 220, .16);
+      color: var(--acd);
+      border: 1px solid rgba(47, 245, 220, .35);
+    }
+    .d20-kind-tag.quest {
+      background: rgba(255, 209, 102, .16);
+      color: var(--gold);
+      border-color: rgba(255, 209, 102, .45);
+    }
+    .d20-tier { font-family: 'Silkscreen', monospace; font-size: 16px; color: var(--gold); letter-spacing: .04em; margin-bottom: 6px; }
+    .d20-tier.fumble { color: #ff5d9e; }
+    .d20-tier.ok { color: #2ff5dc; }
+    .d20-quest-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(10, 6, 26, .78);
+      border: 1.5px solid rgba(47, 245, 220, .35);
+      text-align: left;
+      margin: 6px 0 10px;
+    }
+    .d20-quest-box b { color: var(--acd); font-size: 14px; }
+    .d20-quest-box p { margin: 5px 0 0; font-size: 13.5px; color: var(--tx); line-height: 1.45; }
+
+    /* Popover flutuante (Tooltip/Popover com borda pontilhada — Zero Layout Shift) */
+    .fin-pop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      max-width: min(300px, calc(100vw - 24px));
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--tx);
+      border: 1.5px dotted var(--ac);
+      box-shadow: 0 12px 28px rgba(4, 20, 34, .28), 0 2px 6px rgba(0, 0, 0, .14);
+      font-size: 12.5px;
+      line-height: 1.42;
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 6px, 0) scale(0.96);
+      transition: opacity 160ms ease, transform 200ms var(--ease-spring);
+    }
+    .fin-pop.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .fin-pop::after {
+      content: "";
+      position: absolute;
+      left: var(--arrow-x, 50%);
+      width: 10px;
+      height: 10px;
+      background: var(--card);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .fin-pop.pos-top::after {
+      bottom: -6px;
+      border-right: 1.5px dotted var(--ac);
+      border-bottom: 1.5px dotted var(--ac);
+    }
+    .fin-pop.pos-bottom::after {
+      top: -6px;
+      border-left: 1.5px dotted var(--ac);
+      border-top: 1.5px dotted var(--ac);
+    }
+
+    .bkp-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .bkp-row .bp {
+      margin: 0;
+      padding: 9px 6px;
+      font-size: 12.5px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       FINFIN RPG DIA (100% HTML/CSS · VERDE ÁGUA MENTA TIFFANY + CONTRASTE COLORIDO)
+       ========================================================================= */
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+      --bg: #d2f6f3;
+      --bg2: #e8fcfb;
+      --card: #f9fffe;
+      --card-glass: rgba(250, 255, 254, .85);
+      --card-ln: rgba(16, 168, 158, .42);
+      --nav-glass: rgba(242, 253, 252, .97);
+      --ctrl-bg: rgba(248, 255, 254, .90);
+      --seg-bg: rgba(196, 240, 238, .78);
+      --tx: #082e38;
+      --mut: #356774;
+      --ln: rgba(16, 163, 154, .24);
+      --ac: #10a898;
+      --acd: #08726a;
+      --ac2: rgba(16, 168, 152, .15);
+      --blue: #1992b8;
+      --pink: #e13b78;
+      --neg: #d93672;
+      --pos: #0b8a6c;
+      --warn: #c77700;
+      --warn-bg: rgba(255, 218, 234, .78);
+      --gold: #b86e00;
+      --xp: #7450eb;
+      --shd: 0 4px 0 rgba(7, 74, 84, .16), 0 8px 20px rgba(10, 128, 128, .10);
+      --hb: linear-gradient(135deg, rgba(196, 252, 246, .92), rgba(206, 240, 255, .90) 54%, rgba(232, 228, 255, .88));
+      --hb2: linear-gradient(135deg, rgba(204, 242, 255, .92), rgba(198, 252, 242, .90));
+      --ht: #062a36;
+      --hm: #235d6e;
+      --on-ac: #ffffff;
+      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, #0ea89a, #1789a8);
+      --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .48), 0 3px 0 rgba(7, 68, 82, .22), 0 4px 12px rgba(16, 168, 158, .24);
+      --btn-tshd: 0 1px 1px rgba(6, 46, 56, .22);
+      --title-col: #066368;
+      --title-grad: linear-gradient(135deg, #054d54, #0d8d82);
+      --title-shd: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(16, 178, 160, .20);
+      --title-shd-px: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(16, 178, 160, .20);
+      --title-glow: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96));
+      --title-glow-px: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96));
+      --top-mist: linear-gradient(180deg, rgba(220, 252, 249, .82) 0%, rgba(220, 252, 249, .30) 56%, rgba(220, 252, 249, 0) 100%);
+      --bnav-bg: linear-gradient(180deg, #c0f5ed, #a2ebe4);
+      --bnav-ln: rgba(10, 148, 142, .32);
+      --bnav-ic: #246c74;
+      --bnav-on: #04595e;
+      }
+    :root:not([data-theme="dark"]) .sea-bg {
+      background-color: #cef5f3 !important;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Crect x='18' y='22' width='3' height='3' fill='%23f59e0b' opacity='.72'/%3E%3Crect x='96' y='14' width='3' height='3' fill='%23ffffff' opacity='.95'/%3E%3Crect x='138' y='44' width='3' height='3' fill='%238b5cf6' opacity='.52'/%3E%3Crect x='46' y='78' width='2' height='2' fill='%230aa69a' opacity='.55'/%3E%3Crect x='122' y='108' width='3' height='3' fill='%23f59e0b' opacity='.66'/%3E%3Crect x='24' y='132' width='3' height='3' fill='%23ffffff' opacity='.92'/%3E%3Crect x='78' y='142' width='3' height='3' fill='%23ec4899' opacity='.55'/%3E%3Cpath d='M72 48h2v4h4v2h-4v4h-2v-4h-4v-2h4z' fill='%23ffffff' opacity='.92'/%3E%3Cpath d='M132 132h2v3h3v2h-3v3h-2v-3h-3v-2h3z' fill='%23f59e0b' opacity='.62'/%3E%3Cpath d='M30 88h2v3h3v2h-3v3h-2v-3h-3v-2h3z' fill='%230ea5a4' opacity='.46'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 66% 40% at 14% 8%, rgba(255, 224, 130, .42), transparent 58%),
+        radial-gradient(ellipse 70% 46% at 86% 12%, rgba(92, 242, 228, .55), transparent 62%),
+        radial-gradient(ellipse 74% 48% at 52% 54%, rgba(132, 226, 255, .44), transparent 66%),
+        radial-gradient(ellipse 74% 42% at 22% 92%, rgba(255, 168, 210, .30), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(10, 152, 146, .055) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(18, 168, 188, .052) 0 1px, transparent 1px 28px),
+        linear-gradient(180deg, #dcfcf9 0%, #c6f3f6 52%, #b5ebf2 100%) !important;
+      background-size: 160px 160px, cover, cover, cover, cover, auto, auto, cover !important;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat !important;
+    }
+    :root:not([data-theme="dark"]) .sea-bg::after {
+      background: radial-gradient(circle at 50% 45%, transparent 52%, rgba(10, 140, 148, .12) 100%) !important;
+    }
+    :root:not([data-theme="dark"]) .card {
+      border: 2px solid var(--card-ln);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .88), 0 4px 0 rgba(7, 78, 88, .16), 0 6px 18px rgba(10, 128, 132, .08);
+    }
+    :root:not([data-theme="dark"]) .card.hero {
+      border-color: rgba(214, 148, 16, .52);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .88), 0 5px 0 rgba(12, 92, 98, .18), 0 8px 22px rgba(22, 163, 144, .14);
+    }
+    :root:not([data-theme="dark"]) .topbar-title {
+      filter: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96)) !important;
+    }
+    :root:not([data-theme="dark"]) .bar, :root:not([data-theme="dark"]) .stk, :root:not([data-theme="dark"]) .rpg-track, :root:not([data-theme="dark"]) .boss-bar {
+      background: rgba(8, 108, 114, .15);
+      border-color: rgba(8, 108, 114, .26);
+      box-shadow: inset 0 1px 3px rgba(6, 56, 66, .12);
+    }
+    :root:not([data-theme="dark"]) .rpg-hud-top {
+      border-bottom-color: rgba(184, 110, 0, .30);
+    }
+    :root:not([data-theme="dark"]) .rpg-bars {
+      border-top-color: rgba(10, 138, 136, .18);
+    }
+    :root:not([data-theme="dark"]) .rpg-bar-tag.hp { color: #098a6a; }
+    :root:not([data-theme="dark"]) .rpg-bar-tag.hp-low { color: #d93672; }
+    :root:not([data-theme="dark"]) .rpg-bar-tag.xp { color: #6c46e0; }
+    :root:not([data-theme="dark"]) .rpg-lv {
+      background: linear-gradient(135deg, #ffd166, #f59e0b);
+      color: #24143a;
+      box-shadow: 0 2px 0 rgba(124, 72, 8, .28);
+    }
+    :root:not([data-theme="dark"]) .rpg-buff {
+      border-color: rgba(16, 168, 152, .42);
+      background: rgba(255, 255, 255, .78);
+      color: #06635e;
+    }
+    :root:not([data-theme="dark"]) .rpg-buff.debuff {
+      border-color: rgba(217, 54, 114, .44);
+      background: rgba(255, 228, 240, .88);
+      color: #9e1a4d;
+    }
+    :root:not([data-theme="dark"]) .rpg-buff.gold {
+      border-color: rgba(196, 130, 12, .44);
+      background: rgba(255, 246, 212, .88);
+      color: #824f00;
+    }
+    :root:not([data-theme="dark"]) .rpg-buff.active { outline-color: #10a898; }
+    :root:not([data-theme="dark"]) .fin-pop {
+      background: #f8fffe;
+      color: #082e38;
+      border: 1.5px dotted #10a898;
+      box-shadow: 0 6px 0 rgba(7, 78, 88, .16), 0 10px 24px rgba(10, 96, 106, .16);
+    }
+    :root:not([data-theme="dark"]) .fin-pop::after { background: #f8fffe; }
+    :root:not([data-theme="dark"]) .d20-btn {
+      color: #a86200 !important;
+      border-color: rgba(196, 130, 12, .48) !important;
+      background: linear-gradient(135deg, rgba(255, 238, 180, .86), rgba(206, 248, 244, .88)) !important;
+      box-shadow: 0 3px 0 rgba(10, 86, 94, .18);
+    }
+    :root:not([data-theme="dark"]) .fab {
+      border-color: rgba(255, 255, 255, .86);
+      box-shadow: 0 4px 0 rgba(7, 72, 84, .26), 0 8px 18px rgba(16, 168, 152, .30);
+    }
+    :root:not([data-theme="dark"]) .d20-quest-box {
+      background: #eafbfa;
+      border-color: rgba(16, 168, 152, .42);
+    }
+    :root:not([data-theme="dark"]) .d20-tier { color: #a86200; }
+    :root:not([data-theme="dark"]) .d20-tier.ok { color: #0a876c; }
+    :root:not([data-theme="dark"]) .d20-tier.fumble { color: #d93672; }
+    :root:not([data-theme="dark"]) .d20-kind-tag {
+      background: rgba(16, 168, 152, .16);
+      color: #06635e;
+      border-color: rgba(16, 168, 152, .36);
+    }
+    :root:not([data-theme="dark"]) .d20-kind-tag.quest {
+      background: rgba(245, 158, 11, .18);
+      color: #8a5200;
+      border-color: rgba(196, 130, 12, .42);
+    }
+    :root:not([data-theme="dark"]) .xp-float {
+      color: #b86e00;
+      text-shadow: 2px 2px 0 #ffffff, 0 0 10px rgba(255, 209, 102, .70);
+    }
+    }
+    :root[data-theme="light"] {
+      --bg: #d2f6f3;
+      --bg2: #e8fcfb;
+      --card: #f9fffe;
+      --card-glass: rgba(250, 255, 254, .85);
+      --card-ln: rgba(16, 168, 158, .42);
+      --nav-glass: rgba(242, 253, 252, .97);
+      --ctrl-bg: rgba(248, 255, 254, .90);
+      --seg-bg: rgba(196, 240, 238, .78);
+      --tx: #082e38;
+      --mut: #356774;
+      --ln: rgba(16, 163, 154, .24);
+      --ac: #10a898;
+      --acd: #08726a;
+      --ac2: rgba(16, 168, 152, .15);
+      --blue: #1992b8;
+      --pink: #e13b78;
+      --neg: #d93672;
+      --pos: #0b8a6c;
+      --warn: #c77700;
+      --warn-bg: rgba(255, 218, 234, .78);
+      --gold: #b86e00;
+      --xp: #7450eb;
+      --shd: 0 4px 0 rgba(7, 74, 84, .16), 0 8px 20px rgba(10, 128, 128, .10);
+      --hb: linear-gradient(135deg, rgba(196, 252, 246, .92), rgba(206, 240, 255, .90) 54%, rgba(232, 228, 255, .88));
+      --hb2: linear-gradient(135deg, rgba(204, 242, 255, .92), rgba(198, 252, 242, .90));
+      --ht: #062a36;
+      --hm: #235d6e;
+      --on-ac: #ffffff;
+      --btn-grad: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 48%), linear-gradient(135deg, #0ea89a, #1789a8);
+      --btn-shd: inset 0 1px 0 rgba(255, 255, 255, .48), 0 3px 0 rgba(7, 68, 82, .22), 0 4px 12px rgba(16, 168, 158, .24);
+      --btn-tshd: 0 1px 1px rgba(6, 46, 56, .22);
+      --title-col: #066368;
+      --title-grad: linear-gradient(135deg, #054d54, #0d8d82);
+      --title-shd: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(16, 178, 160, .20);
+      --title-shd-px: 2px 2px 0 rgba(255, 255, 255, .95), 0 0 8px rgba(16, 178, 160, .20);
+      --title-glow: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96));
+      --title-glow-px: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96));
+      --top-mist: linear-gradient(180deg, rgba(220, 252, 249, .82) 0%, rgba(220, 252, 249, .30) 56%, rgba(220, 252, 249, 0) 100%);
+      --bnav-bg: linear-gradient(180deg, #c0f5ed, #a2ebe4);
+      --bnav-ln: rgba(10, 148, 142, .32);
+      --bnav-ic: #246c74;
+      --bnav-on: #04595e;
+    }
+    :root[data-theme="light"] .sea-bg {
+      background-color: #cef5f3 !important;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Crect x='18' y='22' width='3' height='3' fill='%23f59e0b' opacity='.72'/%3E%3Crect x='96' y='14' width='3' height='3' fill='%23ffffff' opacity='.95'/%3E%3Crect x='138' y='44' width='3' height='3' fill='%238b5cf6' opacity='.52'/%3E%3Crect x='46' y='78' width='2' height='2' fill='%230aa69a' opacity='.55'/%3E%3Crect x='122' y='108' width='3' height='3' fill='%23f59e0b' opacity='.66'/%3E%3Crect x='24' y='132' width='3' height='3' fill='%23ffffff' opacity='.92'/%3E%3Crect x='78' y='142' width='3' height='3' fill='%23ec4899' opacity='.55'/%3E%3Cpath d='M72 48h2v4h4v2h-4v4h-2v-4h-4v-2h4z' fill='%23ffffff' opacity='.92'/%3E%3Cpath d='M132 132h2v3h3v2h-3v3h-2v-3h-3v-2h3z' fill='%23f59e0b' opacity='.62'/%3E%3Cpath d='M30 88h2v3h3v2h-3v3h-2v-3h-3v-2h3z' fill='%230ea5a4' opacity='.46'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 66% 40% at 14% 8%, rgba(255, 224, 130, .42), transparent 58%),
+        radial-gradient(ellipse 70% 46% at 86% 12%, rgba(92, 242, 228, .55), transparent 62%),
+        radial-gradient(ellipse 74% 48% at 52% 54%, rgba(132, 226, 255, .44), transparent 66%),
+        radial-gradient(ellipse 74% 42% at 22% 92%, rgba(255, 168, 210, .30), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(10, 152, 146, .055) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(18, 168, 188, .052) 0 1px, transparent 1px 28px),
+        linear-gradient(180deg, #dcfcf9 0%, #c6f3f6 52%, #b5ebf2 100%) !important;
+      background-size: 160px 160px, cover, cover, cover, cover, auto, auto, cover !important;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat !important;
+    }
+    :root[data-theme="light"] .sea-bg::after {
+      background: radial-gradient(circle at 50% 45%, transparent 52%, rgba(10, 140, 148, .12) 100%) !important;
+    }
+    :root[data-theme="light"] .card {
+      border: 2px solid var(--card-ln);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .88), 0 4px 0 rgba(7, 78, 88, .16), 0 6px 18px rgba(10, 128, 132, .08);
+    }
+    :root[data-theme="light"] .card.hero {
+      border-color: rgba(214, 148, 16, .52);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .88), 0 5px 0 rgba(12, 92, 98, .18), 0 8px 22px rgba(22, 163, 144, .14);
+    }
+    :root[data-theme="light"] .topbar-title {
+      filter: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96)) !important;
+    }
+    :root[data-theme="light"] .bar, :root[data-theme="light"] .stk, :root[data-theme="light"] .rpg-track, :root[data-theme="light"] .boss-bar {
+      background: rgba(8, 108, 114, .15);
+      border-color: rgba(8, 108, 114, .26);
+      box-shadow: inset 0 1px 3px rgba(6, 56, 66, .12);
+    }
+    :root[data-theme="light"] .rpg-hud-top {
+      border-bottom-color: rgba(184, 110, 0, .30);
+    }
+    :root[data-theme="light"] .rpg-bars {
+      border-top-color: rgba(10, 138, 136, .18);
+    }
+    :root[data-theme="light"] .rpg-bar-tag.hp { color: #098a6a; }
+    :root[data-theme="light"] .rpg-bar-tag.hp-low { color: #d93672; }
+    :root[data-theme="light"] .rpg-bar-tag.xp { color: #6c46e0; }
+    :root[data-theme="light"] .rpg-lv {
+      background: linear-gradient(135deg, #ffd166, #f59e0b);
+      color: #24143a;
+      box-shadow: 0 2px 0 rgba(124, 72, 8, .28);
+    }
+    :root[data-theme="light"] .rpg-buff {
+      border-color: rgba(16, 168, 152, .42);
+      background: rgba(255, 255, 255, .78);
+      color: #06635e;
+    }
+    :root[data-theme="light"] .rpg-buff.debuff {
+      border-color: rgba(217, 54, 114, .44);
+      background: rgba(255, 228, 240, .88);
+      color: #9e1a4d;
+    }
+    :root[data-theme="light"] .rpg-buff.gold {
+      border-color: rgba(196, 130, 12, .44);
+      background: rgba(255, 246, 212, .88);
+      color: #824f00;
+    }
+    :root[data-theme="light"] .rpg-buff.active { outline-color: #10a898; }
+    :root[data-theme="light"] .fin-pop {
+      background: #f8fffe;
+      color: #082e38;
+      border: 1.5px dotted #10a898;
+      box-shadow: 0 6px 0 rgba(7, 78, 88, .16), 0 10px 24px rgba(10, 96, 106, .16);
+    }
+    :root[data-theme="light"] .fin-pop::after { background: #f8fffe; }
+    :root[data-theme="light"] .d20-btn {
+      color: #a86200 !important;
+      border-color: rgba(196, 130, 12, .48) !important;
+      background: linear-gradient(135deg, rgba(255, 238, 180, .86), rgba(206, 248, 244, .88)) !important;
+      box-shadow: 0 3px 0 rgba(10, 86, 94, .18);
+    }
+    :root[data-theme="light"] .fab {
+      border-color: rgba(255, 255, 255, .86);
+      box-shadow: 0 4px 0 rgba(7, 72, 84, .26), 0 8px 18px rgba(16, 168, 152, .30);
+    }
+    :root[data-theme="light"] .d20-quest-box {
+      background: #eafbfa;
+      border-color: rgba(16, 168, 152, .42);
+    }
+    :root[data-theme="light"] .d20-tier { color: #a86200; }
+    :root[data-theme="light"] .d20-tier.ok { color: #0a876c; }
+    :root[data-theme="light"] .d20-tier.fumble { color: #d93672; }
+    :root[data-theme="light"] .d20-kind-tag {
+      background: rgba(16, 168, 152, .16);
+      color: #06635e;
+      border-color: rgba(16, 168, 152, .36);
+    }
+    :root[data-theme="light"] .d20-kind-tag.quest {
+      background: rgba(245, 158, 11, .18);
+      color: #8a5200;
+      border-color: rgba(196, 130, 12, .42);
+    }
+    :root[data-theme="light"] .xp-float {
+      color: #b86e00;
+      text-shadow: 2px 2px 0 #ffffff, 0 0 10px rgba(255, 209, 102, .70);
+    }
+
+
+  </style>
+  <!-- Base dos dois modos (continuação) -->
+  <style>
     /* =========================================================================
        MENU LATERAL ORGANIZADO (BLOCOS + PICTOGRAMAS JAPONESES) & PÁGINA DE XP
        ========================================================================= */
@@ -3586,8 +4316,73 @@
     }
     .xp-rule-row b { color: var(--acd); white-space: nowrap; }
 
-
   </style>
+  <style data-modo="rpg" media="not all">
+    .card.hero.sw-card {
+      border: 2px solid rgba(47, 245, 220, .52);
+      box-shadow: inset 0 0 0 1px rgba(47, 245, 220, .20), 0 6px 0 rgba(2, 12, 20, .82), 0 0 26px rgba(47, 245, 220, .18);
+    }
+    .sw-portrait {
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(47, 245, 220, .24) 0%, rgba(28, 130, 152, .10) 56%, transparent 78%),
+        rgba(4, 22, 34, .72);
+      border-color: rgba(47, 245, 220, .38);
+    }
+    .sw-stat-track {
+      border-radius: 4px;
+      background: rgba(5, 3, 14, .72);
+      border: 1px solid rgba(255, 255, 255, .18);
+    }
+    .sw-stat-fill { border-radius: 2px; }
+    .sw-stat-k { font-family: 'Silkscreen', monospace; font-size: 10px; }
+    .shield-pill { border-radius: 6px; }
+    .mis-row.is-done .mis-ic { border-radius: 6px; }
+    :root[data-theme="light"] .card.hero.sw-card {
+      border-color: rgba(16, 168, 152, .52);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .88), 0 5px 0 rgba(12, 92, 98, .18), 0 8px 22px rgba(22, 163, 144, .14);
+    }
+    :root[data-theme="light"] .sw-portrait {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(16, 184, 168, .22) 0%, rgba(132, 226, 255, .16) 58%, transparent 78%),
+        rgba(232, 252, 250, .86);
+      border-color: rgba(16, 168, 152, .38);
+    }
+    :root[data-theme="light"] .sw-stat-track {
+      background: rgba(8, 108, 114, .14);
+      border-color: rgba(8, 108, 114, .24);
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .card.hero.sw-card {
+        border-color: rgba(16, 168, 152, .52);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .88), 0 5px 0 rgba(12, 92, 98, .18), 0 8px 22px rgba(22, 163, 144, .14);
+      }
+      :root:not([data-theme="dark"]) .sw-portrait {
+        background:
+          radial-gradient(circle at 50% 42%, rgba(16, 184, 168, .22) 0%, rgba(132, 226, 255, .16) 58%, transparent 78%),
+          rgba(232, 252, 250, .86);
+        border-color: rgba(16, 168, 152, .38);
+      }
+      :root:not([data-theme="dark"]) .sw-stat-track {
+        background: rgba(8, 108, 114, .14);
+        border-color: rgba(8, 108, 114, .24);
+      }
+    }
+  </style>
+  <script>
+    /* Liga o visual do modo escolhido antes de a página aparecer */
+    window.paintModeCss = function (modo) {
+      document.documentElement.setAttribute("data-modo", modo);
+      document.querySelectorAll("style[data-modo]").forEach(function (s) {
+        s.media = s.getAttribute("data-modo") === modo ? "all" : "not all";
+      });
+    };
+    (function () {
+      var m = null;
+      try { m = localStorage.getItem("fin_mode"); } catch (e) {}
+      window.paintModeCss(m === "rpg" ? "rpg" : "mar");
+    })();
+  </script>
 </head>
 <body>
   <div class="sea-bg" aria-hidden="true"></div>
@@ -3602,7 +4397,7 @@
   <nav class="tabs" aria-label="Navegação principal">
     <div class="nav-brand">
       <img src="./coin.jpeg?v=5" onerror="this.onerror=null;this.src='./oinc.jpeg'" alt="Finfin">
-      <div><b>Finfin</b><div class="mut" style="font-size:11.5px;line-height:1.1">Modo Mar</div></div>
+      <div data-brand><b>Finfin</b><div class="mut" style="font-size:11.5px;line-height:1.1">Modo Mar</div></div>
     </div>
 
     <div class="nav-desk-main">
@@ -3667,7 +4462,11 @@
        ========================================================================= */
     const STORAGE_KEY = "fin2026c";
     const THEME_KEY = "fin_theme";
-    const FONT_KEY = "fin_disp_font";
+    const MODE_KEY = "fin_mode"; // "mar" | "rpg"
+    let RPG = document.documentElement.dataset.modo === "rpg";
+    /** Texto (ou trecho) conforme o modo ativo */
+    const porModo = (mar, rpg) => RPG ? rpg : mar;
+    const fontKey = () => porModo("fin_disp_font", "fin_rpg_font");
     const PRIV_KEY = "fin-privacy";
     const BKP_KEY = "fin-last-backup";
     const GS_URL_KEY = "fin_gs_url";
@@ -3675,7 +4474,7 @@
     const UNDO_KEY = "fin_undo_v1";
     const GS_BASE_KEY = "fin_gs_base_v1";
     const BROKEN_KEY = "fin2026c_danificado";
-    const APP_VERSION = "2.1";
+    const APP_VERSION = "2.3";
 
     const FIXED = ["Contas"];
     const NEUT = ["Investimento", "Saldo inicial"];
@@ -4003,6 +4802,9 @@
     let cardFilter = "all";
     let cardMonth = "atual"; // "atual" | "YYYY-MM"
     let cardCatScope = "open"; // "open" | "all"
+    let cardChartCard = "all";  // cartão mostrado no gráfico quando a aba está em "Todos"
+    let cardChartSpan = "12";   // "6" | "12" | "all"
+    let cardChartPick = "";     // mês tocado no gráfico
     let openInv = null;
     let cardCat = null;
     let showFuture = false;
@@ -4699,22 +5501,87 @@
       }
     }
 
-    const DISP_FONTS = [
+    const DISP_FONTS_RPG = [
+      { id: "silkscreen", name: "Silkscreen", tag: "pixel RPG nítida (padrão)", stack: "'Silkscreen', 'DM Sans', monospace", wt: "700", size: "28px", mob: "23px", ls: "0.04em", pSize: "17px", pixel: true },
+      { id: "press2p", name: "Press Start 2P", tag: "arcade 8-bit clássico", stack: "'Press Start 2P', monospace", wt: "400", size: "20px", mob: "16px", ls: "0.02em", pSize: "13px", pixel: true },
+      { id: "sora", name: "Sora", tag: "geométrica bold", stack: "'Sora', 'DM Sans', sans-serif", wt: "800", size: "26px", mob: "22px", ls: "0.10em", pSize: "18px", pixel: false }
+    ];
+    const DISP_FONTS_MAR = [
       { id: "sora", name: "Sora", tag: "geométrica bold e espaçada (padrão)", stack: "'Sora', 'DM Sans', sans-serif", wt: "800", size: "28px", mob: "24px", ls: "0.10em", pSize: "19px", pixel: false },
       { id: "fraunces", name: "Fraunces", tag: "serifa editorial forte", stack: "'Fraunces', Georgia, serif", wt: "800", size: "29px", mob: "25px", ls: "0.08em", pSize: "20px", pixel: false },
       { id: "silkscreen", name: "Silkscreen", tag: "bitmap game (com sombra 45°)", stack: "'Silkscreen', 'DM Sans', monospace", wt: "700", size: "30px", mob: "26px", ls: "0.03em", pSize: "17px", pixel: true },
       { id: "press2p", name: "Press Start 2P", tag: "arcade 8-bit (com sombra 45°)", stack: "'Press Start 2P', monospace", wt: "400", size: "22px", mob: "18px", ls: "0.02em", pSize: "13px", pixel: true }
     ];
 
+    const dispFonts = () => porModo(DISP_FONTS_MAR, DISP_FONTS_RPG);
+
+    /** Ícones e nomes do menu no modo RPG (os do Mar são os que já estão no HTML) */
+    const MENU_RPG = {
+      brand: `<b>Finfin RPG</b><div class="mut" style="font-size:11.5px;line-height:1.1">Taverna</div>`,
+      side: {
+        home: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.6 2.3c-.2 2.4-2.1 3.7-3.4 5.4-1.2 1.6-1.9 3.2-1.9 5.1 0 2.7 2.1 4.7 4.7 4.7s4.7-2 4.7-4.7c0-2.1-.9-3.9-2.2-5.4-.3 1.2-1 2.1-2 2.5.4-1.9.8-4.7.1-7.6zm-.6 13.4c-1.2 0-2.1-.9-2.1-2.1 0-1.1.7-2 1.8-2.9.2 1 .8 1.7 1.6 2.1.5.3.8.8.8 1.4 0 .8-.9 1.5-2.1 1.5z"/><path d="M5.2 18.2l13.6 2.6a1 1 0 0 1-.4 2L4.8 20.2a1 1 0 0 1 .4-2z"/><path d="M18.8 18.2L5.2 20.8a1 1 0 0 0 .4 2l13.6-2.6a1 1 0 0 0-.4-2z"/></svg><span>Diário</span>`,
+        list: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V21l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21V3.5zm3 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg><span>Taverna</span>`,
+        prev: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm-1.4 3.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zm4.8 4.4l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1zM7 18.8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.4a1.8 1.8 0 0 1-1.8 1.8H8.8A1.8 1.8 0 0 1 7 19.2v-.4z"/></svg><span>Oráculo</span>`,
+        cards: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.3 3.7a1 1 0 0 0-.7-.3h-3.4a1 1 0 0 0-.7.3L12 7.2 8.5 3.7a1 1 0 0 0-.7-.3H4.4a1 1 0 0 0-1 1v3.4c0 .27.1.52.3.7l5.8 5.8-2.1 2.1-1.2-1.2a1 1 0 1 0-1.4 1.4l1.2 1.2-1.9 1.9a1.2 1.2 0 1 0 1.7 1.7l1.9-1.9 1.2 1.2a1 1 0 1 0 1.4-1.4l-1.2-1.2 2.1-2.1 2.1 2.1-1.2 1.2a1 1 0 1 0 1.4 1.4l1.2-1.2 1.9 1.9a1.2 1.2 0 1 0 1.7-1.7l-1.9-1.9 1.2-1.2a1 1 0 1 0-1.4-1.4l-1.2 1.2-2.1-2.1 5.8-5.8a1 1 0 0 0 .3-.7V4.4a1 1 0 0 0-.3-.7z"/></svg><span>Chefões</span>`,
+        inv: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 4.5A3.5 3.5 0 0 0 1.5 8v2.5h21V8A3.5 3.5 0 0 0 19 4.5H5zm-3.5 7.5v6.5A2.5 2.5 0 0 0 4 21h16a2.5 2.5 0 0 0 2.5-2.5V12H15v1.6a1.4 1.4 0 0 1-1.4 1.4h-3.2A1.4 1.4 0 0 1 9 13.6V12H1.5zm9 0v1.5h3V12h-3z"/></svg><span>Baús</span>`,
+        cats: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.2l8.2 3.2c.5.2.8.67.8 1.2v5.3c0 5-3.4 8.7-8.5 10.1a1.8 1.8 0 0 1-1 0C6.4 20.6 3 16.9 3 11.9V6.6c0-.53.3-1 .8-1.2L12 2.2zm0 3.3l-1.4 3.8-3.8 1.4 3.8 1.4L12 16l1.4-3.9 3.8-1.4-3.8-1.4L12 5.5z"/></svg><span>Escudos e Regras</span><span class="nav-chev">›</span>`
+      },
+      bot: {
+        home: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12.6 2.3c-.2 2.4-2.1 3.7-3.4 5.4-1.2 1.6-1.9 3.2-1.9 5.1 0 2.7 2.1 4.7 4.7 4.7s4.7-2 4.7-4.7c0-2.1-.9-3.9-2.2-5.4-.3 1.2-1 2.1-2 2.5.4-1.9.8-4.7.1-7.6zm-.6 13.4c-1.2 0-2.1-.9-2.1-2.1 0-1.1.7-2 1.8-2.9.2 1 .8 1.7 1.6 2.1.5.3.8.8.8 1.4 0 .8-.9 1.5-2.1 1.5z"/><path d="M5.2 18.2l13.6 2.6a1 1 0 0 1-.4 2L4.8 20.2a1 1 0 0 1 .4-2z"/><path d="M18.8 18.2L5.2 20.8a1 1 0 0 0 .4 2l13.6-2.6a1 1 0 0 0-.4-2z"/></svg><i class="bn-dot"></i>`,
+        list: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.5A1.5 1.5 0 0 1 6.5 2h11A1.5 1.5 0 0 1 19 3.5V21l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21V3.5zm3 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg><i class="bn-dot"></i>`,
+        prev: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm-1.4 3.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zm4.8 4.4l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1zM7 18.8a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.4a1.8 1.8 0 0 1-1.8 1.8H8.8A1.8 1.8 0 0 1 7 19.2v-.4z"/></svg><i class="bn-dot"></i>`,
+        cards: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.3 3.7a1 1 0 0 0-.7-.3h-3.4a1 1 0 0 0-.7.3L12 7.2 8.5 3.7a1 1 0 0 0-.7-.3H4.4a1 1 0 0 0-1 1v3.4c0 .27.1.52.3.7l5.8 5.8-2.1 2.1-1.2-1.2a1 1 0 1 0-1.4 1.4l1.2 1.2-1.9 1.9a1.2 1.2 0 1 0 1.7 1.7l1.9-1.9 1.2 1.2a1 1 0 1 0 1.4-1.4l-1.2-1.2 2.1-2.1 2.1 2.1-1.2 1.2a1 1 0 1 0 1.4 1.4l1.2-1.2 1.9 1.9a1.2 1.2 0 1 0 1.7-1.7l-1.9-1.9 1.2-1.2a1 1 0 1 0-1.4-1.4l-1.2 1.2-2.1-2.1 5.8-5.8a1 1 0 0 0 .3-.7V4.4a1 1 0 0 0-.3-.7z"/></svg><i class="bn-dot"></i>`,
+        inv: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 4.5A3.5 3.5 0 0 0 1.5 8v2.5h21V8A3.5 3.5 0 0 0 19 4.5H5zm-3.5 7.5v6.5A2.5 2.5 0 0 0 4 21h16a2.5 2.5 0 0 0 2.5-2.5V12H15v1.6a1.4 1.4 0 0 1-1.4 1.4h-3.2A1.4 1.4 0 0 1 9 13.6V12H1.5zm9 0v1.5h3V12h-3z"/></svg><i class="bn-dot"></i>`
+      },
+      lbl: { home: "Diário", list: "Taverna", prev: "Oráculo", cards: "Chefões", inv: "Baús" }
+    };
+    let MENU_MAR = null;
+
+    /** Aplica o modo ativo ao menu, título e fonte. O visual de cada modo está nos blocos <style data-modo> */
+    function paintMode() {
+      const nav = document.querySelector(".tabs"), bot = document.querySelector(".bnav");
+      const brand = nav.querySelector("[data-brand]");
+      const eachBtn = (root, fn) => root.querySelectorAll("button[data-t]").forEach(b => { if (MENU_RPG[root === nav ? "side" : "bot"][b.dataset.t]) fn(b, b.dataset.t); });
+      if (!MENU_MAR) {
+        MENU_MAR = { brand: brand.innerHTML, side: {}, bot: {}, lbl: {} };
+        eachBtn(nav, (b, t) => { MENU_MAR.side[t] = b.innerHTML; });
+        eachBtn(bot, (b, t) => { MENU_MAR.bot[t] = b.innerHTML; MENU_MAR.lbl[t] = b.title; });
+      }
+      const M = porModo(MENU_MAR, MENU_RPG);
+      window.paintModeCss(porModo("mar", "rpg"));
+      brand.innerHTML = M.brand;
+      eachBtn(nav, (b, t) => { b.innerHTML = M.side[t]; });
+      eachBtn(bot, (b, t) => { b.innerHTML = M.bot[t]; b.title = M.lbl[t]; b.setAttribute("aria-label", M.lbl[t]); });
+      nav.querySelector('[data-nav-act="mode-mar"]').classList.toggle("on", !RPG);
+      nav.querySelector('[data-nav-act="mode-rpg"]').classList.toggle("on", RPG);
+      document.title = porModo("Finfin", "Finfin RPG · Diário");
+      const appT = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (appT) appT.setAttribute("content", porModo("Finfin", "Finfin RPG"));
+      applyDispFont(lsGet(fontKey()));
+    }
+
+    /** Troca Mar <-> RPG na hora, sem recarregar e sem sair da tela atual */
+    function setMode(rpg) {
+      if (rpg === RPG) { closeNav(); return; }
+      RPG = rpg;
+      lsSet(MODE_KEY, porModo("mar", "rpg"));
+      paintMode();
+      applyTheme(lsGet(THEME_KEY));
+      draw();
+      closeNav();
+      showToast(porModo("Modo Mar", "Modo RPG"));
+    }
+
     function applyDispFont(id) {
-      const pick = DISP_FONTS.find(f => f.id === id) || DISP_FONTS[0];
+      const fonts = dispFonts();
+      const pick = fonts.find(f => f.id === id) || fonts[0];
       document.documentElement.style.setProperty("--font-disp", pick.stack);
       document.documentElement.style.setProperty("--font-disp-wt", pick.wt || "800");
       document.documentElement.style.setProperty("--font-disp-size", pick.size || "28px");
       document.documentElement.style.setProperty("--font-disp-mob", pick.mob || "24px");
       document.documentElement.style.setProperty("--font-disp-ls", pick.ls || "0.08em");
       document.documentElement.setAttribute("data-font-kind", pick.pixel ? "pixel" : "clean");
-      lsSet(FONT_KEY, pick.id);
+      lsSet(fontKey(), pick.id);
     }
 
     function applyTheme(pref) {
@@ -4726,7 +5593,7 @@
         lsDel(THEME_KEY);
       }
       const meta = document.getElementById("metaTheme");
-      if (meta) meta.setAttribute("content", isDarkActive() ? "#041320" : "#16a390");
+      if (meta) meta.setAttribute("content", isDarkActive() ? porModo("#041320", "#041822") : porModo("#16a390", "#c6f3f6"));
       updateNavThemeLabel();
     }
 
@@ -5113,8 +5980,8 @@
 
       const detail = payIdx >= 0
         ? (outBefore > 0
-          ? `já descontando ${R(outBefore)} antes do salário (${dmy(nextDate)})`
-          : `sem contas antes do salário (${dmy(nextDate)})`)
+          ? `já descontando ${R(outBefore)} até ${dmy(nextDate)}`
+          : `sem contas até ${dmy(nextDate)}`)
         : (outBefore > 0
           ? `já descontando ${R(outBefore)} até ${dmy(nextDate)}`
           : `sem contas pendentes até ${dmy(nextDate)}`);
@@ -5123,11 +5990,11 @@
         <div class="hero-safe">
           <div class="row">
             <span class="mut">Folga até ${esc(nextLabel)} (${esc(wkTxt)})</span>
-            <b class="${safeTotal < 0 ? "neg" : "pos"}" style="font-size:17px">${safeTotal >= 0 ? `${esc(R(perWeek))}<span style="font-size:12.5px">/sem</span>` : esc(R(safeTotal))}</b>
+            <b class="${safeTotal < 0 ? "neg" : "pos"}" style="font-size:17px">${safeTotal >= 0 ? `${esc(R(perWeek))}${weeksLeft === 1 ? "" : '<span style="font-size:12.5px">/sem</span>'}` : esc(R(safeTotal))}</b>
           </div>
           <div class="row" style="margin-top:2px">
-            <span class="mut" style="font-size:12px">${esc(detail)}${P.avg > 0 ? `<br>não inclui gastos variáveis (média ${esc(R(P.avg))}/mês)` : ""}</span>
-            ${safeTotal >= 0 ? `<span class="mut" style="font-size:12px">total <b>${esc(R(safeTotal))}</b></span>` : '<span class="badge b-fora">saldo apertado</span>'}
+            <span class="mut" style="font-size:12px">${esc(detail)}${P.avg > 0 ? " · sem contar variáveis" : ""}</span>
+            ${safeTotal >= 0 ? (weeksLeft === 1 ? "" : `<span class="mut" style="font-size:12px;white-space:nowrap">total <b>${esc(R(safeTotal))}</b></span>`) : '<span class="badge b-fora">saldo apertado</span>'}
           </div>
         </div>`;
     }
@@ -5141,29 +6008,26 @@
       return `
         <div class="card ${hasUrgent ? "due-urgent-card" : "due-soon-card"}">
           <div class="row">
-            <b>${hasUrgent ? "⚠️ Atenção aos vencimentos" : "⏰ Vencendo nos próximos dias"}</b>
+            <b>${hasUrgent ? porModo("⚠️ Atenção aos vencimentos", "⚔️ Missões Urgentes!") : porModo("⏰ Vencendo nos próximos dias", "📜 Missões Próximas")}</b>
             <span class="mut">${invs.length + bills.length} ite${invs.length + bills.length === 1 ? "m" : "ns"}</span>
           </div>
-          ${invs.map(({ invc, payable, dueInfo }) => `
-            <div class="pend-row">
-              <div class="m" style="min-width:0;cursor:pointer" data-go-inv="${esc(invc.id)}" data-go-card="${esc(invc.card)}">
-                <div style="font-weight:700">${cardDot(invc.card)}${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))} <span class="badge ${dueInfo.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(dueInfo.badge)}</span></div>
-                <div class="mut">${esc(dueInfo.shortMsg)} · <b>${esc(R(payable))}</b></div>
+          ${invs.map(({ invc, payable, dueStr, dueInfo }) => `
+            <div class="due-row">
+              <div class="due-main" data-go-inv="${esc(invc.id)}" data-go-card="${esc(invc.card)}" title="Fatura de ${esc(invDisplayMonth(invc, true))}, vence ${esc(dmy(dueStr))}">
+                <span class="due-nm">${cardDot(invc.card)}${esc(invc.card)}${invs.filter(x => x.invc.card === invc.card).length > 1 ? ` · ${esc(invDisplayMonth(invc, true))}` : ""}</span>
+                <b>${esc(R(payable))}</b>
+                <span class="badge ${dueInfo.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(dueInfo.badge)}</span>
               </div>
-              <div class="pend-btns">
-                <button class="bsm ${dueInfo.btnClass}" data-pay-inv="${esc(invc.id)}">Vincular / Pagar</button>
-              </div>
+              <button class="bsm ${dueInfo.btnClass}" data-pay-inv="${esc(invc.id)}">Pagar</button>
             </div>`).join("")}
           ${bills.map(b => `
-            <div class="pend-row">
-              <div class="m" style="min-width:0">
-                <div style="font-weight:700">${icon(b.c)} ${esc(b.t)} <span class="badge ${b.dueInfo.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(b.dueInfo.badge)}</span></div>
-                <div class="mut">${esc(b.dueInfo.shortMsg)} · estimado <b>${esc(R(Math.abs(b.v)))}</b></div>
+            <div class="due-row">
+              <div class="due-main" data-confirm-rec="${esc(b.id)}" data-due="${esc(T0)}" title="Tocar para informar o valor real">
+                <span class="due-nm">${icon(b.c)} ${esc(b.t)}</span>
+                <b>${esc(R(Math.abs(b.v)))} <span class="mut" aria-hidden="true">✎</span></b>
+                <span class="badge ${b.dueInfo.level === "soon" ? "b-due-soon" : "b-due-urgent"}">${esc(b.dueInfo.badge)}</span>
               </div>
-              <div class="pend-btns">
-                <button class="bsm ${b.dueInfo.btnClass}" data-quick-rec="${esc(b.id)}" data-due="${esc(T0)}">Paguei</button>
-                <button class="bsm" data-confirm-rec="${esc(b.id)}" data-due="${esc(T0)}">Valor real</button>
-              </div>
+              <button class="bsm ${b.dueInfo.btnClass}" data-quick-rec="${esc(b.id)}" data-due="${esc(T0)}">Paguei</button>
             </div>`).join("")}
         </div>`;
     }
@@ -6366,8 +7230,11 @@
     const privBtn = () => `<button class="ib" data-action="toggle-priv" aria-label="Modo privacidade" aria-pressed="${privOn}" title="Modo privacidade">${eyeSvg(privOn)}</button>`;
     const undoBtn = () => undoStack.length ? `<button class="ib" data-action="open-undo" aria-label="Desfazer ações" title="Desfazer (${undoStack.length})">↩</button>` : "";
 
+    const D20_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/><polygon points="12 6 17.5 15.5 6.5 15.5"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="21" y1="7" x2="17.5" y2="15.5"/><line x1="3" y1="7" x2="6.5" y2="15.5"/><line x1="12" y1="22" x2="17.5" y2="15.5"/><line x1="12" y1="22" x2="6.5" y2="15.5"/></svg>';
+
     function topHeader(title, showMonthNav) {
-      const left = `<div class="topbar-left"><span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
+      const d20Btn = RPG ? `<button type="button" class="ib d20-btn" data-action="roll-d20" aria-label="Oráculo Rápido D20" title="Oráculo Rápido (dados reais)">${D20_SVG}</button>` : "";
+      const left = `<div class="topbar-left">${d20Btn}<span id="topSyncSlot" style="display:contents">${topSyncPillHtml()}</span></div>`;
       const right = `<div class="topbar-right">${menuBtn()}</div>`;
       const tStr = String(title || "Finfin");
       const tCls = tStr.length > 15 ? " is-long" : (tStr.length >= 12 ? " is-med" : "");
@@ -6831,7 +7698,7 @@
       const lim = goals.limits || {};
       const keys = Object.keys(lim).filter(k => lim[k] > 0 && cats.some(c => c.id === k));
       if (!keys.length) {
-        return `<div class="card"><b>Metas do mês</b>
+        return `<div class="card"><b>${porModo("Metas do mês", "🛡️ Escudos de Mana")}</b>
           <div class="mut" style="margin:2px 0 4px">Defina tetos para seus gastos variáveis.</div>
           <button class="bp" data-action="goals-edit">Definir metas</button></div>`;
       }
@@ -6846,7 +7713,7 @@
       }
       const rows = keys.map(k => ({ k, spent: bd[k] || 0, lim: lim[k] })).sort((a, b) => b.spent / b.lim - a.spent / a.lim);
       return `<div class="card">
-        <div class="row"><b>Metas do mês</b><button class="bk" style="padding:0" data-action="goals-edit">Editar</button></div>
+        <div class="row"><b>${porModo("Metas do mês", "🛡️ Escudos de Mana")}</b><button class="bk" style="padding:0" data-action="goals-edit">Editar</button></div>
         ${dayPct !== null ? `<div class="mut" style="margin:2px 0 4px">Dia ${todayDay} · ${dayPct}% do mês</div>` : ""}
         ${rows.map(x => {
           const pct = x.spent / x.lim * 100;
@@ -6854,7 +7721,7 @@
           return `<div class="cat" data-open-cat="${esc(x.k)}">
             <div class="row"><span>${icon(x.k)} ${esc(cn(x.k))}</span><span><b>${esc(R(x.spent))}</b> <span class="mut">de ${esc(R(x.lim))}</span></span></div>
             <div class="bar"><i style="width:${Math.min(pct, 100).toFixed(1)}%;background:${col}"></i>${dayPct !== null ? `<em class="bar-day" style="left:${dayPct}%"></em>` : ""}</div>
-            <div class="mut">${pct >= 100 ? `estourou ${esc(R(round2(x.spent - x.lim)))}` : `resta ${esc(R(round2(x.lim - x.spent)))}`} · ${Math.round(pct)}%</div>
+            <div class="mut">${pct >= 100 ? `${porModo("estourou ", "💥 Dano Crítico! +")}${esc(R(round2(x.spent - x.lim)))}` : `resta ${esc(R(round2(x.lim - x.spent)))}`} · ${Math.round(pct)}%</div>
           </div>`;
         }).join("")}</div>`;
     }
@@ -6871,7 +7738,7 @@
         .slice(0, 3);
       if (!hot.length) return "";
       return `<div class="card pend-card" data-action="go-cats" style="cursor:pointer">
-        <div class="row" style="margin-bottom:4px"><b>Metas em atenção</b><span class="mut">ver categorias ›</span></div>
+        <div class="row" style="margin-bottom:4px"><b>${porModo("Metas em atenção", "🛡️ Escudos em Alerta")}</b><span class="mut">ver categorias ›</span></div>
         ${hot.map(x => {
           const pct = Math.round(x.spent / x.lim * 100);
           return `<div class="row goal-row"><span class="gr-name">${icon(x.k)} ${esc(cn(x.k))}</span><span class="gr-val"><b>${esc(R(x.spent))}</b> <span class="mut">/ ${esc(R(x.lim).replace(",00", ""))} · </span><b class="${pct >= 100 ? "neg" : ""}">${pct}%</b></span></div>`;
@@ -6938,7 +7805,7 @@
       const sg = (v) => (v >= 0 ? "+" : "−") + R(Math.abs(v));
       const col = (v) => (v < 0 ? "neg" : "pos");
       return `<div class="card">
-        <div class="row"><b>Rendimento diário</b><span class="mut">${esc(dmy(cur.d))} vs ${esc(dmy(cur.prev))}</span></div>
+        <div class="row"><b>${porModo("Rendimento diário", "✨ Loot Passivo Diário")}</b><span class="mut">${esc(dmy(cur.d))} vs ${esc(dmy(cur.prev))}</span></div>
         <div class="big ${col(cur.diff)}" style="margin:4px 0">${esc(sg(cur.diff))}</div>
         <div class="mut">${clean.length ? `Média: <b>${esc(sg(avg))}/dia</b>` : "Sem registros recentes sem movimentação para calcular a média."}</div>
         <div style="margin-top:8px">${last.map(r => `<div class="row" style="padding:3px 0"><span class="mut">${esc(dmy(r.prev))} → ${esc(dmy(r.d))}</span><span><b class="${col(r.diff)}">${esc(sg(r.diff))}</b> ${r.moved ? '<span class="badge b-pause">com movimentação</span>' : '<span class="badge b-real">rendimento</span>'}</span></div>`).join("")}</div>
@@ -6984,7 +7851,7 @@
       const tabs = [["fat", "Faturas"], ["sub", "Assinaturas"], ["par", "Parcelas"]];
       const body = cardTab === "sub" ? renderCardSubs() : (cardTab === "par" ? renderCardParcelas() : renderCardFaturas());
       return `
-        ${topHeader("Cartões")}
+        ${topHeader(porModo("Cartões", "Chefões"))}
         <div class="fl">
           ${tabs.map(([k, l]) => `<button class="${cardTab === k ? "on" : ""}" data-action="cards-sub" data-val="${k}">${l}</button>`).join("")}
         </div>
@@ -7064,6 +7931,121 @@
         const pa = paidRank(a), pb = paidRank(b);
         if (pa !== pb) return pa - pb;
         return dueKey(a).localeCompare(dueKey(b)) || bankName(a).localeCompare(bankName(b));
+      });
+    }
+
+    /* ---------- Gráfico de uso dos cartões (faturas por mês de pagamento) ---------- */
+    const CARD_BAR = { "Santander": "var(--cb-san)", "Nubank": "var(--cb-nub)", "Itaú": "var(--cb-ita)" };
+    const cardChartSel = () => cardFilter !== "all" ? cardFilter : cardChartCard;
+
+    /** Um ponto por mês, até a fatura em aberto agora (parcelas de faturas futuras ficam de fora) */
+    function cardChartData() {
+      const order = ["Santander", "Nubank", "Itaú"];
+      const all = [...new Set(cartoes.invoices.map(i => i.card))];
+      const cards = order.filter(c => all.includes(c)).concat(all.filter(c => !order.includes(c)));
+      const sel = cardChartSel();
+      const by = {};
+      let last = "";
+      cards.filter(c => sel === "all" || c === sel).forEach(card => {
+        const mine = cartoes.invoices.filter(i => i.card === card).sort((a, b) => a.close.localeCompare(b.close));
+        const cur = mine.find(i => i.open);
+        mine.forEach(i => {
+          if (i.open && i !== cur && i.close > T0) return;
+          const m = invPayMonth(i);
+          const r = by[m] = by[m] || { m, total: 0, parts: {}, open: false };
+          const v = invCurrent(i) || 0;
+          r.parts[card] = round2((r.parts[card] || 0) + v);
+          r.total = round2(r.total + v);
+          if (i.open) r.open = true;
+          if (m > last) last = m;
+        });
+      });
+      const first = Object.keys(by).sort()[0];
+      let rows = [];
+      for (let m = first; m && m <= last && rows.length < 240; m = addMonthStr(m, 1)) rows.push(by[m] || { m, total: 0, parts: {}, open: false });
+      if (cardChartSpan !== "all") rows = rows.slice(-Number(cardChartSpan));
+      return { cards, sel, rows };
+    }
+
+    function cardChartReadout(D) {
+      const n = D.rows.findIndex(r => r.m === cardChartCur(D));
+      const r = D.rows[n], p = D.rows[n - 1];
+      const diff = p ? round2(r.total - p.total) : 0;
+      const pct = p && p.total > 0 ? ` (${Math.abs(Math.round(diff / p.total * 100))}%)` : "";
+      const cmp = !p ? "" : (Math.abs(diff) < 0.01
+        ? `igual a ${invMonthLabel(p.m).toLowerCase()}`
+        : `<b>${esc(R(Math.abs(diff)))}</b> ${diff > 0 ? "a mais" : "a menos"} que ${esc(invMonthLabel(p.m).toLowerCase())}${pct}`);
+      return `<div class="mut">Fatura${D.sel === "all" ? "s" : ""} de ${esc(invMonthLabel(r.m).toLowerCase())}${r.open ? " · em aberto, até agora" : ""}</div>
+        <div class="big">${esc(R(r.total))}</div>
+        ${cmp ? `<div class="mut">${cmp}</div>` : ""}
+        ${D.sel === "all" ? `<div class="cch-parts">${D.cards.map(c => `<span><i style="background:${CARD_BAR[c] || "var(--cb-out)"}"></i>${esc(c)} <b>${esc(R(r.parts[c] || 0))}</b></span>`).join("")}</div>` : ""}`;
+    }
+
+    function cardChartCur(D) {
+      const has = (m) => D.rows.some(r => r.m === m);
+      if (has(cardChartPick)) return cardChartPick;
+      return has(cardMonth) ? cardMonth : D.rows[D.rows.length - 1].m;
+    }
+
+    function cardChartHtml() {
+      if (!cartoes.invoices.length) return "";
+      const D = cardChartData();
+      const seg = (v, l) => `<button class="${cardChartSpan === v ? "on" : ""}" data-action="cch-span" data-val="${v}">${l}</button>`;
+      const pick = cardFilter === "all" && D.cards.length > 1
+        ? `<div class="fl sm bank-bar">
+             <button class="${D.sel === "all" ? "on" : ""}" data-action="cch-card" data-val="all">Total</button>
+             ${D.cards.map(c => bankBtn(c, D.sel === c, `data-action="cch-card" data-val="${esc(c)}"`)).join("")}
+           </div>`
+        : "";
+      const head = `<div class="cch-top"><b>Uso ${D.sel === "all" ? "dos cartões" : `do ${esc(D.sel)}`}</b><div class="fl sm">${seg("6", "6 m")}${seg("12", "12 m")}${seg("all", "Tudo")}</div></div>${pick}`;
+      if (!D.rows.length) return `<div class="card cch">${head}<div class="mut">Sem faturas deste cartão ainda.</div></div>`;
+
+      const cur = cardChartCur(D);
+      const mx = Math.max(...D.rows.map(r => sum(Object.values(r.parts).filter(v => v > 0), v => v)), 1);
+      const pw = Math.pow(10, Math.floor(Math.log10(mx / 3)));
+      const step = ([1, 2, 2.5, 5, 10].find(k => k * pw >= mx / 3) || 10) * pw;
+      const ticks = [];
+      for (let v = 0; v <= mx * 1.02; v += step) ticks.push(v);
+      const top = Math.max(mx * 1.04, ticks[ticks.length - 1]);
+      const px = (v) => v / top * 150;
+      const kf = (v) => v >= 1000 ? (v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil" : v.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+      const every = D.rows.length > 24 ? 6 : (D.rows.length > 13 ? 3 : 1);
+      const closed = D.rows.filter(r => !r.open && r.total > 0);
+      const cols = D.rows.map((r, n) => {
+        const mm = invMonthLabel(r.m, true);
+        const lb = mm.slice(0, 3).toLowerCase() + (r.m.endsWith("-01") || n === 0 || every > 1 ? `<br>${r.m.slice(0, 4)}` : "");
+        const show = (D.rows.length - 1 - n) % every === 0;
+        return `<button type="button" class="cch-col${r.m === cur ? " on" : ""}${r.open ? " open" : ""}" data-action="cch-pick" data-cch-m="${r.m}" aria-pressed="${r.m === cur}" aria-label="${esc(mm)}${privOn ? "" : `: ${esc(R(r.total))}`}">
+            <span class="cch-bar">${D.cards.filter(c => (r.parts[c] || 0) > 0).map(c => `<i style="height:${Math.max(1, px(r.parts[c]) - 1).toFixed(1)}px;background:${CARD_BAR[c] || "var(--cb-out)"}"></i>`).join("")}</span>
+            <small>${show ? lb : ""}</small>
+          </button>`;
+      }).join("");
+      return `<div class="card cch">
+          ${head}
+          <div class="cch-rd" id="cchRd" aria-live="polite">${cardChartReadout(D)}</div>
+          <div class="cch-box">
+            <div class="cch-ax" aria-hidden="true">${ticks.map(v => `<span style="bottom:${px(v).toFixed(1)}px">${kf(v)}</span>`).join("")}</div>
+            <div class="cch-plot">${ticks.map(v => `<div class="cch-ln" style="top:${(150 - px(v)).toFixed(1)}px"></div>`).join("")}${cols}</div>
+          </div>
+          <div class="cch-ft">
+            <span class="mut">${closed.length > 1 ? `Média das fechadas: <b>${esc(R(round2(sum(closed, r => r.total) / closed.length)))}</b>` : ""}</span>
+            <button type="button" class="act-link" data-action="cch-go">ver fatura${D.sel === "all" ? "s" : ""} deste mês ›</button>
+          </div>
+        </div>`;
+    }
+
+    /** Troca o mês em destaque sem redesenhar a tela */
+    function cardChartSelect(m) {
+      if (!m || m === cardChartPick) return;
+      cardChartPick = m;
+      const rd = document.getElementById("cchRd");
+      if (!rd) return;
+      rd.innerHTML = cardChartReadout(cardChartData());
+      markMoney(rd);
+      document.querySelectorAll(".cch-col").forEach(b => {
+        const on = b.dataset.cchM === m;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on);
       });
     }
 
@@ -7166,9 +8148,9 @@
         const payBadge = payTx && !paidFlag
           ? ` <span class="badge b-pend">Pago em parte · faltam ${esc(R(invRemaining(invc)))}</span>`
           : payTx
-          ? (isRealized(payTx) ? ' <span class="badge b-par">Paga</span>' : ' <span class="badge b-sched">Pagamento programado</span>')
+          ? (isRealized(payTx) ? porModo(' <span class="badge b-par">Paga</span>', ' <span class="badge b-boss-win">⚔️ DERROTADO</span>') : ' <span class="badge b-sched">Pagamento programado</span>')
           : (invc.paidManual
-            ? ' <span class="badge b-par">Paga ✓</span>'
+            ? porModo(' <span class="badge b-par">Paga ✓</span>', ' <span class="badge b-boss-win">⚔️ DERROTADO</span>')
             : (!invc.est && invCurrent(invc) > 0 && payable === 0 ? ' <span class="badge b-pause">Sem valor a pagar</span>' : ""));
         const canPay = !paidFlag && !invc.est && payable > 0;
         const itemsSum = round2(sum(its, x => x.v));
@@ -7254,7 +8236,7 @@
                 ${dragHandleHtml}
                 <div style="min-width:0">
                   <div>${cardDot(invc.card)}<b>${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b>${isCurrentBadge}${payBadge}${dueUrgencyBadge}</div>
-                  <div class="mut">${invc.est ? "fecha ~" : "fecha "}${esc(dmy(invc.close))}${dueStr ? ` · vence ${esc(dmy(dueStr))}` : ""} · ${its.length} lanç.${par ? ` · parc. ${esc(R(par))}` : ""}</div>
+                  <div class="mut">${invc.est ? "fecha ~" : "fecha "}${esc(dmy(invc.close))}${dueStr ? ` · vence ${esc(dmy(dueStr))}` : ""} · ${its.length} ${porModo("lanç.", "ataques")}${par ? ` · parc. ${esc(R(par))}` : ""}</div>${RPG && !paidFlag && cur > 0 ? `<div class="boss-bar"><i style="width:${Math.min(100, Math.max(12, Math.round(cur / Math.max(cur, 2500) * 100)))}%"></i></div>` : ""}
                 </div>
               </div>
               <div style="text-align:right;flex:none"><b style="font-size:18px">${esc(R(cur))}</b><div class="mut">${invc.open ? (hasReal ? "real " : "lançado ") : ""}${expanded ? "▲" : "▼"}</div></div>
@@ -7335,6 +8317,7 @@
         ${applePayReviewHtml(true)}
         ${searchHtml}
         ${focusCardsHtml}
+        ${cardChartHtml()}
         <div class="card">
           <div class="row" style="margin-bottom:6px">
             <b>Gastos por categoria${!isAtualMode ? ` · ${esc(mname(cardMonth))}` : ""}</b>
@@ -7532,6 +8515,398 @@
         </div>
         ${monthsHtml}
         ${predToggleHtml}`;
+    }
+
+
+    /* =========================================================================
+       MOTOR RPG: FICHA DA HEROÍNA, BUFFS/DEBUFFS, +XP FLUTUANTE E DADO D20
+       ========================================================================= */
+    function spawnXpPop(label) {
+      try {
+        const el = document.createElement("div");
+        el.className = "xp-float";
+        el.textContent = label || "+25 XP ✨";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      } catch (e) {}
+    }
+
+    function playRpgBlip(kind) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        const now = ctx.currentTime;
+        if (kind === "crit") {
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.07);
+          osc.frequency.setValueAtTime(784, now + 0.14);
+          osc.frequency.setValueAtTime(1046, now + 0.21);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.39);
+        } else if (kind === "fumble") {
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.31);
+        } else {
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(620, now + 0.06);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.17);
+        }
+        setTimeout(() => { try { ctx.close(); } catch (e) {} }, 500);
+      } catch (e) {}
+    }
+
+    function rpgHeroMetrics(P, S) {
+      const es = emgStats();
+      const base = emg.base === "fixas" ? es.fixas : es.total;
+      const emgMonths = base > 0 ? es.value / base : 0;
+      const xInfo = xpLevelInfo(game.xp);
+      const lvl = xInfo.lvl;
+      const xpInLvl = xInfo.pct;
+      const clsName = xInfo.title;
+
+      const avgVar = P.avg || 0;
+      let hpPct = 88;
+      let hpSub = "maré tranquila";
+      if (avgVar > 0) {
+        const spentPct = Math.round((S.vr / avgVar) * 100);
+        hpPct = Math.max(4, Math.min(100, 100 - Math.round(spentPct * 0.85)));
+        hpSub = spentPct <= 100 ? `${100 - spentPct}% da média livre` : `acima da média (${spentPct}%)`;
+      }
+      const endCur = P.end(P.ms[0]);
+      if (endCur < 0) {
+        hpPct = Math.min(hpPct, 18);
+        hpSub = "saldo previsto aperta no fim do mês";
+      }
+      const hpCls = hpPct <= 28 ? "hp-low" : (hpPct <= 55 ? "hp-mid" : "hp-ok");
+
+      const buffs = [];
+      const pendCnt = getPendingBills().length + tx.filter(t => t.pend && t.d <= T0).length;
+      const dueCnt = getUpcomingDueInvoices().length + getUpcomingDueBills().length;
+      const totAlerts = pendCnt + dueCnt;
+      if (totAlerts === 0) {
+        buffs.push({
+          cls: "", text: "✓ Tudo em dia",
+          pop: { title: "✓ Tudo em dia", now: "Zero pendências atrasadas ou contas vencendo nos próximos 3 dias.", enters: "Contas fixas pendentes e faturas perto do vencimento.", tip: "Basta manter o olho nas datas." }
+        });
+      } else {
+        buffs.push({
+          cls: "debuff", text: `⚔️ ${totAlerts} pend.`,
+          pop: { title: `⚔️ ${totAlerts} pendente${totAlerts === 1 ? "" : "s"}`, now: `${pendCnt} pendência${pendCnt === 1 ? "" : "s"} aberta${pendCnt === 1 ? "" : "s"} e ${dueCnt} vencimento${dueCnt === 1 ? "" : "s"} próximo${dueCnt === 1 ? "" : "s"}.`, enters: "Contas fixas pendentes e faturas perto de vencer.", tip: "Resolva no Mural abaixo para o Ouro ficar real." }
+        });
+      }
+
+      if (avgVar > 0) {
+        const pctM = Math.round((S.vr / avgVar) * 100);
+        if (S.vr <= avgVar * 0.85) {
+          buffs.push({
+            cls: "", text: `🛡️ Variáveis ${pctM}%`,
+            pop: { title: `🛡️ Variáveis em ${pctM}%`, now: `Você gastou ${R(S.vr)} de uma média de ${R(avgVar)}.`, enters: "Tudo fora contas fixas, faturas de cartão e baús.", tip: "Ritmo calmo — boa margem antes da média." }
+          });
+        } else if (S.vr > avgVar) {
+          buffs.push({
+            cls: "debuff", text: `🔥 Variáveis ${pctM}%`,
+            pop: { title: `🔥 Variáveis em ${pctM}%`, now: `${R(S.vr)} acima da média dos últimos 3 meses (${R(avgVar)}).`, enters: "Gastos avulsos fora fixas, cartão e baús.", tip: "Abra Escudos e Regras para ver o que pesou." }
+          });
+        }
+      }
+
+      if (endCur < 0) {
+        const shortNeg = Math.abs(endCur) >= 1000 ? `−${(Math.abs(endCur)/1000).toFixed(1).replace(".", ",")}k` : R(endCur).replace(" ", "");
+        buffs.push({
+          cls: "debuff", text: `💀 Fim ${shortNeg}`,
+          pop: { title: `💀 Caixa previsto negativo (${R(endCur)})`, now: `O fim do mês fecha em ${R(endCur)} com os gastos previstos.`, enters: "Ouro hoje + entradas previstas − saídas e Chefões.", tip: "Abra o Oráculo para ver qual dia aperta." }
+        });
+      }
+      if (emgMonths >= emg.months) {
+        buffs.push({
+          cls: "gold", text: "👑 Reserva 100%",
+          pop: { title: "👑 Reserva atingida", now: `Cobre ${emgMonths.toFixed(1).replace(".", ",")} meses (meta: ${emg.months}m).`, enters: "Baús da reserva ÷ contas fixas/típicas.", tip: "Siga atualizando os baús para ver o rendimento." }
+        });
+      } else if (emgMonths >= 1) {
+        buffs.push({
+          cls: "gold", text: `💎 Reserva ${emgMonths.toFixed(1).replace(".", ",")}m`,
+          pop: { title: `💎 Reserva: ${emgMonths.toFixed(1).replace(".", ",")} meses`, now: `${R(es.value)} guardados (meta: ${emg.months} meses).`, enters: "Baús marcados na reserva ÷ base mensal.", tip: "Edite a meta e os baús em Investimentos." }
+        });
+      }
+
+      return { lvl, xpInLvl, clsName, hpPct, hpCls, hpSub, emgMonths, buffs };
+    }
+
+    function buildD20Oracle(roll) {
+      const cm = T0.slice(0, 7);
+      const bd = monthBreakdown(cm, true);
+      const prevBd = monthBreakdown(addMonthStr(cm, -1), true);
+      const sortedCats = Object.entries(bd).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const topCat = sortedCats[0];
+      const outrosCnt = cartoes.items.filter(x => x.c === "Outros").length + tx.filter(t => t.c === "Outros" && t.d.slice(0, 7) === cm).length;
+      const es = emgStats();
+      const emgBase = emg.base === "fixas" ? es.fixas : es.total;
+      const emgM = emgBase > 0 ? (es.value / emgBase).toFixed(1).replace(".", ",") : "0";
+      const subsActive = (cartoes.subs || []).filter(s => isSubActiveInMonth(s, cm));
+      const subsTot = round2(sum(subsActive, monthlyOf));
+      const openCards = cartoes.invoices.filter(i => i.open);
+      const openTot = round2(sum(openCards, invCurrent));
+      const pendCnt = getPendingBills().length + tx.filter(t => t.pend && t.d <= T0).length;
+      const dueCnt = getUpcomingDueInvoices().length + getUpcomingDueBills().length;
+      const P = proj();
+      const Q = series(P, 0);
+      const S = stats();
+      const avgVar = P.avg || 0;
+      const endCur = P.end(P.ms[0]);
+
+      let bestDrop = null;
+      let biggestJump = null;
+      Object.entries(prevBd).forEach(([c, pv]) => {
+        if (pv < 50) return;
+        const cv = bd[c] || 0;
+        const pct = Math.round(((cv - pv) / pv) * 100);
+        if (pct <= -10 && (!bestDrop || (pv - cv) > bestDrop.saved)) {
+          bestDrop = { c, drop: Math.abs(pct), saved: round2(pv - cv) };
+        }
+        if (pct >= 15 && cv >= 80 && (!biggestJump || (cv - pv) > biggestJump.diff)) {
+          biggestJump = { c, up: pct, diff: round2(cv - pv), cv };
+        }
+      });
+
+      const pool = [];
+      if (bestDrop) {
+        pool.push({
+          title: `Queda em ${cn(bestDrop.c)}`,
+          body: `${cn(bestDrop.c)} caiu ${bestDrop.drop}% vs mês passado (${R(bestDrop.saved)} a menos até agora).`,
+          actLabel: "Ver categoria",
+          act: () => { tab = "cats"; cd = bestDrop.c; draw(); }
+        });
+      }
+      if (biggestJump) {
+        pool.push({
+          title: `Alta em ${cn(biggestJump.c)}`,
+          body: `${cn(biggestJump.c)} subiu ${biggestJump.up}% vs mês passado (+${R(biggestJump.diff)}, total ${R(biggestJump.cv)}).`,
+          actLabel: "Inspecionar",
+          act: () => { tab = "cats"; cd = biggestJump.c; draw(); }
+        });
+      }
+      if (topCat) {
+        pool.push({
+          title: `Maior gasto: ${cn(topCat[0])}`,
+          body: `${cn(topCat[0])} lidera o mês com ${R(topCat[1])}.`,
+          actLabel: "Abrir detalhe",
+          act: () => { tab = "cats"; cd = topCat[0]; draw(); }
+        });
+      }
+      if (avgVar > 0) {
+        const pctVar = Math.round((S.vr / avgVar) * 100);
+        pool.push({
+          title: `Ritmo de variáveis: ${pctVar}%`,
+          body: `Você gastou ${R(S.vr)} em variáveis até agora (média dos últimos 3 meses: ${R(avgVar)}).`,
+          actLabel: "Ver Diário",
+          act: () => { tab = "home"; draw(); }
+        });
+      }
+      if (Q.firstNeg) {
+        pool.push({
+          title: `Alerta na Previsão`,
+          body: `O saldo projetado fica em ${R(Q.firstNeg.v)} em ${dmy(Q.firstNeg.d)}${Q.firstNeg.t ? ` (${Q.firstNeg.t})` : ""}.`,
+          actLabel: "Abrir Oráculo",
+          act: () => { tab = "prev"; prevMonth = Q.firstNeg.d.slice(0, 7); prevInit = false; draw(); }
+        });
+      } else {
+        pool.push({
+          title: `Previsão no azul`,
+          body: `Fim do mês projetado em ${R(endCur)}, sem saldo negativo previsto (mínimo ${R(Q.mn[1])}).`,
+          actLabel: "Abrir Oráculo",
+          act: () => { tab = "prev"; draw(); }
+        });
+      }
+      if (openTot > 0) {
+        pool.push({
+          title: `Faturas abertas: ${R(openTot)}`,
+          body: `Somando ${openCards.length} fatura${openCards.length === 1 ? "" : "s"} aberta${openCards.length === 1 ? "" : "s"} no momento.`,
+          actLabel: "Ver Chefões",
+          act: () => { tab = "cards"; cardTab = "fat"; draw(); }
+        });
+      }
+      if (subsTot > 0) {
+        pool.push({
+          title: `Peso das assinaturas`,
+          body: `${subsActive.length} assinaturas ativas somam ${R(subsTot)}/mês (${R(subsTot * 12)}/ano).`,
+          actLabel: "Ver Assinaturas",
+          act: () => { tab = "cards"; cardTab = "sub"; draw(); }
+        });
+      }
+      if (pendCnt + dueCnt > 0) {
+        pool.push({
+          title: `${pendCnt + dueCnt} alerta${pendCnt + dueCnt === 1 ? "" : "s"} ativos`,
+          body: `Há ${pendCnt} pendência${pendCnt === 1 ? "" : "s"} e ${dueCnt} vencimento${dueCnt === 1 ? "" : "s"} nos próximos dias.`,
+          actLabel: "Ir ao Diário",
+          act: () => { tab = "home"; draw(); }
+        });
+      }
+      if (outrosCnt > 0) {
+        pool.push({
+          title: `${outrosCnt} item${outrosCnt === 1 ? "" : "s"} em "Outros"`,
+          body: `Categorizar esses itens deixa os gráficos e atributos de controle mais fiéis.`,
+          actLabel: "Reclassificar",
+          act: () => { reclassifyModal(); }
+        });
+      }
+      const invDates = Object.values(inv).map(i => (i.h && i.h.length ? i.h[i.h.length - 1][0] : "")).filter(Boolean).sort();
+      const lastInvD = invDates.length ? invDates[invDates.length - 1] : "";
+      if (Object.keys(inv).length && lastInvD) {
+        const bizGap = businessDaysBetween(lastInvD, T0);
+        pool.push({
+          title: `Baús: ${emgM} meses de reserva`,
+          body: `Soma ${R(es.value)} (${bizGap === 0 ? "atualizado hoje" : `última atualização há ${bizGap} dia${bizGap === 1 ? "" : "s"} útil${bizGap === 1 ? "" : "eis"}`}).`,
+          actLabel: "Abrir Baús",
+          act: () => { tab = "inv"; draw(); }
+        });
+      }
+      const wishOld = (game.wish || []).slice().sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0))[0];
+      if (wishOld) {
+        const ageD = Math.floor((Date.now() - (wishOld.addedAt || Date.now())) / 864e5);
+        pool.push({
+          title: `Wishlist: ${wishOld.n}`,
+          body: `Na lista por ${R(wishOld.v)}${ageD >= 2 ? ` · há ${ageD} dias (liberada)` : " · aguardando 48h"}.`,
+          actLabel: "Abrir Wishlist",
+          act: () => { tab = "xp"; draw(); }
+        });
+      }
+
+      if (!pool.length) {
+        pool.push({
+          title: "Sem dados suficientes ainda",
+          body: "Conforme você lançar entradas, saídas ou faturas, o Oráculo puxa leituras reais automaticamente.",
+          actLabel: "Ir ao Diário",
+          act: () => { tab = "home"; draw(); }
+        });
+      }
+
+      let tier = "⚔️ LEITURA DO DIA", tierCls = "ok";
+      if (roll === 20) { tier = "🌟 CRÍTICO NATURAL 20!"; tierCls = "crit"; }
+      else if (roll === 1) { tier = "💀 DADO 1 · ALERTA"; tierCls = "fumble"; }
+      else if (roll >= 15) { tier = "✨ BOA VISÃO"; tierCls = "ok"; }
+      else if (roll <= 6) { tier = "🔥 OLHO NO CAIXA"; tierCls = "fumble"; }
+
+      let pick;
+      if (roll === 20 && bestDrop) pick = pool.find(p => p.title.startsWith("Queda")) || pool[0];
+      else if (roll === 1 && Q.firstNeg) pick = pool.find(p => p.title.startsWith("Alerta")) || pool[0];
+      else if (roll === 1 && outrosCnt > 0) pick = pool.find(p => p.title.includes("Outros")) || pool[0];
+      else {
+        const lastIdx = Number(window._d20LastIdx ?? -1);
+        let idx = Math.floor(Math.random() * pool.length);
+        if (pool.length > 1 && idx === lastIdx) idx = (idx + 1) % pool.length;
+        window._d20LastIdx = idx;
+        pick = pool[idx];
+      }
+
+      return { roll, tier, tierCls, pick };
+    }
+
+    function openD20Modal() {
+      const o = ov(`
+        <div class="d20-stage">
+          <div class="mut" style="font-family:'Silkscreen',monospace;letter-spacing:.06em;color:var(--acd)">ORÁCULO DA TAVERNA</div>
+          <div class="d20-arena" id="d20Arena" title="Toque para rolar">
+            <div class="d20-glow"></div>
+            <div class="d20-die" id="d20Die">
+              <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="d20g" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#281a59"/>
+                    <stop offset="55%" stop-color="#153257"/>
+                    <stop offset="100%" stop-color="#2c144d"/>
+                  </linearGradient>
+                </defs>
+                <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="url(#d20g)" stroke="#2ff5dc" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="60,24 91,78 29,78" fill="rgba(47,245,220,.14)" stroke="#ffd166" stroke-width="2" stroke-linejoin="round"/>
+                <line x1="60" y1="6" x2="60" y2="24" stroke="#2ff5dc" stroke-width="2"/>
+                <line x1="108" y1="33" x2="60" y2="24" stroke="rgba(47,245,220,.55)" stroke-width="1.6"/>
+                <line x1="12" y1="33" x2="60" y2="24" stroke="rgba(47,245,220,.55)" stroke-width="1.6"/>
+                <line x1="108" y1="33" x2="91" y2="78" stroke="#2ff5dc" stroke-width="2"/>
+                <line x1="12" y1="33" x2="29" y2="78" stroke="#2ff5dc" stroke-width="2"/>
+                <line x1="108" y1="87" x2="91" y2="78" stroke="rgba(47,245,220,.55)" stroke-width="1.6"/>
+                <line x1="12" y1="87" x2="29" y2="78" stroke="rgba(47,245,220,.55)" stroke-width="1.6"/>
+                <line x1="60" y1="114" x2="91" y2="78" stroke="#2ff5dc" stroke-width="2"/>
+                <line x1="60" y1="114" x2="29" y2="78" stroke="#2ff5dc" stroke-width="2"/>
+              </svg>
+              <span class="d20-num" id="d20Num">20</span>
+            </div>
+          </div>
+          <div class="d20-tier" id="d20Tier">Rolando o destino...</div>
+          <div class="d20-quest-box" id="d20Box">
+            <b>Consultando seus pergaminhos...</b>
+            <p>Aguarde o dado assentar na mesa da taverna.</p>
+          </div>
+          <div style="display:flex;gap:8px;width:100%">
+            <button type="button" class="sv" id="d20RollBtn" style="margin-top:0;flex:1">🎲 Rolar D20</button>
+            <button type="button" class="bp sec" id="d20GoBtn" style="margin:0;flex:1;display:none">Ir agora ›</button>
+          </div>
+        </div>`);
+
+      const die = o.querySelector("#d20Die");
+      const numEl = o.querySelector("#d20Num");
+      const tierEl = o.querySelector("#d20Tier");
+      const boxEl = o.querySelector("#d20Box");
+      const goBtn = o.querySelector("#d20GoBtn");
+      let rolling = false;
+      let curAct = null;
+
+      const doRoll = () => {
+        if (rolling) return;
+        rolling = true;
+        goBtn.style.display = "none";
+        die.classList.remove("rolling", "crit", "fumble");
+        void die.offsetWidth;
+        die.classList.add("rolling");
+        tierEl.className = "d20-tier";
+        tierEl.textContent = "Rolando o D20...";
+
+        // Desaceleração dramática dos números acompanhando o quique de 1.55s do D20
+        const delays = [65, 70, 75, 85, 95, 110, 130, 155, 185, 220, 260];
+        let step = 0;
+        const tickNext = () => {
+          if (!o.isConnected) return;
+          if (step < delays.length) {
+            numEl.textContent = String(Math.floor(Math.random() * 20) + 1);
+            setTimeout(tickNext, delays[step++]);
+            return;
+          }
+          const finalRoll = Math.floor(Math.random() * 20) + 1;
+          const res = buildD20Oracle(finalRoll);
+          numEl.textContent = String(finalRoll);
+          if (finalRoll === 20) { die.classList.add("crit"); playRpgBlip("crit"); }
+          else if (finalRoll === 1) { die.classList.add("fumble"); playRpgBlip("fumble"); }
+          else { playRpgBlip("ok"); }
+          tierEl.className = "d20-tier " + res.tierCls;
+          tierEl.textContent = res.tier;
+          const tagHtml = '<span class="d20-kind-tag">🔮 LEITURA REAL</span><br>';
+          boxEl.innerHTML = `${tagHtml}<b>${esc(res.pick.title)}</b><p>${esc(res.pick.body)}</p>`;
+          curAct = res.pick.act;
+          if (curAct) {
+            goBtn.textContent = res.pick.actLabel + " ›";
+            goBtn.style.display = "block";
+          }
+          rolling = false;
+        };
+        setTimeout(tickNext, 50);
+      };
+
+      o.querySelector("#d20RollBtn").onclick = doRoll;
+      o.querySelector("#d20Arena").onclick = doRoll;
+      goBtn.onclick = () => { const fn = curAct; o.remove(); if (fn) fn(); };
+      doRoll();
     }
 
 
@@ -8613,7 +9988,7 @@
       const wishReadyCnt = wishList.filter(w => nowMs - (w.addedAt || 0) >= WISH_WAIT_MS).length;
 
       return `
-        ${topHeader("Missões & XP")}
+        ${topHeader(porModo("Missões & XP", "Status & XP"))}
         <div class="card hero sw-card">
           <div class="sw-grid">
             <div class="sw-portrait" title="Estágio ${showNum} · ${esc(showStage.name)}">
@@ -8625,7 +10000,7 @@
 
             <div class="sw-info">
               <div class="sw-head">
-                <span class="mar-lv-pill">NV.${lv.lvl}</span>
+                <span class="${porModo("mar-lv-pill", "rpg-lv")}">NV.${lv.lvl}</span>
                 <div class="sw-name" title="${esc(showStage.name)}">${esc(showStage.name)}</div>
               </div>
 
@@ -8814,7 +10189,7 @@
 
         const pendHtml = totalPendCount
           ? `<div class="card pend-card">
-               <div class="row"><b>Pendências</b><span class="mut">${totalPendCount} ite${totalPendCount === 1 ? "m" : "ns"}</span></div>
+               <div class="row"><b>${porModo("Pendências", "📜 Mural de Missões")}</b><span class="mut">${totalPendCount} ite${totalPendCount === 1 ? "m" : "ns"}</span></div>
                
                ${pendTxDue.map(t => `
                  <div class="pend-row">
@@ -8867,14 +10242,14 @@
 
         const homeCardsTot = round2(sum(homeCardEntries, e => e.kind === "inv" ? invCurrent(e.invc) : e.s.pred.value));
         const homeCardsTitle = isHomeCurMonth
-          ? "Faturas em aberto agora"
+          ? porModo("Faturas em aberto agora", "🐉 Chefões em aberto")
           : `Faturas de ${mname(mo)}`;
 
         const homeCardsHtml = homeCardEntries.length
           ? `<div class="card">
                <div class="row" style="margin-bottom:4px">
                  <b style="text-transform:none">${esc(homeCardsTitle)}</b>
-                 <button type="button" class="act-link" data-action="go-cards">${esc(R(homeCardsTot))} · cartões ›</button>
+                 <button type="button" class="act-link" data-action="go-cards">${esc(R(homeCardsTot))} · ${porModo("cartões", "chefões")} ›</button>
                </div>
                ${homeCardEntries.map(entry => {
                  if (entry.kind === "pred") {
@@ -8992,23 +10367,52 @@
         const endCur = P.end(P.ms[0]);
         const mLv = xpLevelInfo(game.xp);
         const mStreak = currentStreakCount();
+        const heroRpg = RPG ? rpgHeroMetrics(P, S) : null;
         const heroTodayHtml = isHomeCurMonth
           ? `<div class="card hero">
+              ${RPG ? `
+              <div class="rpg-hud-top">
+                <div class="rpg-class" data-action="go-xp" style="cursor:pointer" title="Ver Status e Missões">
+                  <span class="rpg-lv">NV.${heroRpg.lvl}</span>
+                  <span class="rpg-title">${esc(heroRpg.clsName)}</span>
+                  ${currentStreakCount() > 0 ? `<span class="streak-pill">🔥 ${currentStreakCount()}d</span>` : ""}
+              ` : `
               <div class="mar-lvl-top">
                 <div class="mar-lvl-left" data-action="go-xp" title="Ver Missões e XP">
                   <span class="mar-lv-pill">NV.${mLv.lvl}</span>
                   <span class="mar-lv-title">${esc(mLv.title)}</span>
                   ${mStreak > 0 ? `<span class="streak-pill">🔥 ${mStreak}d</span>` : ""}
+              `}
                 </div>
                 <button type="button" class="act-link" data-action="check-bank-bal">Conferir ›</button>
               </div>
-              <div class="mut">Em conta hoje</div>
+              <div class="mut">${porModo("Em conta hoje", "🪙 Ouro na bolsa (em conta hoje)")}</div>
               <button type="button" class="bal-tap" data-action="check-bank-bal" title="Conferir com o saldo do banco">
                 <div class="big">${esc(R(tot))}</div>
               </button>
-              <button type="button" class="act-link" style="margin-top:2px;font-weight:600" data-action="go-prev-month" data-val="${esc(P.ms[0])}" title="Abrir fluxo na Previsão">
-                Fim do mês (${esc(monthEndDm(P.ms[0]))}): <b class="${endCur < 0 ? "neg" : ""}" style="${endCur < 0 ? "" : "color:var(--ht)"}">${esc(R(endCur))}</b> · ver previsão ›
+              <button type="button" class="act-link" style="margin-top:2px;font-weight:600" data-action="go-prev-month" data-val="${esc(P.ms[0])}" title="Abrir fluxo ${porModo("na Previsão", "no Oráculo")}">
+                Fim do mês (${esc(monthEndDm(P.ms[0]))}): <b class="${endCur < 0 ? "neg" : ""}" style="${endCur < 0 ? "" : "color:var(--ht)"}">${esc(R(endCur))}</b> · ver ${porModo("previsão", "oráculo")} ›
               </button>
+              ${RPG ? `
+              <div class="rpg-bars">
+                <div class="rpg-bar-row">
+                  <div class="rpg-bar-head">
+                    <span class="rpg-bar-tag ${heroRpg.hpCls === "hp-low" ? "hp-low" : "hp"}">♥ HP · ${heroRpg.hpPct}/100</span>
+                    <span class="mut">${esc(heroRpg.hpSub)}</span>
+                  </div>
+                  <div class="rpg-track"><i class="rpg-fill ${heroRpg.hpCls}" style="width:${heroRpg.hpPct}%"></i></div>
+                </div>
+                <div class="rpg-bar-row" data-action="go-xp" style="cursor:pointer">
+                  <div class="rpg-bar-head">
+                    <span class="rpg-bar-tag xp">★ XP · ${xpLevelInfo(game.xp).xpInLvl}/${xpLevelInfo(game.xp).need}</span>
+                    <span class="mut">${esc(homeMissionLinkText())}</span>
+                  </div>
+                  <div class="rpg-track"><i class="rpg-fill xp-fill" style="width:${xpLevelInfo(game.xp).pct}%"></i></div>
+                </div>
+              </div>
+              <div class="rpg-buffs">
+                ${heroRpg.buffs.map((b, i) => `<button type="button" class="rpg-buff ${b.cls}" data-pop-json="${esc(JSON.stringify(b.pop))}" data-buff-idx="${i}" title="Toque para entender">${esc(b.text)}</button>`).join("")}
+              ` : `
               <div class="mar-xp-wrap" data-action="go-xp" title="Toque para ver suas missões e XP">
                 <div class="mar-xp-head">
                   <span class="mut" style="font-weight:700">★ XP · ${mLv.xpInLvl}/${mLv.need}</span>
@@ -9018,6 +10422,7 @@
               </div>
               <div class="mar-buffs">
                 ${marConditions(P, S).map(b => `<button type="button" class="mar-buff ${b.cls}" data-pop-json="${esc(JSON.stringify(b.pop))}" title="Toque para entender">${esc(b.text)}</button>`).join("")}
+              `}
               </div>
               ${safeToSpendInlineHtml(P, tot)}
             </div>`
@@ -9034,7 +10439,7 @@
                <div class="inv-strip-l">
                  ${ib("Investimento")}
                  <div style="min-width:0">
-                   <div style="font-weight:700">Investimentos</div>
+                   <div style="font-weight:700">${porModo("Investimentos", "🧰 Baús do Tesouro")}</div>
                    <div class="mut">${invSubHome}</div>
                  </div>
                </div>
@@ -9046,7 +10451,7 @@
           : "";
 
         h = `
-          ${topHeader("Resumo", true)}
+          ${topHeader(porModo("Resumo", "Diário"), true)}
           ${heroTodayHtml}
           ${isHomeCurMonth ? upcomingDueCardHtml() : ""}
           ${isHomeCurMonth ? pendHtml : ""}
@@ -9056,7 +10461,7 @@
             <div class="flow-head">
               <div>
                 <b>Fluxo de ${esc(mname(mo))}</b>
-                <div><button type="button" class="act-link" style="margin-top:2px" data-action="go-list">ver extrato completo ›</button></div>
+                <div><button type="button" class="act-link" style="margin-top:2px" data-action="go-list">${porModo("ver extrato completo", "ver comanda da taverna")} ›</button></div>
               </div>
               <div style="text-align:right">
                 <span class="mut">fim do mês</span><br>
@@ -9072,8 +10477,8 @@
               <b>Balanço do mês</b>
               <span class="act-link">ver categorias ›</span>
             </div>
-            <div class="row"><span>Entradas</span><b class="pos">${esc(R(S.e))}</b></div>
-            <div class="row"><span>Saídas</span><b class="neg">${esc(R(S.s))}</b></div>
+            <div class="row"><span>${porModo("Entradas", "🪙 Loot (Entradas)")}</span><b class="pos">${esc(R(S.e))}</b></div>
+            <div class="row"><span>${porModo("Saídas", "⚔️ Dano (Saídas)")}</span><b class="neg">${esc(R(S.s))}</b></div>
             <div class="row" style="border-top:1px solid var(--ln);padding-top:8px">
               <span>Resultado</span>
               <b class="${res < 0 ? "neg" : "pos"}">${esc(R(res))}</b>
@@ -9085,7 +10490,7 @@
           </div>`;
       } else if (tab === "list") {
         h = `
-          ${topHeader("Extrato", false)}
+          ${topHeader(porModo("Extrato", "Taverna"), false)}
           <div class="fl sm">
             <button class="${listScope === "month" ? "on" : ""}" data-action="list-scope" data-val="month">Mensal</button>
             <button class="${listScope === "all" ? "on" : ""}" data-action="list-scope" data-val="all">Anual</button>
@@ -9098,8 +10503,8 @@
           </div>
           <div class="fl sm">
             <button class="${ltype === "all" ? "on" : ""}" data-action="list-type" data-val="all">Todos</button>
-            <button class="${ltype === "in" ? "on" : ""}" data-action="list-type" data-val="in">Entradas</button>
-            <button class="${ltype === "out" ? "on" : ""}" data-action="list-type" data-val="out">Saídas</button>
+            <button class="${ltype === "in" ? "on" : ""}" data-action="list-type" data-val="in">${porModo("Entradas", "+ Loot")}</button>
+            <button class="${ltype === "out" ? "on" : ""}" data-action="list-type" data-val="out">${porModo("Saídas", "− Dano")}</button>
             <button class="${ltype === "pend" ? "on" : ""}" data-action="list-type" data-val="pend">Pendentes</button>
           </div>
           <div id="listResults">${renderListContent()}</div>`;
@@ -9197,7 +10602,7 @@
           };
 
           h = `
-            ${topHeader("Categorias", true)}
+            ${topHeader(porModo("Categorias", "Escudos"), true)}
             ${goalsCardHtml(bd)}
             <div class="card">
               <div class="mut">Total de saídas realizadas</div>
@@ -9236,7 +10641,7 @@
         let tdSel = 0;
 
         h = `
-          ${topHeader("Previsão")}
+          ${topHeader(porModo("Previsão", "Oráculo"))}
           ${Q.firstNeg
             ? `<div class="card hero" data-action="prev-month" data-val="${esc(Q.firstNeg.d.slice(0, 7))}" style="cursor:pointer" title="Toque para ver o fluxo deste mês">
                 <div class="mut">Primeiro aperto</div>
@@ -9357,7 +10762,7 @@
             <div class="card" style="border-left:6px solid ${esc(c)}">
               <div class="row">
                 <div style="min-width:0">
-                  <b>${esc(i.n)}</b>
+                  <b>${porModo("", "🧰 ")}${esc(i.n)}</b>
                   <div class="mut">${esc(i.s || "Caixinha")} · atualizado em ${esc(last[0].split("-").reverse().slice(0, 2).join("/"))}</div>
                 </div>
                 <div style="text-align:right;flex:none">
@@ -9413,10 +10818,10 @@
         const irLbl = ir > 60 ? "no histórico" : `em ${ir} meses`;
 
         h = `
-          ${topHeader("Investimentos")}
+          ${topHeader(porModo("Investimentos", "Baús"))}
           <div class="card hero h2">
             <div class="row">
-              <span class="mut">Total investido</span>
+              <span class="mut">${porModo("Total investido", "🧰 Tesouro nos Baús")}</span>
               ${STot.length > 1 ? `<b class="${dfTot < 0 ? "neg" : "pos"}" style="font-size:13px">${dfTot >= 0 ? "+" : ""}${esc(R(dfTot))} (${pctTot}%) ${irLbl}</b>` : ""}
             </div>
             <div class="big">${esc(R(tot))}</div>
@@ -9752,7 +11157,7 @@
         if (b.dataset.font) {
           applyDispFont(b.dataset.font);
           o.querySelectorAll(".font-opt").forEach(el => el.classList.toggle("on", el.dataset.font === b.dataset.font));
-          const fObj = DISP_FONTS.find(x => x.id === b.dataset.font);
+          const fObj = dispFonts().find(x => x.id === b.dataset.font);
           if (fObj) showToast(`Fonte: ${fObj.name} ✓`);
           return;
         }
@@ -10810,7 +12215,7 @@
       const fmtLim = (v) => v > 0 ? R(v).replace(",00", "") : "sem meta";
 
       const o = ov(`
-        <b>Metas do mês</b>
+        <b>${porModo("Metas do mês", "🛡️ Escudos de Mana")}</b>
         <div class="mut" style="margin:2px 0 8px">Deslize para ajustar o teto (ou toque no valor para digitar).</div>
         ${rowsData.map(x => {
           const pct = x.maxVal > 0 ? Math.min(100, (x.cur / x.maxVal) * 100) : 0;
@@ -15098,7 +16503,8 @@
           awardXp(25, `✓ Confirmou ${item.t}`);
           checkAlertsClearedMission();
           save(); draw();
-          showToast(`${item.t} confirmado ✓`, () => {
+          if (RPG) { spawnXpPop("+25 XP ✨"); playRpgBlip("ok"); }
+          showToast(porModo(`${item.t} confirmado ✓`, `${item.t} concluído! +25 XP ✓`), () => {
             item.pend = prevPend;
             if (prevEst) item.est = prevEst;
             item.d = prevDate;
@@ -15177,7 +16583,18 @@
         if (act === "import-card-csv") { cardCsvModal(); return; }
         if (act === "cards-config") { cardConfigModal(); return; }
         if (act === "cards-audit") { cardAuditModal(); return; }
-        if (act === "card-month-reset") { cardMonth = "atual"; draw(); return; }
+        if (act === "roll-d20") { openD20Modal(); return; }
+        if (act === "cch-pick") { cardChartSelect(actEl.dataset.cchM); return; }
+        if (act === "cch-card") { cardChartCard = actEl.dataset.val; draw(); return; }
+        if (act === "cch-span") { cardChartSpan = actEl.dataset.val; draw(); return; }
+        if (act === "cch-go") {
+          const D = cardChartData();
+          pushNavState();
+          cardMonth = cardChartCur(D);
+          if (D.sel !== "all") cardFilter = D.sel;
+          window.scrollTo(0, 0); draw(); return;
+        }
+        if (act === "card-month-reset") { cardMonth = "atual"; cardChartPick = ""; draw(); return; }
         if (act === "card-month-shift") {
           const dir = Number(actEl.dataset.dir);
           const baseM = cardMonth === "atual" ? T0.slice(0, 7) : cardMonth;
@@ -15561,6 +16978,12 @@
       }
     });
 
+    document.getElementById("app").addEventListener("pointerover", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const col = e.target.closest(".cch-col");
+      if (col) cardChartSelect(col.dataset.cchM);
+    });
+
     ["pointerdown", "pointermove"].forEach(evName => {
       document.getElementById("app").addEventListener(evName, (e) => {
         const svg = e.target.closest("svg[data-chart-id]");
@@ -15626,8 +17049,7 @@
         if (k === "theme-light") { applyTheme("light"); draw(); showToast("Tema claro"); return; }
         if (k === "theme-dark") { applyTheme("dark"); draw(); showToast("Tema escuro"); return; }
         if (k === "theme-auto") { applyTheme(null); draw(); showToast("Tema automático"); return; }
-        if (k === "mode-mar") { if ("./index.html" !== "./index.html") window.location.replace("./index.html?v=" + Date.now()); else closeNav(); return; }
-        if (k === "mode-rpg") { if ("./index.html" !== "./rpg.html") window.location.replace("./rpg.html?v=" + Date.now()); else closeNav(); return; }
+        if (k === "mode-mar" || k === "mode-rpg") { setMode(k === "mode-rpg"); return; }
         if (k === "priv") { togglePriv(); return; }
         if (k === "reload-app") {
           closeNav();
@@ -15667,7 +17089,7 @@
     // Boot
     try {
       applyTheme(lsGet(THEME_KEY));
-      applyDispFont(lsGet(FONT_KEY));
+      paintMode();
       initManifest();
       initData();
       ensureStreakStatus(false, isGsConnected());
