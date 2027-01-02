@@ -4445,12 +4445,16 @@
         backdrop-filter: blur(7px) saturate(180%);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 -1px 0 rgba(255, 255, 255, .10), 0 10px 28px rgba(0, 40, 48, .20);
       }
-      .bnav button, html[data-toque] .bnav button { flex: 1 1 0; min-width: 0; min-height: 0; flex-direction: row; gap: 7px; padding: 0; border-radius: 999px; opacity: 1; }
+      /* Cinco espaços sempre iguais: trocar de página não empurra os ícones */
+      .bnav button, html[data-toque] .bnav button { flex: 1 1 0; min-width: 0; min-height: 0; flex-direction: column; gap: 3px; padding: 0; border-radius: 999px; opacity: 1; }
       .bnav button .bn-dot { display: none; }
-      .bnav button svg { flex: none; }
-      .bnav .bn-lbl { display: none; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; }
-      .bnav button.on, html[data-toque] .bnav button.on { flex: 0 0 auto; padding: 0 15px; background: rgba(0, 120, 120, .18); background: color-mix(in srgb, var(--bnav-on) 18%, transparent); }
-      .bnav button.on .bn-lbl { display: inline; }
+      .bnav button svg { flex: none; width: 25px; height: 25px; }
+      .bnav button.on svg { width: 22px; height: 22px; }
+      .bnav .bn-lbl { display: none; font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; }
+      .bnav button.on { background: rgba(0, 120, 120, .18); background: color-mix(in srgb, var(--bnav-on) 18%, transparent); }
+      .bnav button.on .bn-lbl { display: block; }
+      /* No celular a fatura mostra só o vencimento; o resto aparece ao abrir */
+      .inv-more { display: none; }
 
       .fab {
         width: 54px; height: 54px; font-size: 30px; right: 18px; z-index: 15;
@@ -4481,6 +4485,13 @@
       .w:has(> .home-cols) { max-width: 1240px; }
       .home-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
     }
+    /* Total dos cartões: cada cartão em cima, a soma embaixo */
+    .card-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 10px 8px; margin-top: 8px; }
+    .card-sum > div { min-width: 0; }
+    .card-sum .cs-n { display: flex; align-items: center; font-size: 12.5px; white-space: nowrap; }
+    .card-sum .cs-v { display: block; margin-top: 2px; font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .card-sum-tot { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--card-ln); }
+    .card-sum-tot .big { margin: 0; }
     /* Pictogramas no lugar dos emojis */
     .pic-ui { width: 1.2em; height: 1.2em; vertical-align: -.22em; margin-right: 0; }
     .pic-ui svg.picto, .cat-active-pill .pic-ui svg.picto { width: 100%; height: 100%; }
@@ -4577,7 +4588,7 @@
     const UNDO_KEY = "fin_undo_v1";
     const GS_BASE_KEY = "fin_gs_base_v1";
     const BROKEN_KEY = "fin2026c_danificado";
-    const APP_VERSION = "2.7";
+    const APP_VERSION = "2.8";
 
     const FIXED = ["Contas"];
     const NEUT = ["Investimento", "Saldo inicial"];
@@ -5754,7 +5765,7 @@
       window.paintModeCss(porModo("mar", "rpg"));
       brand.innerHTML = M.brand;
       eachBtn(nav, (b, t) => { b.innerHTML = M.side[t]; });
-      eachBtn(bot, (b, t) => { b.innerHTML = M.bot[t] + `<span class="bn-lbl">${M.lbl[t]}</span>`; b.title = M.lbl[t]; b.setAttribute("aria-label", M.lbl[t]); });
+      eachBtn(bot, (b, t) => { b.innerHTML = M.bot[t] + `<span class="bn-lbl">${M.lbl[t] === "Investimentos" ? "Investir" : M.lbl[t]}</span>`; b.title = M.lbl[t]; b.setAttribute("aria-label", M.lbl[t]); });
       nav.querySelector('[data-nav-act="mode-mar"]').classList.toggle("on", !RPG);
       nav.querySelector('[data-nav-act="mode-rpg"]').classList.toggle("on", RPG);
       document.title = porModo("Finfin", "Finfin RPG · Diário");
@@ -8298,12 +8309,12 @@
 
       const heroTotal = round2(sum(focusByBank.filter(x => x.invc), x => invCurrent(x.invc)));
       const heroLabel = isAtualMode
-        ? (cardFilter === "all" ? "Total dos cartões" : cardFilter)
-        : (cardFilter === "all" ? `Total · ${mname(cardMonth)}` : `${cardFilter} · ${mname(cardMonth)}`);
+        ? "Faturas atuais"
+        : `Faturas de ${mname(cardMonth)}`;
 
       const splitHtml = visibleBanks.length > 1
-        ? `<div class="card-split">
-            ${focusByBank.map(({ bank, invc }) => `<span class="card-split-item">${cardDot(bank)}<span>${invc ? esc(R(invCurrent(invc))) : "—"}</span></span>`).join("")}
+        ? `<div class="card-sum">
+            ${focusByBank.map(({ bank, invc }) => `<div><span class="cs-n">${cardDot(bank)}${esc(bank)}</span><span class="cs-v">${invc ? esc(R(invCurrent(invc))) : "—"}</span></div>`).join("")}
           </div>`
         : "";
 
@@ -8317,8 +8328,8 @@
                 <button type="button" data-action="card-month-shift" data-dir="1" aria-label="Próximo mês">›</button>
               </div>
             </div>
-            <div class="big">${esc(R(heroTotal))}</div>
             ${splitHtml}
+            <div class="card-sum-tot"><b>Total</b><div class="big">${esc(R(heroTotal))}</div></div>
           </div>`
         : (!isAtualMode
           ? `<div class="subbar" style="margin-bottom:10px">
@@ -8451,7 +8462,7 @@
                 ${dragHandleHtml}
                 <div style="min-width:0">
                   <div>${cardDot(invc.card)}<b>${esc(invc.card)} · ${esc(invDisplayMonth(invc, true))}</b>${isCurrentBadge}${payBadge}${dueUrgencyBadge}</div>
-                  <div class="mut">${invc.est ? "fecha ~" : "fecha "}${esc(dmy(invc.close))}${dueStr ? ` · vence ${esc(dmy(dueStr))}` : ""} · ${its.length} ${porModo("lanç.", "ataques")}${par ? ` · parc. ${esc(R(par))}` : ""}</div>${RPG && !paidFlag && cur > 0 ? `<div class="boss-bar"><i style="width:${Math.min(100, Math.max(12, Math.round(cur / Math.max(cur, 2500) * 100)))}%"></i></div>` : ""}
+                  <div class="mut">${dueStr ? `vence ${esc(dmy(dueStr))}` : `${invc.est ? "fecha ~" : "fecha "}${esc(dmy(invc.close))}`}<span class="${expanded ? "" : "inv-more"}">${dueStr ? ` · ${invc.est ? "fecha ~" : "fecha "}${esc(dmy(invc.close))}` : ""} · ${its.length} ${porModo("lanç.", "ataques")}${par ? ` · parc. ${esc(R(par))}` : ""}</span></div>${RPG && !paidFlag && cur > 0 ? `<div class="boss-bar"><i style="width:${Math.min(100, Math.max(12, Math.round(cur / Math.max(cur, 2500) * 100)))}%"></i></div>` : ""}
                 </div>
               </div>
               <div style="text-align:right;flex:none"><b style="font-size:18px">${esc(R(cur))}</b><div class="mut">${invc.open ? (hasReal ? "real " : "lançado ") : ""}${expanded ? "▲" : "▼"}</div></div>
