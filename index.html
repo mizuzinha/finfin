@@ -1943,21 +1943,21 @@
 
     /* Barra inferior mobile (5 pictogramas japoneses, menta Tiffany) */
     :root {
-      --bnav-bg: linear-gradient(180deg, #b8f5ea, #9dece0);
+      --bnav-bg: rgba(226, 251, 247, .16);
       --bnav-ln: rgba(0, 122, 122, .24);
       --bnav-ic: #186466;
       --bnav-on: #00474d;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bnav-bg: linear-gradient(180deg, #0b3c40, #072c31);
+        --bnav-bg: rgba(6, 32, 40, .24);
         --bnav-ln: rgba(79, 240, 218, .28);
         --bnav-ic: #82d1c9;
         --bnav-on: #68ffea;
       }
     }
     :root[data-theme="dark"] {
-      --bnav-bg: linear-gradient(180deg, #0b3c40, #072c31);
+      --bnav-bg: rgba(6, 32, 40, .24);
       --bnav-ln: rgba(79, 240, 218, .28);
       --bnav-ic: #82d1c9;
       --bnav-on: #68ffea;
@@ -2861,7 +2861,7 @@
       --title-glow: drop-shadow(3px 3px 0 #021018) drop-shadow(0 0 10px rgba(47, 245, 220, .36));
       --title-glow-px: drop-shadow(3px 3px 0 #021018) drop-shadow(0 0 10px rgba(47, 245, 220, .36));
       --top-mist: linear-gradient(180deg, rgba(4, 22, 34, .84) 0%, rgba(4, 22, 34, .34) 56%, rgba(4, 22, 34, 0) 100%);
-      --bnav-bg: linear-gradient(180deg, #092c3b, #051c28);
+      --bnav-bg: rgba(6, 32, 40, .24);
       --bnav-ln: rgba(47, 245, 220, .40);
       --bnav-ic: #7ec4d2;
       --bnav-on: #2ff5dc;
@@ -3244,7 +3244,7 @@
       --title-glow: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96));
       --title-glow-px: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96));
       --top-mist: linear-gradient(180deg, rgba(220, 252, 249, .82) 0%, rgba(220, 252, 249, .30) 56%, rgba(220, 252, 249, 0) 100%);
-      --bnav-bg: linear-gradient(180deg, #c0f5ed, #a2ebe4);
+      --bnav-bg: rgba(226, 251, 247, .16);
       --bnav-ln: rgba(10, 148, 142, .32);
       --bnav-ic: #246c74;
       --bnav-on: #04595e;
@@ -3390,7 +3390,7 @@
       --title-glow: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96));
       --title-glow-px: drop-shadow(2px 2px 0 rgba(255, 255, 255, .96));
       --top-mist: linear-gradient(180deg, rgba(220, 252, 249, .82) 0%, rgba(220, 252, 249, .30) 56%, rgba(220, 252, 249, 0) 100%);
-      --bnav-bg: linear-gradient(180deg, #c0f5ed, #a2ebe4);
+      --bnav-bg: rgba(226, 251, 247, .16);
       --bnav-ln: rgba(10, 148, 142, .32);
       --bnav-ic: #246c74;
       --bnav-on: #04595e;
@@ -4419,7 +4419,7 @@
     /* Em tela baixa o menu rola inteiro, sem cortar as Ferramentas */
     .tabs > * { flex: none; }
 
-    /* Botão "+": no menu lateral (iPad e computador) ou na barra de baixo (celular), nunca sobre os valores */
+    /* Botão "+": no menu lateral (iPad e computador) ou solto acima do menu (celular) */
     .fab { width: 44px; height: 44px; font-size: 26px; opacity: 1; }
     @media (min-width: 820px) {
       .fab { top: calc(17px + env(safe-area-inset-top, 0px)); bottom: auto; right: 20px; z-index: 31; }
@@ -4434,9 +4434,37 @@
       }
     }
     @media (max-width: 819px) {
-      .bnav { padding-right: 76px; }
-      .fab { bottom: calc(1px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px))); right: 16px; z-index: 17; }
-      body { padding-bottom: calc(78px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px))); }
+      /* Menu do celular: pílula de vidro. O conteúdo aparece por trás e só a página aberta mostra o nome */
+      :root { --bnav-gap: max(12px, calc(env(safe-area-inset-bottom, 0px) - 8px)); }
+      .bnav {
+        left: 16px; right: 16px; bottom: var(--bnav-gap);
+        max-width: 430px; height: 60px; margin: 0 auto; padding: 5px;
+        display: flex; align-items: stretch;
+        border: 1px solid var(--bnav-ln); border-radius: 999px;
+        -webkit-backdrop-filter: blur(7px) saturate(180%);
+        backdrop-filter: blur(7px) saturate(180%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 -1px 0 rgba(255, 255, 255, .10), 0 10px 28px rgba(0, 40, 48, .20);
+      }
+      .bnav button, html[data-toque] .bnav button { flex: 1 1 0; min-width: 0; min-height: 0; flex-direction: row; gap: 7px; padding: 0; border-radius: 999px; opacity: 1; }
+      .bnav button .bn-dot { display: none; }
+      .bnav button svg { flex: none; }
+      .bnav .bn-lbl { display: none; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; }
+      .bnav button.on, html[data-toque] .bnav button.on { flex: 0 0 auto; padding: 0 15px; background: rgba(0, 120, 120, .18); background: color-mix(in srgb, var(--bnav-on) 18%, transparent); }
+      .bnav button.on .bn-lbl { display: inline; }
+
+      .fab {
+        width: 54px; height: 54px; font-size: 30px; right: 18px; z-index: 15;
+        bottom: calc(var(--bnav-gap) + 72px);
+        animation-fill-mode: backwards;
+        transition: transform 220ms ease, opacity 180ms ease;
+      }
+      /* Descendo a página ele sai da frente dos valores; subindo, volta */
+      .fab.away { transform: translateY(24px) scale(.6); opacity: 0; pointer-events: none; }
+      .toast { bottom: calc(var(--bnav-gap) + 72px); }
+      body { padding-bottom: calc(var(--bnav-gap) + 142px); }
+    }
+    @media (max-width: 819px) and (prefers-reduced-transparency: reduce) {
+      .bnav { background: var(--bg2); }
     }
     /* Tela mais clara: nomes nas categorias, atributos por extenso, passado legível */
     .pp { opacity: .92; }
@@ -4549,7 +4577,7 @@
     const UNDO_KEY = "fin_undo_v1";
     const GS_BASE_KEY = "fin_gs_base_v1";
     const BROKEN_KEY = "fin2026c_danificado";
-    const APP_VERSION = "2.6";
+    const APP_VERSION = "2.7";
 
     const FIXED = ["Contas"];
     const NEUT = ["Investimento", "Saldo inicial"];
@@ -5726,7 +5754,7 @@
       window.paintModeCss(porModo("mar", "rpg"));
       brand.innerHTML = M.brand;
       eachBtn(nav, (b, t) => { b.innerHTML = M.side[t]; });
-      eachBtn(bot, (b, t) => { b.innerHTML = M.bot[t]; b.title = M.lbl[t]; b.setAttribute("aria-label", M.lbl[t]); });
+      eachBtn(bot, (b, t) => { b.innerHTML = M.bot[t] + `<span class="bn-lbl">${M.lbl[t]}</span>`; b.title = M.lbl[t]; b.setAttribute("aria-label", M.lbl[t]); });
       nav.querySelector('[data-nav-act="mode-mar"]').classList.toggle("on", !RPG);
       nav.querySelector('[data-nav-act="mode-rpg"]').classList.toggle("on", RPG);
       document.title = porModo("Finfin", "Finfin RPG · Diário");
@@ -17359,7 +17387,18 @@
       });
 
       const fabEl = document.getElementById("fab");
-      if (fabEl) fabEl.addEventListener("click", () => newEntryModal());
+      if (fabEl) {
+        fabEl.addEventListener("click", () => newEntryModal());
+        // No celular o "+" some ao descer a página e volta ao subir ou chegar ao fim
+        let lastY = window.scrollY;
+        window.addEventListener("scroll", () => {
+          const y = Math.max(0, window.scrollY);
+          const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 40;
+          if (Math.abs(y - lastY) < 8 && y > 20 && !atEnd) return;
+          fabEl.classList.toggle("away", y > lastY && y > 20 && !atEnd);
+          lastY = y;
+        }, { passive: true });
+      }
 
       // Gestos mobile: Pull-to-refresh, voltar pela borda esquerda (estilo iOS), menu pela borda direita e troca de mês
       (() => {
